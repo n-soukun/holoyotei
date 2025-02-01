@@ -24,8 +24,6 @@ services:
         depends_on:
             - mysql
             - redis
-        ports:
-            - "3000:3000"
         tty: true
         environment:
             DATABASE_URL: mysql://user:password@mysql:3306/mydatabase
@@ -37,7 +35,13 @@ services:
             YOUTUBE_API_KEY: ${YOUTUBE_API_KEY}
             ADMIN_PASSWORD: ${ADMIN_PASSWORD}
             API_TOKEN: ${API_TOKEN}
+        networks:
+            - api_server_bridge
 
 volumes:
     mysql_data:
     redis_data:
+
+networks:
+    api_server_bridge:
+        driver: bridge
