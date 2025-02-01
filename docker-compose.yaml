@@ -8,11 +8,15 @@ services:
             MYSQL_PASSWORD: password
         volumes:
             - mysql_data:/var/lib/mysql
+        networks:
+            - bridge
 
     redis:
         image: redis:latest
         volumes:
             - redis_data:/data
+        networks:
+            - bridge
 
     app:
         build:
