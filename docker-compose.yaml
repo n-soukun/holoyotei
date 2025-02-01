@@ -1,5 +1,3 @@
-version: "3"
-
 services:
     mysql:
         image: mysql:8.0
@@ -36,12 +34,12 @@ services:
             ADMIN_PASSWORD: ${ADMIN_PASSWORD}
             API_TOKEN: ${API_TOKEN}
         networks:
-            - api_server_bridge
+            - bridge
 
 volumes:
     mysql_data:
     redis_data:
 
 networks:
-    api_server_bridge:
+    bridge:
         driver: bridge
