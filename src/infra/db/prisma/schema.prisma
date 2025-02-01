@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Program {
+  id                 Int       @id @default(autoincrement())
+  videoId            String    @unique
+  title              String
+  description        String    @db.LongText
+  url                String
+  thumbnail          String
+  status             Int
+  platform           String
+  scheduledStartTime DateTime
+  scheduledEndTime   DateTime?
+  actualStartTime    DateTime?
+  actualEndTime      DateTime?
+  concurrentViewers  Int?
+  viewCount          Int?
+  duration           Int?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  talents Talent[]
+}
+
+model YouTubeChannel {
+  id              Int      @id @default(autoincrement())
+  channelId       String   @unique
+  customUrl       String   @unique
+  talentId        Int?
+  title           String
+  icon            String
+  url             String
+  subscriberCount Int
+  callbackUrl     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  talent Talent? @relation(fields: [talentId], references: [id])
+}
+
+model Talent {
+  id                 Int      @id @default(autoincrement())
+  name               String   @unique
+  icon               String
+  youtubeSubscribers Int      @default(0)
+  isGraduated        Boolean  @default(false)
+  isGroup            Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  ytChannels   YouTubeChannel[]
+  programs     Program[]
+  talentGroups TalentGroup[]
+}
+
+model TalentGroup {
+  id        Int      @id @default(autoincrement())
+  name      String
+  icon      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  talents Talent[]
+}

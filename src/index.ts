@@ -1,0 +1,7 @@
+import { startWorker } from "@/infra/bullmq";
+import honoServer from "@/infra/hono";
+
+console.log("Hello via Bun!");
+startWorker();
+
+export default honoServer;
