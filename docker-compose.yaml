@@ -8,15 +8,11 @@ services:
             MYSQL_DATABASE: mydatabase
             MYSQL_USER: user
             MYSQL_PASSWORD: password
-        ports:
-            - "3306:3306"
         volumes:
             - mysql_data:/var/lib/mysql
 
     redis:
         image: redis:latest
-        ports:
-            - "6379:6379"
         volumes:
             - redis_data:/data
 
@@ -24,7 +20,7 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        command: ["bun", "run", "dev"]
+        command: ["bun", "run", "start:migrate"]
         depends_on:
             - mysql
             - redis

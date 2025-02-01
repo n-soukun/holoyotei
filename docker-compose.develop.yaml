@@ -1,0 +1,47 @@
+version: "3"
+
+services:
+    mysql:
+        image: mysql:8.0
+        environment:
+            MYSQL_ROOT_PASSWORD: rootpassword
+            MYSQL_DATABASE: mydatabase
+            MYSQL_USER: user
+            MYSQL_PASSWORD: password
+        ports:
+            - "3306:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+
+    redis:
+        image: redis:latest
+        ports:
+            - "6379:6379"
+        volumes:
+            - redis_data:/data
+
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        command: ["bun", "run", "dev"]
+        depends_on:
+            - mysql
+            - redis
+        ports:
+            - "3000:3000"
+        tty: true
+        environment:
+            DATABASE_URL: mysql://user:password@mysql:3306/mydatabase
+            DATABASE_HOST: mysql
+            DATABASE_USER: user
+            DATABASE_PASSWORD: password
+            DATABASE_NAME: mydatabase
+            REDIS_HOST: redis
+            YOUTUBE_API_KEY: ${YOUTUBE_API_KEY}
+            ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+            API_TOKEN: ${API_TOKEN}
+
+volumes:
+    mysql_data:
+    redis_data:
