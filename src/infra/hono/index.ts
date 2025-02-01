@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { basicAuth } from "hono/basic-auth";
 import { bearerAuth } from "hono/bearer-auth";
 import { showRoutes } from "hono/dev";
@@ -20,6 +21,12 @@ if (!apiToken) {
 }
 
 const app = new Hono();
+
+app.use(
+    cors({
+        origin: ["https://holoyotei.net"],
+    })
+);
 
 app.get("/", (c) => c.text("holoyotei-api is running!"));
 
