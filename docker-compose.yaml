@@ -9,14 +9,14 @@ services:
         volumes:
             - mysql_data:/var/lib/mysql
         networks:
-            - bridge
+            - external
 
     redis:
         image: redis:latest
         volumes:
             - redis_data:/data
         networks:
-            - bridge
+            - external
 
     app:
         build:
@@ -38,12 +38,12 @@ services:
             ADMIN_PASSWORD: ${ADMIN_PASSWORD}
             API_TOKEN: ${API_TOKEN}
         networks:
-            - bridge
+            - external
 
 volumes:
     mysql_data:
     redis_data:
 
 networks:
-    bridge:
-        driver: bridge
+    external:
+        external: true
