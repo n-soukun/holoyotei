@@ -693,6 +693,10 @@ export namespace Prisma {
             args: Prisma.ProgramCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
+          createManyAndReturn: {
+            args: Prisma.ProgramCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>[]
+          }
           delete: {
             args: Prisma.ProgramDeleteArgs<ExtArgs>
             result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
@@ -708,6 +712,10 @@ export namespace Prisma {
           updateMany: {
             args: Prisma.ProgramUpdateManyArgs<ExtArgs>
             result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ProgramUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>[]
           }
           upsert: {
             args: Prisma.ProgramUpsertArgs<ExtArgs>
@@ -759,6 +767,10 @@ export namespace Prisma {
             args: Prisma.YouTubeChannelCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
+          createManyAndReturn: {
+            args: Prisma.YouTubeChannelCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$YouTubeChannelPayload>[]
+          }
           delete: {
             args: Prisma.YouTubeChannelDeleteArgs<ExtArgs>
             result: $Utils.PayloadToResult<Prisma.$YouTubeChannelPayload>
@@ -774,6 +786,10 @@ export namespace Prisma {
           updateMany: {
             args: Prisma.YouTubeChannelUpdateManyArgs<ExtArgs>
             result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.YouTubeChannelUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$YouTubeChannelPayload>[]
           }
           upsert: {
             args: Prisma.YouTubeChannelUpsertArgs<ExtArgs>
@@ -825,6 +841,10 @@ export namespace Prisma {
             args: Prisma.TalentCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
+          createManyAndReturn: {
+            args: Prisma.TalentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TalentPayload>[]
+          }
           delete: {
             args: Prisma.TalentDeleteArgs<ExtArgs>
             result: $Utils.PayloadToResult<Prisma.$TalentPayload>
@@ -840,6 +860,10 @@ export namespace Prisma {
           updateMany: {
             args: Prisma.TalentUpdateManyArgs<ExtArgs>
             result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TalentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TalentPayload>[]
           }
           upsert: {
             args: Prisma.TalentUpsertArgs<ExtArgs>
@@ -891,6 +915,10 @@ export namespace Prisma {
             args: Prisma.TalentGroupCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
+          createManyAndReturn: {
+            args: Prisma.TalentGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TalentGroupPayload>[]
+          }
           delete: {
             args: Prisma.TalentGroupDeleteArgs<ExtArgs>
             result: $Utils.PayloadToResult<Prisma.$TalentGroupPayload>
@@ -906,6 +934,10 @@ export namespace Prisma {
           updateMany: {
             args: Prisma.TalentGroupUpdateManyArgs<ExtArgs>
             result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TalentGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TalentGroupPayload>[]
           }
           upsert: {
             args: Prisma.TalentGroupUpsertArgs<ExtArgs>
@@ -1531,7 +1563,45 @@ export namespace Prisma {
     _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["program"]>
 
+  export type ProgramSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    videoId?: boolean
+    title?: boolean
+    description?: boolean
+    url?: boolean
+    thumbnail?: boolean
+    status?: boolean
+    platform?: boolean
+    scheduledStartTime?: boolean
+    scheduledEndTime?: boolean
+    actualStartTime?: boolean
+    actualEndTime?: boolean
+    concurrentViewers?: boolean
+    viewCount?: boolean
+    duration?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["program"]>
 
+  export type ProgramSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    videoId?: boolean
+    title?: boolean
+    description?: boolean
+    url?: boolean
+    thumbnail?: boolean
+    status?: boolean
+    platform?: boolean
+    scheduledStartTime?: boolean
+    scheduledEndTime?: boolean
+    actualStartTime?: boolean
+    actualEndTime?: boolean
+    concurrentViewers?: boolean
+    viewCount?: boolean
+    duration?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["program"]>
 
   export type ProgramSelectScalar = {
     id?: boolean
@@ -1558,6 +1628,8 @@ export namespace Prisma {
     talents?: boolean | Program$talentsArgs<ExtArgs>
     _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
   }
+  export type ProgramIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ProgramIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $ProgramPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Program"
@@ -1700,6 +1772,30 @@ export namespace Prisma {
     createMany<T extends ProgramCreateManyArgs>(args?: SelectSubset<T, ProgramCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
+     * Create many Programs and returns the data saved in the database.
+     * @param {ProgramCreateManyAndReturnArgs} args - Arguments to create many Programs.
+     * @example
+     * // Create many Programs
+     * const program = await prisma.program.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Programs and only return the `id`
+     * const programWithIdOnly = await prisma.program.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProgramCreateManyAndReturnArgs>(args?: SelectSubset<T, ProgramCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+
+    /**
      * Delete a Program.
      * @param {ProgramDeleteArgs} args - Arguments to delete one Program.
      * @example
@@ -1762,6 +1858,36 @@ export namespace Prisma {
      * 
      */
     updateMany<T extends ProgramUpdateManyArgs>(args: SelectSubset<T, ProgramUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Programs and returns the data updated in the database.
+     * @param {ProgramUpdateManyAndReturnArgs} args - Arguments to update many Programs.
+     * @example
+     * // Update many Programs
+     * const program = await prisma.program.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Programs and only return the `id`
+     * const programWithIdOnly = await prisma.program.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ProgramUpdateManyAndReturnArgs>(args: SelectSubset<T, ProgramUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
 
     /**
      * Create or update one Program.
@@ -2198,7 +2324,24 @@ export namespace Prisma {
      * The data used to create many Programs.
      */
     data: ProgramCreateManyInput | ProgramCreateManyInput[]
-    skipDuplicates?: boolean
+  }
+
+  /**
+   * Program createManyAndReturn
+   */
+  export type ProgramCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Program
+     */
+    omit?: ProgramOmit<ExtArgs> | null
+    /**
+     * The data used to create many Programs.
+     */
+    data: ProgramCreateManyInput | ProgramCreateManyInput[]
   }
 
   /**
@@ -2231,6 +2374,28 @@ export namespace Prisma {
    * Program updateMany
    */
   export type ProgramUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Programs.
+     */
+    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyInput>
+    /**
+     * Filter which Programs to update
+     */
+    where?: ProgramWhereInput
+  }
+
+  /**
+   * Program updateManyAndReturn
+   */
+  export type ProgramUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Program
+     */
+    omit?: ProgramOmit<ExtArgs> | null
     /**
      * The data used to update Programs.
      */
@@ -2603,7 +2768,35 @@ export namespace Prisma {
     talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
   }, ExtArgs["result"]["youTubeChannel"]>
 
+  export type YouTubeChannelSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channelId?: boolean
+    customUrl?: boolean
+    talentId?: boolean
+    title?: boolean
+    icon?: boolean
+    url?: boolean
+    subscriberCount?: boolean
+    callbackUrl?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
+  }, ExtArgs["result"]["youTubeChannel"]>
 
+  export type YouTubeChannelSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channelId?: boolean
+    customUrl?: boolean
+    talentId?: boolean
+    title?: boolean
+    icon?: boolean
+    url?: boolean
+    subscriberCount?: boolean
+    callbackUrl?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
+  }, ExtArgs["result"]["youTubeChannel"]>
 
   export type YouTubeChannelSelectScalar = {
     id?: boolean
@@ -2621,6 +2814,12 @@ export namespace Prisma {
 
   export type YouTubeChannelOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "channelId" | "customUrl" | "talentId" | "title" | "icon" | "url" | "subscriberCount" | "callbackUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["youTubeChannel"]>
   export type YouTubeChannelInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
+  }
+  export type YouTubeChannelIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
+  }
+  export type YouTubeChannelIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
   }
 
@@ -2759,6 +2958,30 @@ export namespace Prisma {
     createMany<T extends YouTubeChannelCreateManyArgs>(args?: SelectSubset<T, YouTubeChannelCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
+     * Create many YouTubeChannels and returns the data saved in the database.
+     * @param {YouTubeChannelCreateManyAndReturnArgs} args - Arguments to create many YouTubeChannels.
+     * @example
+     * // Create many YouTubeChannels
+     * const youTubeChannel = await prisma.youTubeChannel.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many YouTubeChannels and only return the `id`
+     * const youTubeChannelWithIdOnly = await prisma.youTubeChannel.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends YouTubeChannelCreateManyAndReturnArgs>(args?: SelectSubset<T, YouTubeChannelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+
+    /**
      * Delete a YouTubeChannel.
      * @param {YouTubeChannelDeleteArgs} args - Arguments to delete one YouTubeChannel.
      * @example
@@ -2821,6 +3044,36 @@ export namespace Prisma {
      * 
      */
     updateMany<T extends YouTubeChannelUpdateManyArgs>(args: SelectSubset<T, YouTubeChannelUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more YouTubeChannels and returns the data updated in the database.
+     * @param {YouTubeChannelUpdateManyAndReturnArgs} args - Arguments to update many YouTubeChannels.
+     * @example
+     * // Update many YouTubeChannels
+     * const youTubeChannel = await prisma.youTubeChannel.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more YouTubeChannels and only return the `id`
+     * const youTubeChannelWithIdOnly = await prisma.youTubeChannel.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends YouTubeChannelUpdateManyAndReturnArgs>(args: SelectSubset<T, YouTubeChannelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
 
     /**
      * Create or update one YouTubeChannel.
@@ -3251,7 +3504,28 @@ export namespace Prisma {
      * The data used to create many YouTubeChannels.
      */
     data: YouTubeChannelCreateManyInput | YouTubeChannelCreateManyInput[]
-    skipDuplicates?: boolean
+  }
+
+  /**
+   * YouTubeChannel createManyAndReturn
+   */
+  export type YouTubeChannelCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the YouTubeChannel
+     */
+    select?: YouTubeChannelSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the YouTubeChannel
+     */
+    omit?: YouTubeChannelOmit<ExtArgs> | null
+    /**
+     * The data used to create many YouTubeChannels.
+     */
+    data: YouTubeChannelCreateManyInput | YouTubeChannelCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: YouTubeChannelIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3292,6 +3566,32 @@ export namespace Prisma {
      * Filter which YouTubeChannels to update
      */
     where?: YouTubeChannelWhereInput
+  }
+
+  /**
+   * YouTubeChannel updateManyAndReturn
+   */
+  export type YouTubeChannelUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the YouTubeChannel
+     */
+    select?: YouTubeChannelSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the YouTubeChannel
+     */
+    omit?: YouTubeChannelOmit<ExtArgs> | null
+    /**
+     * The data used to update YouTubeChannels.
+     */
+    data: XOR<YouTubeChannelUpdateManyMutationInput, YouTubeChannelUncheckedUpdateManyInput>
+    /**
+     * Filter which YouTubeChannels to update
+     */
+    where?: YouTubeChannelWhereInput
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: YouTubeChannelIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3626,7 +3926,27 @@ export namespace Prisma {
     _count?: boolean | TalentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["talent"]>
 
+  export type TalentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    icon?: boolean
+    youtubeSubscribers?: boolean
+    isGraduated?: boolean
+    isGroup?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["talent"]>
 
+  export type TalentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    icon?: boolean
+    youtubeSubscribers?: boolean
+    isGraduated?: boolean
+    isGroup?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["talent"]>
 
   export type TalentSelectScalar = {
     id?: boolean
@@ -3646,6 +3966,8 @@ export namespace Prisma {
     talentGroups?: boolean | Talent$talentGroupsArgs<ExtArgs>
     _count?: boolean | TalentCountOutputTypeDefaultArgs<ExtArgs>
   }
+  export type TalentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type TalentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $TalentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Talent"
@@ -3781,6 +4103,30 @@ export namespace Prisma {
     createMany<T extends TalentCreateManyArgs>(args?: SelectSubset<T, TalentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
+     * Create many Talents and returns the data saved in the database.
+     * @param {TalentCreateManyAndReturnArgs} args - Arguments to create many Talents.
+     * @example
+     * // Create many Talents
+     * const talent = await prisma.talent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Talents and only return the `id`
+     * const talentWithIdOnly = await prisma.talent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TalentCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+
+    /**
      * Delete a Talent.
      * @param {TalentDeleteArgs} args - Arguments to delete one Talent.
      * @example
@@ -3843,6 +4189,36 @@ export namespace Prisma {
      * 
      */
     updateMany<T extends TalentUpdateManyArgs>(args: SelectSubset<T, TalentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Talents and returns the data updated in the database.
+     * @param {TalentUpdateManyAndReturnArgs} args - Arguments to update many Talents.
+     * @example
+     * // Update many Talents
+     * const talent = await prisma.talent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Talents and only return the `id`
+     * const talentWithIdOnly = await prisma.talent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TalentUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
 
     /**
      * Create or update one Talent.
@@ -4272,7 +4648,24 @@ export namespace Prisma {
      * The data used to create many Talents.
      */
     data: TalentCreateManyInput | TalentCreateManyInput[]
-    skipDuplicates?: boolean
+  }
+
+  /**
+   * Talent createManyAndReturn
+   */
+  export type TalentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Talent
+     */
+    select?: TalentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Talent
+     */
+    omit?: TalentOmit<ExtArgs> | null
+    /**
+     * The data used to create many Talents.
+     */
+    data: TalentCreateManyInput | TalentCreateManyInput[]
   }
 
   /**
@@ -4305,6 +4698,28 @@ export namespace Prisma {
    * Talent updateMany
    */
   export type TalentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Talents.
+     */
+    data: XOR<TalentUpdateManyMutationInput, TalentUncheckedUpdateManyInput>
+    /**
+     * Filter which Talents to update
+     */
+    where?: TalentWhereInput
+  }
+
+  /**
+   * Talent updateManyAndReturn
+   */
+  export type TalentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Talent
+     */
+    select?: TalentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Talent
+     */
+    omit?: TalentOmit<ExtArgs> | null
     /**
      * The data used to update Talents.
      */
@@ -4670,7 +5085,21 @@ export namespace Prisma {
     _count?: boolean | TalentGroupCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["talentGroup"]>
 
+  export type TalentGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    icon?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["talentGroup"]>
 
+  export type TalentGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    icon?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["talentGroup"]>
 
   export type TalentGroupSelectScalar = {
     id?: boolean
@@ -4685,6 +5114,8 @@ export namespace Prisma {
     talents?: boolean | TalentGroup$talentsArgs<ExtArgs>
     _count?: boolean | TalentGroupCountOutputTypeDefaultArgs<ExtArgs>
   }
+  export type TalentGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type TalentGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $TalentGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "TalentGroup"
@@ -4815,6 +5246,30 @@ export namespace Prisma {
     createMany<T extends TalentGroupCreateManyArgs>(args?: SelectSubset<T, TalentGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
+     * Create many TalentGroups and returns the data saved in the database.
+     * @param {TalentGroupCreateManyAndReturnArgs} args - Arguments to create many TalentGroups.
+     * @example
+     * // Create many TalentGroups
+     * const talentGroup = await prisma.talentGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TalentGroups and only return the `id`
+     * const talentGroupWithIdOnly = await prisma.talentGroup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TalentGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+
+    /**
      * Delete a TalentGroup.
      * @param {TalentGroupDeleteArgs} args - Arguments to delete one TalentGroup.
      * @example
@@ -4877,6 +5332,36 @@ export namespace Prisma {
      * 
      */
     updateMany<T extends TalentGroupUpdateManyArgs>(args: SelectSubset<T, TalentGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TalentGroups and returns the data updated in the database.
+     * @param {TalentGroupUpdateManyAndReturnArgs} args - Arguments to update many TalentGroups.
+     * @example
+     * // Update many TalentGroups
+     * const talentGroup = await prisma.talentGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TalentGroups and only return the `id`
+     * const talentGroupWithIdOnly = await prisma.talentGroup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TalentGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
 
     /**
      * Create or update one TalentGroup.
@@ -5301,7 +5786,24 @@ export namespace Prisma {
      * The data used to create many TalentGroups.
      */
     data: TalentGroupCreateManyInput | TalentGroupCreateManyInput[]
-    skipDuplicates?: boolean
+  }
+
+  /**
+   * TalentGroup createManyAndReturn
+   */
+  export type TalentGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TalentGroup
+     */
+    select?: TalentGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TalentGroup
+     */
+    omit?: TalentGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many TalentGroups.
+     */
+    data: TalentGroupCreateManyInput | TalentGroupCreateManyInput[]
   }
 
   /**
@@ -5334,6 +5836,28 @@ export namespace Prisma {
    * TalentGroup updateMany
    */
   export type TalentGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TalentGroups.
+     */
+    data: XOR<TalentGroupUpdateManyMutationInput, TalentGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which TalentGroups to update
+     */
+    where?: TalentGroupWhereInput
+  }
+
+  /**
+   * TalentGroup updateManyAndReturn
+   */
+  export type TalentGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TalentGroup
+     */
+    select?: TalentGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TalentGroup
+     */
+    omit?: TalentGroupOmit<ExtArgs> | null
     /**
      * The data used to update TalentGroups.
      */
@@ -5454,9 +5978,6 @@ export namespace Prisma {
    */
 
   export const TransactionIsolationLevel: {
-    ReadUncommitted: 'ReadUncommitted',
-    ReadCommitted: 'ReadCommitted',
-    RepeatableRead: 'RepeatableRead',
     Serializable: 'Serializable'
   };
 
@@ -5542,46 +6063,6 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-  export const ProgramOrderByRelevanceFieldEnum: {
-    videoId: 'videoId',
-    title: 'title',
-    description: 'description',
-    url: 'url',
-    thumbnail: 'thumbnail',
-    platform: 'platform'
-  };
-
-  export type ProgramOrderByRelevanceFieldEnum = (typeof ProgramOrderByRelevanceFieldEnum)[keyof typeof ProgramOrderByRelevanceFieldEnum]
-
-
-  export const YouTubeChannelOrderByRelevanceFieldEnum: {
-    channelId: 'channelId',
-    customUrl: 'customUrl',
-    title: 'title',
-    icon: 'icon',
-    url: 'url',
-    callbackUrl: 'callbackUrl'
-  };
-
-  export type YouTubeChannelOrderByRelevanceFieldEnum = (typeof YouTubeChannelOrderByRelevanceFieldEnum)[keyof typeof YouTubeChannelOrderByRelevanceFieldEnum]
-
-
-  export const TalentOrderByRelevanceFieldEnum: {
-    name: 'name',
-    icon: 'icon'
-  };
-
-  export type TalentOrderByRelevanceFieldEnum = (typeof TalentOrderByRelevanceFieldEnum)[keyof typeof TalentOrderByRelevanceFieldEnum]
-
-
-  export const TalentGroupOrderByRelevanceFieldEnum: {
-    name: 'name',
-    icon: 'icon'
-  };
-
-  export type TalentGroupOrderByRelevanceFieldEnum = (typeof TalentGroupOrderByRelevanceFieldEnum)[keyof typeof TalentGroupOrderByRelevanceFieldEnum]
 
 
   /**
@@ -5670,7 +6151,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     talents?: TalentOrderByRelationAggregateInput
-    _relevance?: ProgramOrderByRelevanceInput
   }
 
   export type ProgramWhereUniqueInput = Prisma.AtLeast<{
@@ -5776,7 +6256,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     talent?: TalentOrderByWithRelationInput
-    _relevance?: YouTubeChannelOrderByRelevanceInput
   }
 
   export type YouTubeChannelWhereUniqueInput = Prisma.AtLeast<{
@@ -5862,7 +6341,6 @@ export namespace Prisma {
     ytChannels?: YouTubeChannelOrderByRelationAggregateInput
     programs?: ProgramOrderByRelationAggregateInput
     talentGroups?: TalentGroupOrderByRelationAggregateInput
-    _relevance?: TalentOrderByRelevanceInput
   }
 
   export type TalentWhereUniqueInput = Prisma.AtLeast<{
@@ -5931,7 +6409,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     talents?: TalentOrderByRelationAggregateInput
-    _relevance?: TalentGroupOrderByRelevanceInput
   }
 
   export type TalentGroupWhereUniqueInput = Prisma.AtLeast<{
@@ -6370,7 +6847,6 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
@@ -6420,12 +6896,6 @@ export namespace Prisma {
 
   export type TalentOrderByRelationAggregateInput = {
     _count?: SortOrder
-  }
-
-  export type ProgramOrderByRelevanceInput = {
-    fields: ProgramOrderByRelevanceFieldEnum | ProgramOrderByRelevanceFieldEnum[]
-    sort: SortOrder
-    search: string
   }
 
   export type ProgramCountOrderByAggregateInput = {
@@ -6531,7 +7001,6 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
     not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
@@ -6585,12 +7054,6 @@ export namespace Prisma {
   export type TalentNullableScalarRelationFilter = {
     is?: TalentWhereInput | null
     isNot?: TalentWhereInput | null
-  }
-
-  export type YouTubeChannelOrderByRelevanceInput = {
-    fields: YouTubeChannelOrderByRelevanceFieldEnum | YouTubeChannelOrderByRelevanceFieldEnum[]
-    sort: SortOrder
-    search: string
   }
 
   export type YouTubeChannelCountOrderByAggregateInput = {
@@ -6682,12 +7145,6 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type TalentOrderByRelevanceInput = {
-    fields: TalentOrderByRelevanceFieldEnum | TalentOrderByRelevanceFieldEnum[]
-    sort: SortOrder
-    search: string
-  }
-
   export type TalentCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -6737,12 +7194,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
-  }
-
-  export type TalentGroupOrderByRelevanceInput = {
-    fields: TalentGroupOrderByRelevanceFieldEnum | TalentGroupOrderByRelevanceFieldEnum[]
-    sort: SortOrder
-    search: string
   }
 
   export type TalentGroupCountOrderByAggregateInput = {
@@ -7041,7 +7492,6 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
@@ -7116,7 +7566,6 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
     not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
@@ -7349,7 +7798,6 @@ export namespace Prisma {
 
   export type YouTubeChannelCreateManyTalentInputEnvelope = {
     data: YouTubeChannelCreateManyTalentInput | YouTubeChannelCreateManyTalentInput[]
-    skipDuplicates?: boolean
   }
 
   export type ProgramCreateWithoutTalentsInput = {

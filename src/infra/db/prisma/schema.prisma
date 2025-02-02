@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -15,7 +15,7 @@ model Program {
   id                 Int       @id @default(autoincrement())
   videoId            String    @unique
   title              String
-  description        String    @db.LongText
+  description        String
   url                String
   thumbnail          String
   status             Int
