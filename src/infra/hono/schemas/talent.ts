@@ -21,6 +21,7 @@ export const getTalentListQueryScheme = z.object({
     skip: z.coerce.number().default(0),
     cursor: z.coerce.number().optional(),
     isGroup: z.coerce.boolean().optional(),
+    incloudGraduated: z.coerce.boolean().default(false),
     order: z.union([z.literal("asc"), z.literal("desc")]).optional(),
     orderBy: z.literal("youtubeSubscribers").optional(),
 });

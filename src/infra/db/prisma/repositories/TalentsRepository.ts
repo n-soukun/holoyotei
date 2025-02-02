@@ -49,6 +49,7 @@ export function talentsFindManyOptionAdapter(option: TalentsFindManyOptions) {
                 notIn: option.excludeIds,
             },
             isGroup: option.isGroup,
+            isGraduated: option.isGraduated,
         },
         orderBy: option.orderBy
             ? option.order && {

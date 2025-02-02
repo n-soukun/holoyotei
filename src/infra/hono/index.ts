@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { basicAuth } from "hono/basic-auth";
 import { bearerAuth } from "hono/bearer-auth";
 import { showRoutes } from "hono/dev";
+import { logger } from "hono/logger";
 import { openAPISpecs } from "hono-openapi";
 import { apiReference } from "@scalar/hono-api-reference";
 
@@ -21,14 +22,20 @@ if (!apiToken) {
 }
 
 const app = new Hono();
-
 app.use(
     cors({
-        origin: ["https://holoyotei.net"],
+        origin: ["https://www.holoyotei.net"],
     })
 );
+app.use(logger());
 
-app.get("/", (c) => c.text("holoyotei-api is running!"));
+// Healthcheck
+app.get("/", (c) =>
+    c.json({
+        status: "ok",
+        message: "holoyotei-api is running",
+    })
+);
 
 ////////// API //////////
 
@@ -81,6 +88,8 @@ app.get(
 // BullBoard
 app.route(bullBoard.basePath, bullBoard.serverAdapter.registerPlugin());
 
-showRoutes(app);
+if (process.env.NODE_ENV === "development") {
+    showRoutes(app);
+}
 
 export default app;
