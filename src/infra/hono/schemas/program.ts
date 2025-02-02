@@ -1,6 +1,5 @@
 import z from "zod";
 import { talentScheme } from "./talent";
-import { duration } from "moment";
 
 export const programScheme = z.object({
     id: z.number(),
@@ -46,4 +45,13 @@ export const getProgramListQueryScheme = z.object({
 export const getProgramListContentScheme = z.object({
     programs: z.array(programWithRelationsScheme),
     size: z.number(),
+});
+
+export const getProgramFeedContentScheme = z.object({
+    programs: z.object({
+        live: z.array(programWithRelationsScheme),
+        scheduled: z.array(programWithRelationsScheme),
+        ended: z.array(programWithRelationsScheme),
+        hot: z.array(programWithRelationsScheme),
+    }),
 });

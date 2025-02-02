@@ -4,7 +4,11 @@ import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepos
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator as zValidator } from "hono-openapi/zod";
-import { getProgramListContentScheme, getProgramListQueryScheme } from "../schemas/program";
+import {
+    getProgramFeedContentScheme,
+    getProgramListContentScheme,
+    getProgramListQueryScheme,
+} from "../schemas/program";
 
 const programs = new Hono();
 
@@ -44,6 +48,76 @@ programs.get(
         return c.json({
             programs: programs,
             size: programs.length,
+        });
+    }
+);
+
+programs.get(
+    "/feed",
+    describeRoute({
+        description: "Get a list of programs feed",
+        responses: {
+            200: {
+                description: "Success",
+                content: {
+                    "application/json": {
+                        schema: resolver(getProgramFeedContentScheme),
+                    },
+                },
+            },
+        },
+    }),
+    async (c) => {
+        const liveAndScheduledPrograms = await prisma.program.findMany({
+            where: {
+                status: {
+                    in: [0, 1],
+                },
+                scheduledStartTime: {
+                    lte: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
+                },
+            },
+            include: {
+                talents: true,
+            },
+            orderBy: {
+                scheduledStartTime: "asc",
+            },
+        });
+        const livePrograms = liveAndScheduledPrograms.filter((program) => program.status === 1);
+        const scheduledPrograms = liveAndScheduledPrograms.filter((program) => program.status === 0);
+
+        const endedPrograms = await prisma.program.findMany({
+            where: {
+                status: 2,
+            },
+            include: {
+                talents: true,
+            },
+            orderBy: {
+                actualEndTime: "desc",
+            },
+            take: 5,
+        });
+
+        // 生放送中の同時接続数が多い3つをhotProgramsに追加
+        // 足りない場合は一番放送時間が近い番組で埋める
+        const hotPrograms = livePrograms
+            .sort((a, b) => (b.concurrentViewers ?? 0) - (a.concurrentViewers ?? 0))
+            .slice(0, 3);
+        while (hotPrograms.length < 3) {
+            const nextProgram = scheduledPrograms.shift();
+            if (!nextProgram) break;
+            hotPrograms.push(nextProgram);
+        }
+
+        return c.json({
+            programs: {
+                live: livePrograms,
+                scheduled: scheduledPrograms,
+                ended: endedPrograms,
+                hot: hotPrograms,
+            },
         });
     }
 );
