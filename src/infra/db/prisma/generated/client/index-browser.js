@@ -111,9 +111,6 @@ Prisma.NullTypes = {
  */
 
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
-  ReadUncommitted: 'ReadUncommitted',
-  ReadCommitted: 'ReadCommitted',
-  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
 
@@ -178,34 +175,6 @@ exports.Prisma.SortOrder = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
-};
-
-exports.Prisma.ProgramOrderByRelevanceFieldEnum = {
-  videoId: 'videoId',
-  title: 'title',
-  description: 'description',
-  url: 'url',
-  thumbnail: 'thumbnail',
-  platform: 'platform'
-};
-
-exports.Prisma.YouTubeChannelOrderByRelevanceFieldEnum = {
-  channelId: 'channelId',
-  customUrl: 'customUrl',
-  title: 'title',
-  icon: 'icon',
-  url: 'url',
-  callbackUrl: 'callbackUrl'
-};
-
-exports.Prisma.TalentOrderByRelevanceFieldEnum = {
-  name: 'name',
-  icon: 'icon'
-};
-
-exports.Prisma.TalentGroupOrderByRelevanceFieldEnum = {
-  name: 'name',
-  icon: 'icon'
 };
 
 
