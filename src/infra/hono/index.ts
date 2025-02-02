@@ -69,6 +69,10 @@ app.get(
                     url: "http://localhost:3000",
                     description: "Local server",
                 },
+                {
+                    url: "https://api.holoyotei.net",
+                    description: "Production server",
+                },
             ],
         },
     })
