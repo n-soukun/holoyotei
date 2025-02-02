@@ -1,8 +1,6 @@
-module.exports = {
-    name: "holoyotei-api", // Name of your application
-    script: "./src/index.ts", // Entry point of your application
-    interpreter: "bun", // Bun interpreter
-    env: {
-        PATH: `${process.env.HOME}/.bun/bin:${process.env.PATH}`, // Add "~/.bun/bin/bun" to PATH
-    },
+export const name = "holoyotei-api";
+export const script = "./src/index.ts";
+export const interpreter = "bun";
+export const env = {
+    PATH: `${process.env.HOME}/.bun/bin:${process.env.PATH}`, // Add "~/.bun/bin/bun" to PATH
 };
