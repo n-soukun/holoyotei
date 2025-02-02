@@ -68,13 +68,16 @@ programs.get(
         },
     }),
     async (c) => {
+        const now = new Date();
+        const oneWeekLater = new Date();
+        oneWeekLater.setDate(now.getDate() + 7);
         const liveAndScheduledPrograms = await prisma.program.findMany({
             where: {
                 status: {
                     in: [0, 1],
                 },
                 scheduledStartTime: {
-                    lte: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
+                    lte: oneWeekLater,
                 },
             },
             include: {
