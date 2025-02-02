@@ -8,6 +8,7 @@ export interface TalentsFindManyOptions {
     take?: number;
     skip?: number;
     isGroup?: boolean;
+    isGraduated?: boolean;
     order?: "asc" | "desc";
     orderBy?: "youtubeSubscribers";
     excludeIds?: number[];

@@ -34,13 +34,14 @@ talents.get(
     }),
     zValidator("query", getTalentListQueryScheme),
     async (c) => {
-        const { take, skip, cursor, isGroup, order, orderBy } = c.req.valid("query");
+        const { take, skip, cursor, isGroup, incloudGraduated, order, orderBy } = c.req.valid("query");
         const talents = await talentsRepo.findMany(
             {
                 take,
                 skip,
                 cursor,
                 isGroup,
+                isGraduated: incloudGraduated ? !incloudGraduated : undefined,
                 order,
                 orderBy,
             },
@@ -106,6 +107,7 @@ talents.get(
                     status: 1,
                 },
                 isGroup: false,
+                isGraduated: false,
             },
             "relation"
         );
