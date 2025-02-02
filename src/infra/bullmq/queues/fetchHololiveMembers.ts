@@ -217,7 +217,7 @@ async function fetchHololiveMembers() {
                 talentInfoList[i].youtubeUrl = channelId;
             } else if (customUrl) {
                 arr[1].push(customUrl);
-                talentInfoList[i].youtubeUrl = customUrl;
+                talentInfoList[i].youtubeUrl = customUrl.toLowerCase();
             }
             return arr;
         },
@@ -238,6 +238,9 @@ async function fetchHololiveMembers() {
         jobList.push(job);
     }
 
+    // ジョブの完了を待機
+    await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
+
     // カスタムURLがあるものを取得
     const jobs = await Promise.all(
         talentChannelWithCustomUrlList.map((i) =>
@@ -246,10 +249,8 @@ async function fetchHololiveMembers() {
             })
         )
     );
-    jobList.push(...jobs);
-
     // ジョブの完了を待機
-    await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
+    await Promise.all(jobs.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
 
     console.log("Saving talents...");
     for (let i = 0; i < talentInfoList.length; i++) {
