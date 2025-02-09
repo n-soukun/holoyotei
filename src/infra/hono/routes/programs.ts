@@ -106,10 +106,10 @@ programs.get(
         // 生放送中の同時接続数が多い3つをhotProgramsに追加
         // 足りない場合は一番放送時間が近い番組で埋める
         const hotPrograms = livePrograms
-            .sort((a, b) => (b.concurrentViewers ?? 0) - (a.concurrentViewers ?? 0))
+            .toSorted((a, b) => (b.concurrentViewers ?? 0) - (a.concurrentViewers ?? 0))
             .slice(0, 3);
-        while (hotPrograms.length < 3) {
-            const nextProgram = scheduledPrograms.shift();
+        for (let i = 0; i < 3 - hotPrograms.length; i++) {
+            const nextProgram = scheduledPrograms[i];
             if (!nextProgram) break;
             hotPrograms.push(nextProgram);
         }
