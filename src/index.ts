@@ -4,4 +4,7 @@ import honoServer from "@/infra/hono";
 console.log("Hello via Bun!");
 startWorker();
 
-export default honoServer;
+export default {
+    port: process.env.API_PORT,
+    fetch: honoServer.fetch,
+};
