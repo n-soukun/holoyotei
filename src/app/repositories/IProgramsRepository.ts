@@ -6,7 +6,7 @@ export interface ProgramsFindManyOptions {
     cursor?: number;
     take?: number;
     skip?: number;
-    status?: ProgramStatus;
+    status?: ProgramStatus | ProgramStatus[];
     order?: "asc" | "desc";
     orderBy?: "scheduledStartTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount";
 }
@@ -21,7 +21,6 @@ export interface IProgramsRepository {
         option: ProgramsFindManyOptions,
         type?: Type
     ): Promise<Program<"saved", Type>[]>;
-    findLiveAndSoonPrograms<Type extends EntityType = "normal">(type?: Type): Promise<Program<"saved", Type>[]>;
     save<Type extends EntityType = "normal">(Program: Program<EntityState, Type>): Promise<Program<"saved", Type>>;
     delete(id: number): Promise<void>;
 }

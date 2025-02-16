@@ -1,9 +1,8 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../../db/ioredis";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
-import { createPrismaClient } from "@/infra/db/prisma";
 import { fetchYouTubeChannelFeedQueue, fetchYouTubeChannelFeedQueueEvents } from "./fetchYouTubeChannelFeed";
 import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo";
+import { findManyYTChannelsService } from "@/infra/factories/services";
 
 export interface syncLiveScheduleJobData {
     maxChannels?: number;
@@ -20,10 +19,7 @@ export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {
 export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
     "syncLiveSchedule",
     async (job) => {
-        const prisma = createPrismaClient();
-        const ytChannelRepo = new YTChannelsRepository(prisma);
-
-        const channels = await ytChannelRepo.findMany();
+        const channels = await findManyYTChannelsService();
 
         // for debug
         if (job.data.maxChannels) {

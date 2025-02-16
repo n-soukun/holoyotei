@@ -9,6 +9,7 @@ import {
     getProgramListContentScheme,
     getProgramListQueryScheme,
 } from "../schemas/program";
+import { cacheStore } from "@/infra/db/keyv/cache";
 
 const programs = new Hono();
 
@@ -32,6 +33,11 @@ programs.get(
     }),
     zValidator("query", getProgramListQueryScheme),
     async (c) => {
+        const cacheKey = c.req.url;
+        const cache = await cacheStore.get<string>(cacheKey);
+        if (cache) {
+            return c.json(JSON.parse(cache));
+        }
         const { take, skip, cursor, status, order, orderBy } = c.req.valid("query");
         const programs = await programsRepo.findMany(
             {
@@ -44,6 +50,13 @@ programs.get(
             },
             "relation"
         );
+
+        const responseData = {
+            programs,
+            size: programs.length,
+        };
+
+        cacheStore.set(cacheKey, JSON.stringify(responseData));
 
         return c.json({
             programs: programs,
@@ -68,6 +81,12 @@ programs.get(
         },
     }),
     async (c) => {
+        const cacheKey = c.req.url;
+        const cache = await cacheStore.get<string>(cacheKey);
+        if (cache) {
+            return c.json(JSON.parse(cache));
+        }
+
         const now = new Date();
         const oneWeekLater = new Date();
         oneWeekLater.setDate(now.getDate() + 7);
@@ -114,14 +133,18 @@ programs.get(
             hotPrograms.push(nextProgram);
         }
 
-        return c.json({
+        const responseData = {
             programs: {
                 live: livePrograms,
                 scheduled: scheduledPrograms,
                 ended: endedPrograms,
                 hot: hotPrograms,
             },
-        });
+        };
+
+        cacheStore.set(cacheKey, JSON.stringify(responseData));
+
+        return c.json(responseData);
     }
 );
 

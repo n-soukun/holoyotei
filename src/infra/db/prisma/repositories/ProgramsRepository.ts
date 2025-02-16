@@ -53,7 +53,7 @@ export function programsFindManyOptionAdapter(option: ProgramsFindManyOptions) {
         skip: option.skip,
         cursor: option.cursor ? { id: option.cursor } : undefined,
         where: {
-            status: option.status,
+            status: Array.isArray(option.status) ? { in: option.status } : option.status,
         },
         orderBy: option.orderBy
             ? option.order && {

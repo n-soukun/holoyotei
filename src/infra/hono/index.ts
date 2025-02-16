@@ -10,6 +10,7 @@ import { apiReference } from "@scalar/hono-api-reference";
 import * as bullBoard from "./bullBoard";
 import programsRoute from "./routes/programs";
 import talentsRoute from "./routes/talents";
+import statisticsRoute from "./routes/statistics";
 
 // Load ENV
 const adminPassword = process.env.ADMIN_PASSWORD;
@@ -43,6 +44,7 @@ app.use("/api/*", bearerAuth({ token: apiToken }));
 
 app.route("/api/programs", programsRoute);
 app.route("/api/talents", talentsRoute);
+app.route("/api/statistics", statisticsRoute);
 
 ////////// ADMIN //////////
 

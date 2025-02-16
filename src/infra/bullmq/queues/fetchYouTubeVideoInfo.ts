@@ -1,14 +1,20 @@
+import moment from "moment";
 import { Queue, Worker } from "bullmq";
 import { youtube } from "@googleapis/youtube";
 import { connection } from "../../db/ioredis";
-import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
-import { Program } from "@/core/entities/Program";
 import { StreamingPlatform } from "@/core/enums/program/StreamingPlatform";
 import { ProgramStatus } from "@/core/enums/program/ProgramStatus";
 import { CreateProgramDTO } from "@/core/dtos/program/CreateProgramDTO";
-import { createPrismaClient } from "@/infra/db/prisma";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
-import moment from "moment";
+import {
+    createProgramService,
+    updateProgramService,
+    deleteProgramService,
+    findProgramService,
+    findYTChannelService,
+} from "@/infra/factories/services";
+
+const nullableDate = (date?: string | null) => (date ? new Date(date) : null);
+const nullableNumber = (num?: string | null) => (num ? Number(num) : null);
 
 export interface fetchYouTubeVideoInfoJobData {
     videoIdList: string[];
@@ -23,44 +29,39 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
     async (job) => {
         const data = job.data;
 
-        // Fetch YouTube Videos Info
+        // YouTubeDataAPIから動画一覧を取得
         const youtubeClient = youtube({
             version: "v3",
             auth: process.env.YOUTUBE_API_KEY,
         });
-
         const response = await youtubeClient.videos.list({
             part: ["snippet", "statistics", "id", "liveStreamingDetails", "contentDetails"],
             id: data.videoIdList,
         });
+        const videoList = response.data.items;
+        if (!videoList) return;
 
-        // 削除された動画を抽出
-        const deletedItems = data.videoIdList.filter(
-            (videoId) => !response.data.items?.some((item) => item.id === videoId)
-        );
-
-        for (let i = 0; i < deletedItems.length; i++) {
-            const videoId = deletedItems[i];
-            const prisma = createPrismaClient();
-            const programRepo = new ProgramsRepository(prisma);
-            const program = await programRepo.findByVideoId(videoId, "relation");
+        // アクセスできない動画を削除
+        const deletedItems = data.videoIdList.filter((videoId) => !videoList.some((item) => item.id === videoId));
+        for await (const videoId of deletedItems) {
+            const program = await findProgramService({ videoId });
             if (!program) continue;
-
-            await programRepo.delete(program.id);
+            await deleteProgramService(program.id);
         }
 
         // ライブ配信のみを抽出
-        const items = response.data.items?.filter((item) => item.liveStreamingDetails !== undefined);
-        if (!items || items.length === 0) return;
+        const LiveStreams = videoList.filter((item) => item.liveStreamingDetails !== undefined);
+        if (!LiveStreams || LiveStreams.length === 0) return;
 
-        const prisma = createPrismaClient();
-        const programRepo = new ProgramsRepository(prisma);
-        const ytChannelRepo = new YTChannelsRepository(prisma);
-
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            const program = await programRepo.findByVideoId(item.id!, "relation");
-            const channel = await ytChannelRepo.findByChannelId(item.snippet?.channelId!, "relation");
+        for (let i = 0; i < LiveStreams.length; i++) {
+            const item = LiveStreams[i];
+            const program = await findProgramService({ videoId: item.id! });
+            const channel = await findYTChannelService(
+                { channelId: item.snippet!.channelId! },
+                {
+                    includeRelations: true,
+                }
+            );
             if (!channel || !channel.talent) continue;
 
             const programStatus = (() => {
@@ -86,27 +87,19 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 status: programStatus,
                 platform: StreamingPlatform.YouTube,
                 scheduledStartTime: new Date(item.liveStreamingDetails!.scheduledStartTime!),
-                scheduledEndTime: item.liveStreamingDetails?.scheduledEndTime
-                    ? new Date(item.liveStreamingDetails?.scheduledEndTime)
-                    : null,
-                actualStartTime: item.liveStreamingDetails?.actualStartTime
-                    ? new Date(item.liveStreamingDetails?.actualStartTime)
-                    : null,
-                actualEndTime: item.liveStreamingDetails?.actualEndTime
-                    ? new Date(item.liveStreamingDetails?.actualEndTime)
-                    : null,
-                concurrentViewers: Number(item.liveStreamingDetails?.concurrentViewers) ?? null,
-                viewCount: Number(item.statistics?.viewCount) ?? null,
+                scheduledEndTime: nullableDate(item.liveStreamingDetails?.scheduledEndTime),
+                actualStartTime: nullableDate(item.liveStreamingDetails?.actualStartTime),
+                actualEndTime: nullableDate(item.liveStreamingDetails?.actualEndTime),
+                concurrentViewers: nullableNumber(item.liveStreamingDetails?.concurrentViewers),
+                viewCount: nullableNumber(item.statistics?.viewCount),
                 duration: duration,
                 talents: [channel.talent],
             };
 
             if (!program) {
-                const newProgram = new Program(createData);
-                await programRepo.save(newProgram);
+                await createProgramService(createData);
             } else {
-                const updated = program.update(createData);
-                await programRepo.save(updated);
+                await updateProgramService(program.id, createData);
             }
         }
     },

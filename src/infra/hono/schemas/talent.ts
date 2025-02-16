@@ -4,8 +4,11 @@ import { ytChannelScheme } from "./ytChannel";
 
 export const talentScheme = z.object({
     id: z.number(),
-    name: z.string(),
+    nameJp: z.string(),
+    nameEn: z.string(),
     icon: z.string(),
+    birthday: z.date(),
+    debut: z.date(),
     youtubeSubscribers: z.number(),
     createdAt: z.date(),
     updatedAt: z.date(),
@@ -17,13 +20,23 @@ export const talentWithRelationsScheme = talentScheme.extend({
 });
 
 export const getTalentListQueryScheme = z.object({
-    take: z.coerce.number().default(20),
+    take: z.coerce.number().optional(),
     skip: z.coerce.number().default(0),
     cursor: z.coerce.number().optional(),
-    isGroup: z.coerce.boolean().optional(),
-    incloudGraduated: z.coerce.boolean().default(false),
+    isGroup: z
+        .union([z.literal("true"), z.literal("false")])
+        .transform((s) => (s === "true" ? true : s === "false" ? false : undefined))
+        .optional(),
+    incloudGraduated: z
+        .union([z.literal("true"), z.literal("false")])
+        .default("false")
+        .transform((s) => (s === "true" ? true : s === "false" ? false : undefined)),
     order: z.union([z.literal("asc"), z.literal("desc")]).optional(),
     orderBy: z.literal("youtubeSubscribers").optional(),
+    type: z
+        .union([z.literal("normal"), z.literal("relation")])
+        .optional()
+        .default("normal"),
 });
 
 export const getTalentListContentScheme = z.object({

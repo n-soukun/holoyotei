@@ -3718,7 +3718,10 @@ export namespace Prisma {
 
   export type TalentMinAggregateOutputType = {
     id: number | null
-    name: string | null
+    nameJp: string | null
+    nameEn: string | null
+    birthday: Date | null
+    debut: Date | null
     icon: string | null
     youtubeSubscribers: number | null
     isGraduated: boolean | null
@@ -3729,7 +3732,10 @@ export namespace Prisma {
 
   export type TalentMaxAggregateOutputType = {
     id: number | null
-    name: string | null
+    nameJp: string | null
+    nameEn: string | null
+    birthday: Date | null
+    debut: Date | null
     icon: string | null
     youtubeSubscribers: number | null
     isGraduated: boolean | null
@@ -3740,7 +3746,10 @@ export namespace Prisma {
 
   export type TalentCountAggregateOutputType = {
     id: number
-    name: number
+    nameJp: number
+    nameEn: number
+    birthday: number
+    debut: number
     icon: number
     youtubeSubscribers: number
     isGraduated: number
@@ -3763,7 +3772,10 @@ export namespace Prisma {
 
   export type TalentMinAggregateInputType = {
     id?: true
-    name?: true
+    nameJp?: true
+    nameEn?: true
+    birthday?: true
+    debut?: true
     icon?: true
     youtubeSubscribers?: true
     isGraduated?: true
@@ -3774,7 +3786,10 @@ export namespace Prisma {
 
   export type TalentMaxAggregateInputType = {
     id?: true
-    name?: true
+    nameJp?: true
+    nameEn?: true
+    birthday?: true
+    debut?: true
     icon?: true
     youtubeSubscribers?: true
     isGraduated?: true
@@ -3785,7 +3800,10 @@ export namespace Prisma {
 
   export type TalentCountAggregateInputType = {
     id?: true
-    name?: true
+    nameJp?: true
+    nameEn?: true
+    birthday?: true
+    debut?: true
     icon?: true
     youtubeSubscribers?: true
     isGraduated?: true
@@ -3883,7 +3901,10 @@ export namespace Prisma {
 
   export type TalentGroupByOutputType = {
     id: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date
+    debut: Date
     icon: string
     youtubeSubscribers: number
     isGraduated: boolean
@@ -3913,7 +3934,10 @@ export namespace Prisma {
 
   export type TalentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    name?: boolean
+    nameJp?: boolean
+    nameEn?: boolean
+    birthday?: boolean
+    debut?: boolean
     icon?: boolean
     youtubeSubscribers?: boolean
     isGraduated?: boolean
@@ -3928,7 +3952,10 @@ export namespace Prisma {
 
   export type TalentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    name?: boolean
+    nameJp?: boolean
+    nameEn?: boolean
+    birthday?: boolean
+    debut?: boolean
     icon?: boolean
     youtubeSubscribers?: boolean
     isGraduated?: boolean
@@ -3939,7 +3966,10 @@ export namespace Prisma {
 
   export type TalentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    name?: boolean
+    nameJp?: boolean
+    nameEn?: boolean
+    birthday?: boolean
+    debut?: boolean
     icon?: boolean
     youtubeSubscribers?: boolean
     isGraduated?: boolean
@@ -3950,7 +3980,10 @@ export namespace Prisma {
 
   export type TalentSelectScalar = {
     id?: boolean
-    name?: boolean
+    nameJp?: boolean
+    nameEn?: boolean
+    birthday?: boolean
+    debut?: boolean
     icon?: boolean
     youtubeSubscribers?: boolean
     isGraduated?: boolean
@@ -3959,7 +3992,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TalentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "icon" | "youtubeSubscribers" | "isGraduated" | "isGroup" | "createdAt" | "updatedAt", ExtArgs["result"]["talent"]>
+  export type TalentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nameJp" | "nameEn" | "birthday" | "debut" | "icon" | "youtubeSubscribers" | "isGraduated" | "isGroup" | "createdAt" | "updatedAt", ExtArgs["result"]["talent"]>
   export type TalentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     ytChannels?: boolean | Talent$ytChannelsArgs<ExtArgs>
     programs?: boolean | Talent$programsArgs<ExtArgs>
@@ -3978,7 +4011,10 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
-      name: string
+      nameJp: string
+      nameEn: string
+      birthday: Date
+      debut: Date
       icon: string
       youtubeSubscribers: number
       isGraduated: boolean
@@ -4412,7 +4448,10 @@ export namespace Prisma {
    */ 
   interface TalentFieldRefs {
     readonly id: FieldRef<"Talent", 'Int'>
-    readonly name: FieldRef<"Talent", 'String'>
+    readonly nameJp: FieldRef<"Talent", 'String'>
+    readonly nameEn: FieldRef<"Talent", 'String'>
+    readonly birthday: FieldRef<"Talent", 'DateTime'>
+    readonly debut: FieldRef<"Talent", 'DateTime'>
     readonly icon: FieldRef<"Talent", 'String'>
     readonly youtubeSubscribers: FieldRef<"Talent", 'Int'>
     readonly isGraduated: FieldRef<"Talent", 'Boolean'>
@@ -6026,7 +6065,10 @@ export namespace Prisma {
 
   export const TalentScalarFieldEnum: {
     id: 'id',
-    name: 'name',
+    nameJp: 'nameJp',
+    nameEn: 'nameEn',
+    birthday: 'birthday',
+    debut: 'debut',
     icon: 'icon',
     youtubeSubscribers: 'youtubeSubscribers',
     isGraduated: 'isGraduated',
@@ -6317,7 +6359,10 @@ export namespace Prisma {
     OR?: TalentWhereInput[]
     NOT?: TalentWhereInput | TalentWhereInput[]
     id?: IntFilter<"Talent"> | number
-    name?: StringFilter<"Talent"> | string
+    nameJp?: StringFilter<"Talent"> | string
+    nameEn?: StringFilter<"Talent"> | string
+    birthday?: DateTimeFilter<"Talent"> | Date | string
+    debut?: DateTimeFilter<"Talent"> | Date | string
     icon?: StringFilter<"Talent"> | string
     youtubeSubscribers?: IntFilter<"Talent"> | number
     isGraduated?: BoolFilter<"Talent"> | boolean
@@ -6331,7 +6376,10 @@ export namespace Prisma {
 
   export type TalentOrderByWithRelationInput = {
     id?: SortOrder
-    name?: SortOrder
+    nameJp?: SortOrder
+    nameEn?: SortOrder
+    birthday?: SortOrder
+    debut?: SortOrder
     icon?: SortOrder
     youtubeSubscribers?: SortOrder
     isGraduated?: SortOrder
@@ -6345,10 +6393,13 @@ export namespace Prisma {
 
   export type TalentWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    name?: string
+    nameJp?: string
+    nameEn?: string
     AND?: TalentWhereInput | TalentWhereInput[]
     OR?: TalentWhereInput[]
     NOT?: TalentWhereInput | TalentWhereInput[]
+    birthday?: DateTimeFilter<"Talent"> | Date | string
+    debut?: DateTimeFilter<"Talent"> | Date | string
     icon?: StringFilter<"Talent"> | string
     youtubeSubscribers?: IntFilter<"Talent"> | number
     isGraduated?: BoolFilter<"Talent"> | boolean
@@ -6358,11 +6409,14 @@ export namespace Prisma {
     ytChannels?: YouTubeChannelListRelationFilter
     programs?: ProgramListRelationFilter
     talentGroups?: TalentGroupListRelationFilter
-  }, "id" | "name">
+  }, "id" | "nameJp" | "nameEn">
 
   export type TalentOrderByWithAggregationInput = {
     id?: SortOrder
-    name?: SortOrder
+    nameJp?: SortOrder
+    nameEn?: SortOrder
+    birthday?: SortOrder
+    debut?: SortOrder
     icon?: SortOrder
     youtubeSubscribers?: SortOrder
     isGraduated?: SortOrder
@@ -6381,7 +6435,10 @@ export namespace Prisma {
     OR?: TalentScalarWhereWithAggregatesInput[]
     NOT?: TalentScalarWhereWithAggregatesInput | TalentScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Talent"> | number
-    name?: StringWithAggregatesFilter<"Talent"> | string
+    nameJp?: StringWithAggregatesFilter<"Talent"> | string
+    nameEn?: StringWithAggregatesFilter<"Talent"> | string
+    birthday?: DateTimeWithAggregatesFilter<"Talent"> | Date | string
+    debut?: DateTimeWithAggregatesFilter<"Talent"> | Date | string
     icon?: StringWithAggregatesFilter<"Talent"> | string
     youtubeSubscribers?: IntWithAggregatesFilter<"Talent"> | number
     isGraduated?: BoolWithAggregatesFilter<"Talent"> | boolean
@@ -6683,7 +6740,10 @@ export namespace Prisma {
   }
 
   export type TalentCreateInput = {
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -6697,7 +6757,10 @@ export namespace Prisma {
 
   export type TalentUncheckedCreateInput = {
     id?: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -6710,7 +6773,10 @@ export namespace Prisma {
   }
 
   export type TalentUpdateInput = {
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -6724,7 +6790,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -6738,7 +6807,10 @@ export namespace Prisma {
 
   export type TalentCreateManyInput = {
     id?: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -6748,7 +6820,10 @@ export namespace Prisma {
   }
 
   export type TalentUpdateManyMutationInput = {
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -6759,7 +6834,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -7147,7 +7225,10 @@ export namespace Prisma {
 
   export type TalentCountOrderByAggregateInput = {
     id?: SortOrder
-    name?: SortOrder
+    nameJp?: SortOrder
+    nameEn?: SortOrder
+    birthday?: SortOrder
+    debut?: SortOrder
     icon?: SortOrder
     youtubeSubscribers?: SortOrder
     isGraduated?: SortOrder
@@ -7163,7 +7244,10 @@ export namespace Prisma {
 
   export type TalentMaxOrderByAggregateInput = {
     id?: SortOrder
-    name?: SortOrder
+    nameJp?: SortOrder
+    nameEn?: SortOrder
+    birthday?: SortOrder
+    debut?: SortOrder
     icon?: SortOrder
     youtubeSubscribers?: SortOrder
     isGraduated?: SortOrder
@@ -7174,7 +7258,10 @@ export namespace Prisma {
 
   export type TalentMinOrderByAggregateInput = {
     id?: SortOrder
-    name?: SortOrder
+    nameJp?: SortOrder
+    nameEn?: SortOrder
+    birthday?: SortOrder
+    debut?: SortOrder
     icon?: SortOrder
     youtubeSubscribers?: SortOrder
     isGraduated?: SortOrder
@@ -7641,7 +7728,10 @@ export namespace Prisma {
   }
 
   export type TalentCreateWithoutProgramsInput = {
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -7654,7 +7744,10 @@ export namespace Prisma {
 
   export type TalentUncheckedCreateWithoutProgramsInput = {
     id?: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -7691,7 +7784,10 @@ export namespace Prisma {
     OR?: TalentScalarWhereInput[]
     NOT?: TalentScalarWhereInput | TalentScalarWhereInput[]
     id?: IntFilter<"Talent"> | number
-    name?: StringFilter<"Talent"> | string
+    nameJp?: StringFilter<"Talent"> | string
+    nameEn?: StringFilter<"Talent"> | string
+    birthday?: DateTimeFilter<"Talent"> | Date | string
+    debut?: DateTimeFilter<"Talent"> | Date | string
     icon?: StringFilter<"Talent"> | string
     youtubeSubscribers?: IntFilter<"Talent"> | number
     isGraduated?: BoolFilter<"Talent"> | boolean
@@ -7701,7 +7797,10 @@ export namespace Prisma {
   }
 
   export type TalentCreateWithoutYtChannelsInput = {
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -7714,7 +7813,10 @@ export namespace Prisma {
 
   export type TalentUncheckedCreateWithoutYtChannelsInput = {
     id?: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -7742,7 +7844,10 @@ export namespace Prisma {
   }
 
   export type TalentUpdateWithoutYtChannelsInput = {
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -7755,7 +7860,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateWithoutYtChannelsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -7964,7 +8072,10 @@ export namespace Prisma {
   }
 
   export type TalentCreateWithoutTalentGroupsInput = {
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -7977,7 +8088,10 @@ export namespace Prisma {
 
   export type TalentUncheckedCreateWithoutTalentGroupsInput = {
     id?: number
-    name: string
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
     icon: string
     youtubeSubscribers?: number
     isGraduated?: boolean
@@ -8010,7 +8124,10 @@ export namespace Prisma {
   }
 
   export type TalentUpdateWithoutProgramsInput = {
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -8023,7 +8140,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateWithoutProgramsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -8036,7 +8156,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateManyWithoutProgramsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -8179,7 +8302,10 @@ export namespace Prisma {
   }
 
   export type TalentUpdateWithoutTalentGroupsInput = {
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -8192,7 +8318,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateWithoutTalentGroupsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean
@@ -8205,7 +8334,10 @@ export namespace Prisma {
 
   export type TalentUncheckedUpdateManyWithoutTalentGroupsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
     icon?: StringFieldUpdateOperationsInput | string
     youtubeSubscribers?: IntFieldUpdateOperationsInput | number
     isGraduated?: BoolFieldUpdateOperationsInput | boolean

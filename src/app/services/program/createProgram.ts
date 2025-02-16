@@ -1,5 +1,5 @@
 import type { CreateProgramDTO } from "@/core/dtos/program/CreateProgramDTO";
-import { Program, type Program } from "@/core/entities/Program";
+import { Program } from "@/core/entities/Program";
 import type { IProgramsRepository } from "../../repositories/IProgramsRepository";
 
 export async function createProgram(

@@ -2,7 +2,7 @@ import { Prisma, PrismaClient, Talent as PrismaTalent, YouTubeChannel as PrismaY
 import { Talent } from "@/core/entities/Talent";
 import { EntityType } from "@/core/base/Entity";
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
-import { IYTChannelsRepository } from "@/app/repositories/IYTChannelsRepository";
+import { IYTChannelsRepository, YTChannelsFindManyOptions } from "@/app/repositories/IYTChannelsRepository";
 import { AnyCreateYTChannelDTO, CreateYTChannelDTO } from "@/core/dtos/ytChannel/CreateYTChannelDTO";
 import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
 import { toOneRelationalCreateQuery, toOneRelationalUpdateQuery } from "../utils";
@@ -33,6 +33,20 @@ export function prismaOutputToYTChannel(data: PrismaYTChannel): YouTubeChannel<"
         subscriberCount: data.subscriberCount,
         callbackUrl: data.callbackUrl,
     });
+}
+
+export function ytChannelsFindManyOptionAdapter(option: YTChannelsFindManyOptions) {
+    return {
+        take: option.take,
+        skip: option.skip,
+        cursor: option.cursor ? { id: option.cursor } : undefined,
+        where: {
+            id: {
+                equals: !Array.isArray(option.id) ? option.id : undefined,
+                in: Array.isArray(option.id) ? option.id : undefined,
+            },
+        },
+    };
 }
 
 export class YTChannelsRepository implements IYTChannelsRepository {
@@ -72,8 +86,12 @@ export class YTChannelsRepository implements IYTChannelsRepository {
         return this.prismaToEntity<Type>(data);
     }
 
-    async findMany<Type extends EntityType = "normal">(type?: Type): Promise<YouTubeChannel<"saved", Type>[]> {
+    async findMany<Type extends EntityType = "normal">(
+        option: YTChannelsFindManyOptions,
+        type?: Type
+    ): Promise<YouTubeChannel<"saved", Type>[]> {
         const data = await this.prisma.youTubeChannel.findMany({
+            ...ytChannelsFindManyOptionAdapter(option),
             include: {
                 talent: type === "relation",
             },

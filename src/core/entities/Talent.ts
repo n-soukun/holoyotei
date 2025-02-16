@@ -9,8 +9,11 @@ export class Talent<
     Saved extends EntityState = EntityState,
     Type extends EntityType = EntityType
 > extends BaseEntity<Saved> {
-    name: string;
+    nameJp: string;
+    nameEn: string;
     icon: string;
+    birthday: Date;
+    debut: Date;
     youtubeSubscribers: number;
     isGraduated: boolean;
     isGroup: boolean;
@@ -20,8 +23,11 @@ export class Talent<
 
     constructor(talent: CreateTalentDTO<Saved, Type>) {
         super(talent);
-        this.name = talent.name;
+        this.nameJp = talent.nameJp;
+        this.nameEn = talent.nameEn;
         this.icon = talent.icon;
+        this.birthday = talent.birthday;
+        this.debut = talent.debut;
         this.youtubeSubscribers = talent.youtubeSubscribers;
         this.isGraduated = talent.isGraduated;
         this.isGroup = talent.isGroup;
@@ -72,8 +78,11 @@ export class Talent<
 
     private getCreateData(): CreateTalentDTO<Saved, Type> {
         let createData: AnyCreateTalentDTO = {
-            name: this.name,
+            nameJp: this.nameJp,
+            nameEn: this.nameEn,
             icon: this.icon,
+            birthday: this.birthday,
+            debut: this.debut,
             youtubeSubscribers: this.youtubeSubscribers,
             isGraduated: this.isGraduated,
             isGroup: this.isGroup,

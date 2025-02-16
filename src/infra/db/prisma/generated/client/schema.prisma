@@ -51,7 +51,10 @@ model YouTubeChannel {
 
 model Talent {
   id                 Int      @id @default(autoincrement())
-  name               String   @unique
+  nameJp             String   @unique
+  nameEn             String   @unique
+  birthday           DateTime // 年は2016年に固定
+  debut              DateTime
   icon               String
   youtubeSubscribers Int      @default(0)
   isGraduated        Boolean  @default(false)

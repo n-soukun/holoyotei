@@ -1,10 +1,8 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
-import { connection } from "@/infra/db/ioredis";
 import { youtube } from "@googleapis/youtube";
-import { createPrismaClient } from "@/infra/db/prisma";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
 import { AnyCreateYTChannelDTO } from "@/core/dtos/ytChannel/CreateYTChannelDTO";
-import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
+import { connection } from "@/infra/db/ioredis";
+import { findYTChannelService, updateYTChannelService, createYTChannelService } from "@/infra/factories/services";
 
 export interface fetchYouTubeChannelInfoJobData {
     channelIdList?: string[];
@@ -26,22 +24,17 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
             version: "v3",
             auth: process.env.YOUTUBE_API_KEY,
         });
-
         const response = await youtubeClient.channels.list({
             part: ["snippet", "statistics", "id"],
             id: job.data.channelIdList,
             forHandle: job.data.customUrl,
         });
+        const channels = response.data.items;
+        if (!channels) return [];
 
-        const items = response.data.items;
-        if (!items) return [];
-
-        const prisma = createPrismaClient();
-        const ytChannelsRepo = new YTChannelsRepository(prisma);
-
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            const channel = await ytChannelsRepo.findByChannelId(item.id!);
+        for (let i = 0; i < channels.length; i++) {
+            const item = channels[i];
+            const channel = await findYTChannelService({ channelId: item.id! });
 
             const createData: AnyCreateYTChannelDTO = {
                 talentId: channel?.talentId ?? null,
@@ -55,11 +48,9 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
             };
 
             if (channel) {
-                const updated = channel.update(createData);
-                await ytChannelsRepo.save(updated);
+                await updateYTChannelService(channel.id!, createData);
             } else {
-                const newProgram = new YouTubeChannel(createData);
-                await ytChannelsRepo.save(newProgram);
+                await createYTChannelService(createData);
             }
         }
     },

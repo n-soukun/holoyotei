@@ -4,8 +4,11 @@ import { YouTubeChannel } from "../../entities/YouTubeChannel";
 import { TalentGroup } from "@/core/entities/TalentGroup";
 
 export type CreateNoramlTalentDTO = {
-    name: string;
+    nameJp: string;
+    nameEn: string;
     icon: string;
+    birthday: Date;
+    debut: Date;
     youtubeSubscribers: number;
     isGraduated: boolean;
     isGroup: boolean;

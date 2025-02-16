@@ -16,8 +16,11 @@ import { prismaOutputToTalentGroup, talentGroupToPrismaInput } from "./TalentGro
 
 export function talentToPrismaInput(talent: Talent) {
     return {
-        name: talent.name,
+        nameJp: talent.nameJp,
+        nameEn: talent.nameEn,
         icon: talent.icon,
+        birthday: talent.birthday,
+        debut: talent.debut,
         youtubeSubscribers: talent.youtubeSubscribers,
         isGraduated: talent.isGraduated,
         isGroup: talent.isGroup,
@@ -29,8 +32,11 @@ export function prismaOutputToTalent(data: PrismaTalent): Talent<"saved", Entity
         id: data.id,
         createdAt: data.createdAt,
         updatedAt: data.updatedAt,
-        name: data.name,
+        nameJp: data.nameJp,
+        nameEn: data.nameEn,
         icon: data.icon,
+        birthday: data.birthday,
+        debut: data.debut,
         youtubeSubscribers: data.youtubeSubscribers,
         isGraduated: data.isGraduated,
         isGroup: data.isGroup,

@@ -10,6 +10,8 @@ import {
     getTalentListQueryScheme,
 } from "../schemas/talent";
 import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
+import { z } from "zod";
+import { cacheStore } from "@/infra/db/keyv/cache";
 
 const talents = new Hono();
 
@@ -34,24 +36,34 @@ talents.get(
     }),
     zValidator("query", getTalentListQueryScheme),
     async (c) => {
-        const { take, skip, cursor, isGroup, incloudGraduated, order, orderBy } = c.req.valid("query");
+        const cacheKey = c.req.url;
+        const cache = await cacheStore.get<string>(cacheKey);
+        if (cache) {
+            return c.json(JSON.parse(cache));
+        }
+
+        const { take, skip, cursor, isGroup, incloudGraduated, order, orderBy, type } = c.req.valid("query");
         const talents = await talentsRepo.findMany(
             {
                 take,
                 skip,
                 cursor,
                 isGroup,
-                isGraduated: incloudGraduated ? !incloudGraduated : undefined,
+                isGraduated: !incloudGraduated ? false : undefined,
                 order,
                 orderBy,
             },
-            "relation"
+            type
         );
 
-        return c.json({
-            talents: talents,
+        const responseData = {
+            talents,
             size: talents.length,
-        });
+        };
+
+        cacheStore.set(cacheKey, JSON.stringify(responseData));
+
+        return c.json(responseData);
     }
 );
 
@@ -72,8 +84,15 @@ talents.get(
     }),
     zValidator("query", getRecommendTalentListQueryScheme),
     async (c) => {
+        const cacheKey = c.req.url;
+        const cache = await cacheStore.get<string>(cacheKey);
+        if (cache) {
+            return c.json(JSON.parse(cache));
+        }
+
         const { myOshiIds } = c.req.valid("query");
-        const myOshiIdList = myOshiIds?.split(",").map((id) => parseInt(id, 10));
+        const _myOshiIdList = myOshiIds?.split(",").map((id) => parseInt(id, 10));
+        const myOshiIdList = z.array(z.number()).safeParse(_myOshiIdList).data;
 
         const programs = await programsRepo.findMany(
             {
@@ -119,7 +138,10 @@ talents.get(
                 {
                     id: myOshiIdList,
                     programs: {
-                        status: 1,
+                        status: [0, 1],
+                        orderBy: "scheduledStartTime",
+                        order: "asc",
+                        take: 1,
                     },
                 },
                 "relation"
@@ -135,11 +157,15 @@ talents.get(
             });
         }
 
-        return c.json({
+        const responseData = {
             myOshi: [],
             recommended: talents,
             size: talents.length,
-        });
+        };
+
+        cacheStore.set(cacheKey, JSON.stringify(responseData));
+
+        return c.json(responseData);
     }
 );
 
