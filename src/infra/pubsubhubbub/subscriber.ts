@@ -1,6 +1,7 @@
 import * as crypto from "crypto";
 import EventEmitter from "events";
 import { Emitter } from "strict-event-emitter";
+import { pubsubLog } from "./log";
 
 type TypedArray =
     | Int8Array
@@ -239,6 +240,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
 
         // 検証失敗時は 202 Accepted を返す
         if (this.secret && hmac?.digest("hex").toLowerCase() != signature) {
+            pubsubLog.warn("Invalid signature", { topic, hub });
             return this.overrideResponse(res, {
                 body: "",
                 init: {
