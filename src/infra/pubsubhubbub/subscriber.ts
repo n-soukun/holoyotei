@@ -240,7 +240,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
 
         // 検証失敗時は 202 Accepted を返す
-        if (this.secret && hmac?.digest("hex").toLowerCase() != signature) {
+        if (this.secret && hmac!.digest("hex").toLowerCase() != signature) {
             pubsubLog.warn("Invalid signature", {
                 topic,
                 hub,
@@ -250,7 +250,8 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
                         : {
                               algo: algo,
                               signature: signature,
-                              hmac: hmac?.digest("hex").toLowerCase(),
+                              hmac: hmac!.digest("hex").toLowerCase(),
+                              hmacObject: hmac,
                           },
             });
             return this.overrideResponse(res, {
