@@ -38,7 +38,7 @@ export const updateSubscribesWorker = new Worker<updateSubscribesJobData>(
 
         // PubSubHubBub に登録
         job.log("Subscribe channels...");
-        const childJobs = await Promise.all(
+        await Promise.all(
             channels.map((channel, i) =>
                 subscribeYouTubeChannelFeedQueue.add(
                     "subscribe-" + channel.channelId,
