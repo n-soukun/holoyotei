@@ -10,6 +10,8 @@ import { syncLiveScheduleQueue } from "../bullmq/queues/syncLiveSchedule";
 import { syncLiveStateQueue } from "../bullmq/queues/syncLiveState";
 import { syncTalentsInfoQueue } from "../bullmq/queues/syncTalentsInfo";
 import { fetchYouTubeChannelInfoQueue } from "../bullmq/queues/fetchYouTubeChannelInfo";
+import { subscribeYouTubeChannelFeedQueue } from "../bullmq/queues/subscribeYouTubeChannelFeed";
+import { updateSubscribesQueue } from "../bullmq/queues/updateSubscribes";
 
 const serverAdapter = new HonoAdapter(serveStatic);
 createBullBoard({
@@ -21,6 +23,8 @@ createBullBoard({
         new BullMQAdapter(syncLiveScheduleQueue),
         new BullMQAdapter(syncLiveStateQueue),
         new BullMQAdapter(syncTalentsInfoQueue),
+        new BullMQAdapter(subscribeYouTubeChannelFeedQueue),
+        new BullMQAdapter(updateSubscribesQueue),
     ],
     serverAdapter,
 });

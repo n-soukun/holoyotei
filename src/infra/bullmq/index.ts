@@ -3,9 +3,11 @@ import { fetchHololiveMembersWorker } from "./queues/fetchHololiveMembers";
 import { fetchYouTubeChannelFeedWorker } from "./queues/fetchYouTubeChannelFeed";
 import { fetchYouTubeChannelInfoWorker } from "./queues/fetchYouTubeChannelInfo";
 import { fetchYouTubeVideoInfoWorker } from "./queues/fetchYouTubeVideoInfo";
+import { subscribeYouTubeChannelFeedWorker } from "./queues/subscribeYouTubeChannelFeed";
 import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
 import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./queues/syncLiveState";
 import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
+import { updateSubscribesWorker } from "./queues/updateSubscribes";
 
 export async function startWorker() {
     fetchHololiveMembersWorker.run();
@@ -15,6 +17,8 @@ export async function startWorker() {
     syncLiveScheduleWorker.run();
     syncLiveStateQueueWorker.run();
     syncTalentsInfoWorker.run();
+    subscribeYouTubeChannelFeedWorker.run();
+    updateSubscribesWorker.run();
 
     startEveryJob();
 
