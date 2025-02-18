@@ -46,9 +46,11 @@ app.get("/", (c) =>
 ////////// PpubSubHubBub //////////
 
 if (pubsubhubbub) {
-    const handler = pubsubhubbub.handleRequest;
     app.all("/callback/pubsubhubbub", async (c) => {
-        c = await pubsubHonoAdapter(c, handler);
+        if (!pubsubhubbub) {
+            return c.json({ status: "error", message: "Internal Server Error" }, 500);
+        }
+        c = await pubsubHonoAdapter(c, pubsubhubbub.handleRequest);
         return c.res;
     });
     log.info("PubSubHubBub is enabled");
