@@ -55,5 +55,9 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
                 reject(new Error("Timeout"));
             }, 60 * 1000);
         });
+    },
+    {
+        connection,
+        autorun: false,
     }
 );
