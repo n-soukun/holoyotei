@@ -10,6 +10,15 @@ export interface syncLiveScheduleJobData {
 
 export const syncLiveScheduleQueue = new Queue<syncLiveScheduleJobData>("syncLiveSchedule", {
     connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
 });
 
 export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {

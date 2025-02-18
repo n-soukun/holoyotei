@@ -1,0 +1,59 @@
+import { connection } from "@/infra/db/ioredis";
+import { pubsubhubbub } from "@/infra/pubsubhubbub";
+import { Queue, Worker } from "bullmq";
+
+export interface subscribeYouTubeChannelFeedJobData {
+    channelId: string;
+}
+
+export interface subscribeYouTubeChannelFeedJobResult {
+    channelId: string;
+    topic: string;
+    hub: string | null;
+}
+
+export const subscribeYouTubeChannelFeedQueue = new Queue<
+    subscribeYouTubeChannelFeedJobData,
+    subscribeYouTubeChannelFeedJobResult
+>("subscribeYouTubeChannelFeed", {
+    connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
+});
+
+export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChannelFeedJobData>(
+    "subscribeYouTubeChannelFeed",
+    (job) => {
+        return new Promise<subscribeYouTubeChannelFeedJobResult>((resolve, reject) => {
+            if (!pubsubhubbub) throw new Error("PubSubHubBub is not initialized");
+
+            const topic = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${job.data.channelId}`;
+            const hub = "https://pubsubhubbub.appspot.com";
+
+            pubsubhubbub.on("subscribe", (data) => {
+                if (data.topic === topic) {
+                    resolve({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
+                }
+            });
+            pubsubhubbub.on("denied", (data) => {
+                if (data.topic === topic) {
+                    reject(new Error("Denied"));
+                }
+            });
+
+            pubsubhubbub.subscribe(topic, hub);
+
+            // 1分後にタイムアウト
+            setTimeout(() => {
+                reject(new Error("Timeout"));
+            }, 60 * 1000);
+        });
+    }
+);

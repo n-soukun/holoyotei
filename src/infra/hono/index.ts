@@ -11,13 +11,18 @@ import * as bullBoard from "./bullBoard";
 import programsRoute from "./routes/programs";
 import talentsRoute from "./routes/talents";
 import statisticsRoute from "./routes/statistics";
+import { env } from "@/env";
+import { pubsubHonoAdapter } from "../pubsubhubbub/adapters/hono";
+import { pubsubhubbub } from "../pubsubhubbub";
+import { log } from "@/log";
+import { customLogger } from "./log";
 
 // Load ENV
-const adminPassword = process.env.ADMIN_PASSWORD;
+const adminPassword = env.ADMIN_PASSWORD;
 if (!adminPassword) {
     throw new Error("ADMIN_PASSWORD is not set");
 }
-const apiToken = process.env.API_TOKEN;
+const apiToken = env.API_TOKEN;
 if (!apiToken) {
     throw new Error("API_TOKEN is not set");
 }
@@ -28,7 +33,7 @@ app.use(
         origin: ["https://www.holoyotei.net"],
     })
 );
-app.use(logger());
+app.use(logger(customLogger));
 
 // Healthcheck
 app.get("/", (c) =>
@@ -37,6 +42,19 @@ app.get("/", (c) =>
         message: "holoyotei-api is running",
     })
 );
+
+////////// PpubSubHubBub //////////
+
+if (pubsubhubbub) {
+    const handler = pubsubhubbub.handleRequest;
+    app.all("/callback/pubsubhubbub", async (c) => {
+        c = await pubsubHonoAdapter(c, handler);
+        return c.res;
+    });
+    log.info("PubSubHubBub is enabled");
+} else {
+    log.warn("PubSubHubBub is disabled (This is local environment)");
+}
 
 ////////// API //////////
 

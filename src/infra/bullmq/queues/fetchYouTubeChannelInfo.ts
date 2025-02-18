@@ -3,6 +3,7 @@ import { youtube } from "@googleapis/youtube";
 import { AnyCreateYTChannelDTO } from "@/core/dtos/ytChannel/CreateYTChannelDTO";
 import { connection } from "@/infra/db/ioredis";
 import { findYTChannelService, updateYTChannelService, createYTChannelService } from "@/infra/factories/services";
+import { env } from "@/env";
 
 export interface fetchYouTubeChannelInfoJobData {
     channelIdList?: string[];
@@ -11,6 +12,15 @@ export interface fetchYouTubeChannelInfoJobData {
 
 export const fetchYouTubeChannelInfoQueue = new Queue<fetchYouTubeChannelInfoJobData>("fetchYouTubeChannelInfo", {
     connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
 });
 
 export const fetchYouTubeChannelInfoQueueEvents = new QueueEvents("fetchYouTubeChannelInfo", {
@@ -22,7 +32,7 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
     async (job) => {
         const youtubeClient = youtube({
             version: "v3",
-            auth: process.env.YOUTUBE_API_KEY,
+            auth: env.YOUTUBE_API_KEY,
         });
         const response = await youtubeClient.channels.list({
             part: ["snippet", "statistics", "id"],

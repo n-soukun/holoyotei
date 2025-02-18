@@ -15,8 +15,19 @@ export const fetchYouTubeChannelFeedQueue = new Queue<fetchYouTubeChannelFeedJob
     "fetchYouTubeChannelFeed",
     {
         connection,
+        defaultJobOptions: {
+            removeOnComplete: {
+                age: 60 * 60, // 1時間保持,
+                count: 100, // 最大100件保持
+            },
+            removeOnFail: {
+                age: 60 * 60 * 24, // 24時間保持
+            },
+        },
     }
 );
+
+fetchYouTubeChannelFeedQueue.setMaxListeners(100);
 
 export const fetchYouTubeChannelFeedQueueEvents = new QueueEvents("fetchYouTubeChannelFeed", {
     connection,

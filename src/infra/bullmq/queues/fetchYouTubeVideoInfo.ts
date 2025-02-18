@@ -12,6 +12,7 @@ import {
     findProgramService,
     findYTChannelService,
 } from "@/infra/factories/services";
+import { env } from "@/env";
 
 const nullableDate = (date?: string | null) => (date ? new Date(date) : null);
 const nullableNumber = (num?: string | null) => (num ? Number(num) : null);
@@ -22,6 +23,15 @@ export interface fetchYouTubeVideoInfoJobData {
 
 export const fetchYouTubeVideoInfoQueue = new Queue<fetchYouTubeVideoInfoJobData>("fetchYouTubeVideoInfo", {
     connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
 });
 
 export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobData>(
@@ -32,7 +42,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         // YouTubeDataAPIから動画一覧を取得
         const youtubeClient = youtube({
             version: "v3",
-            auth: process.env.YOUTUBE_API_KEY,
+            auth: env.YOUTUBE_API_KEY,
         });
         const response = await youtubeClient.videos.list({
             part: ["snippet", "statistics", "id", "liveStreamingDetails", "contentDetails"],

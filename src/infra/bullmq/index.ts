@@ -1,8 +1,9 @@
+import { bullmqLog } from "./log";
 import { fetchHololiveMembersWorker } from "./queues/fetchHololiveMembers";
 import { fetchYouTubeChannelFeedWorker } from "./queues/fetchYouTubeChannelFeed";
 import { fetchYouTubeChannelInfoWorker } from "./queues/fetchYouTubeChannelInfo";
 import { fetchYouTubeVideoInfoWorker } from "./queues/fetchYouTubeVideoInfo";
-import { syncLiveScheduleQueue, syncLiveScheduleQueueEvents, syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
+import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
 import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./queues/syncLiveState";
 import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
 
@@ -17,7 +18,7 @@ export async function startWorker() {
 
     startEveryJob();
 
-    console.log("Worker started");
+    bullmqLog.info("Worker started");
 }
 
 async function startEveryJob() {

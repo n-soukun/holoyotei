@@ -30,6 +30,7 @@
         "@keyv/redis": "^4.2.0",
         "@prisma/client": "^6.2.1",
         "@scalar/hono-api-reference": "^0.5.169",
+        "@t3-oss/env-core": "^0.12.0",
         "axios": "^1.7.9",
         "bullmq": "^5.37.0",
         "cheerio": "^1.0.0",
@@ -40,7 +41,9 @@
         "keyv": "^5.2.3",
         "moment": "^2.30.1",
         "prisma": "^6.2.1",
-        "zod": "^3.24.1",
+        "strict-event-emitter": "^0.5.1",
+        "tslog": "^4.9.3",
+        "zod": "^3.24.2",
         "zod-openapi": "^4.2.3"
     }
 }

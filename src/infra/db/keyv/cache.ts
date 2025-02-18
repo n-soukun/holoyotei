@@ -1,5 +1,6 @@
-import Keyv, { StoredDataNoRaw } from "keyv";
+import Keyv from "keyv";
 import KeyvRedis from "@keyv/redis";
+import { env } from "@/env";
 
 class CacheStore {
     constructor(private readonly keyv: Keyv) {}
@@ -17,16 +18,8 @@ class CacheStore {
     }
 }
 
-const keyv = new Keyv(
-    new KeyvRedis({
-        socket: {
-            host: process.env.REDIS_HOST,
-            port: 6379,
-        },
-    }),
-    {
-        namespace: "cache",
-    }
-);
+const keyv = new Keyv(new KeyvRedis(env.REDIS_URL), {
+    namespace: "cache",
+});
 
 export const cacheStore = new CacheStore(keyv);

@@ -4,7 +4,18 @@ import { findManyYTChannelsService } from "@/infra/factories/services";
 import { syncTalentsInfoService } from "@/infra/factories/services/talent/syncTalentsInfoService";
 import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./fetchYouTubeChannelInfo";
 
-export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", { connection });
+export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
+    connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60 * 24, // 24時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24 * 7, // 1週間保持
+        },
+    },
+});
 
 export const syncTalentsInfoWorker = new Worker(
     "syncTalentsInfo",

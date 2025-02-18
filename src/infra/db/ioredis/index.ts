@@ -1,10 +1,14 @@
+import { env } from "@/env";
 import IORedis from "ioredis";
 
 export function createConnection() {
+    const url = new URL(env.REDIS_URL);
     return new IORedis({
-        host: process.env.REDIS_HOST,
-        port: Number(process.env.REDIS_PORT),
-        db: Number(process.env.REDIS_DBID),
+        username: url.username,
+        password: url.password,
+        host: url.hostname,
+        port: parseInt(url.port),
+        db: parseInt(url.pathname.split("/")[1]),
         maxRetriesPerRequest: null,
     });
 }
