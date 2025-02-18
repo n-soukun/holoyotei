@@ -39,21 +39,26 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
 
             pubsubhubbub.on("subscribe", (data) => {
                 if (data.topic === topic) {
+                    job.log("Subscribed");
                     resolve({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
                 }
             });
             pubsubhubbub.on("denied", (data) => {
                 if (data.topic === topic) {
+                    job.log("Denied");
                     reject(new Error("Denied"));
                 }
             });
 
             pubsubhubbub.subscribe(topic, hub);
+            job.log(`Subscribe ${topic} to ${hub}`);
+            job.log("Waiting for subscribe...");
 
-            // 1分後にタイムアウト
+            // 5分後にタイムアウト
             setTimeout(() => {
+                job.log("Timeout");
                 reject(new Error("Timeout"));
-            }, 60 * 1000);
+            }, 5 * 60 * 1000);
         });
     },
     {

@@ -50,7 +50,7 @@ if (pubsubhubbub) {
         if (!pubsubhubbub) {
             return c.json({ status: "error", message: "Internal Server Error" }, 500);
         }
-        c = await pubsubHonoAdapter(c, pubsubhubbub.handleRequest);
+        c = await pubsubHonoAdapter(c, pubsubhubbub);
         return c.res;
     });
     log.info("PubSubHubBub is enabled");
