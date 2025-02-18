@@ -2,6 +2,7 @@ import * as crypto from "crypto";
 import EventEmitter from "events";
 import { Emitter } from "strict-event-emitter";
 import { pubsubLog } from "./log";
+import { env } from "@/env";
 
 type TypedArray =
     | Int8Array
@@ -209,9 +210,9 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
 
         if (this.secret) {
-            signatureParts = req.headers.get("x-hub-signature")?.split("=");
-            algo = (signatureParts?.shift() || "").toLowerCase();
-            signature = (signatureParts?.pop() || "").toLowerCase();
+            signatureParts = req.headers.get("x-hub-signature")!.split("=");
+            algo = (signatureParts.shift() || "").toLowerCase();
+            signature = (signatureParts.pop() || "").toLowerCase();
 
             try {
                 hmac = crypto.createHmac(algo, crypto.createHmac("sha1", this.secret).update(topic).digest("hex"));
@@ -240,7 +241,12 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
 
         // 検証失敗時は 202 Accepted を返す
         if (this.secret && hmac?.digest("hex").toLowerCase() != signature) {
-            pubsubLog.warn("Invalid signature", { topic, hub });
+            pubsubLog.warn("Invalid signature", {
+                topic,
+                hub,
+                signature: env.NODE_ENV === "production" ? "hidden" : signature,
+                hmac: env.NODE_ENV === "production" ? "hidden" : hmac?.digest("hex").toLowerCase(),
+            });
             return this.overrideResponse(res, {
                 body: "",
                 init: {
