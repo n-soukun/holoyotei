@@ -229,6 +229,10 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
             bodyChanks.push(value);
             bodyLen += value.byteLength;
 
+            if (this.secret) {
+                hmac!.update(value);
+            }
+
             if (bodyLen > this.maxContentSize) {
                 tooLarge = true;
                 break;
@@ -241,19 +245,6 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
 
         // 検証失敗時は 202 Accepted を返す
         if (this.secret && hmac!.digest("hex").toLowerCase() != signature) {
-            pubsubLog.warn("Invalid signature", {
-                topic,
-                hub,
-                secret_info:
-                    env.NODE_ENV === "production"
-                        ? "hidden"
-                        : {
-                              algo: algo,
-                              signature: signature,
-                              hmac: hmac!.digest("hex").toLowerCase(),
-                              hmacObject: hmac,
-                          },
-            });
             return this.overrideResponse(res, {
                 body: "",
                 init: {
