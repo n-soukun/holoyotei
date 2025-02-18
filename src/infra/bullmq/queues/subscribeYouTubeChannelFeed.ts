@@ -56,11 +56,11 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
             job.log(`Subscribe ${topic} to ${hub}`);
             job.log("Waiting for subscribe...");
 
-            // 5分後にタイムアウト
+            // 1分後にタイムアウト
             setTimeout(() => {
                 job.log("Timeout");
                 reject(new Error("Timeout"));
-            }, 5 * 60 * 1000);
+            }, 60 * 1000);
         });
     },
     {
