@@ -23,6 +23,8 @@ export const fetchYouTubeChannelInfoQueue = new Queue<fetchYouTubeChannelInfoJob
     },
 });
 
+fetchYouTubeChannelInfoQueue.setMaxListeners(100);
+
 export const fetchYouTubeChannelInfoQueueEvents = new QueueEvents("fetchYouTubeChannelInfo", {
     connection,
 });

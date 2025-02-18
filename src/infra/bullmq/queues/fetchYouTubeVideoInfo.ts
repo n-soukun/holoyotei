@@ -34,6 +34,8 @@ export const fetchYouTubeVideoInfoQueue = new Queue<fetchYouTubeVideoInfoJobData
     },
 });
 
+fetchYouTubeVideoInfoQueue.setMaxListeners(100);
+
 export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobData>(
     "fetchYouTubeVideoInfo",
     async (job) => {

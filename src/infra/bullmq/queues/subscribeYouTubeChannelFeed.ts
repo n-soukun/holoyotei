@@ -28,6 +28,8 @@ export const subscribeYouTubeChannelFeedQueue = new Queue<
     },
 });
 
+subscribeYouTubeChannelFeedQueue.setMaxListeners(100);
+
 export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChannelFeedJobData>(
     "subscribeYouTubeChannelFeed",
     (job) => {
