@@ -244,8 +244,14 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
             pubsubLog.warn("Invalid signature", {
                 topic,
                 hub,
-                signature: env.NODE_ENV === "production" ? "hidden" : signature,
-                hmac: env.NODE_ENV === "production" ? "hidden" : hmac?.digest("hex").toLowerCase(),
+                secret_info:
+                    env.NODE_ENV === "production"
+                        ? "hidden"
+                        : {
+                              algo: algo,
+                              signature: signature,
+                              hmac: hmac?.digest("hex").toLowerCase(),
+                          },
             });
             return this.overrideResponse(res, {
                 body: "",
