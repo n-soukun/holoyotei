@@ -14,7 +14,7 @@ export class YouTubeChannelFeed implements IYouTubeChannelFeed {
             throw new Error("Invalid feed title");
         }
 
-        const entries = parsed.feed.entry as any[];
+        const entries: any[] = Array.isArray(parsed.feed.entry) ? parsed.feed.entry : [parsed.feed.entry];
         const notices: YouTubeChannelFeedNoticeEntry[] = entries.map((entry) => {
             return {
                 videoId: entry["yt:videoId"],
