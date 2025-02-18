@@ -39,18 +39,24 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
             const topic = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${job.data.channelId}`;
             const hub = "https://pubsubhubbub.appspot.com";
 
-            pubsubhubbub.on("subscribe", (data) => {
+            const subscribeHandler = (data: { topic: string; hub: string | null }) => {
                 if (data.topic === topic) {
                     job.log("Subscribed");
                     resolve({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
+                    pubsubhubbub?.removeListener("subscribe", subscribeHandler);
                 }
-            });
-            pubsubhubbub.on("denied", (data) => {
+            };
+
+            const deniedHandler = (data: { topic: string; hub: string | null }) => {
                 if (data.topic === topic) {
                     job.log("Denied");
                     reject(new Error("Denied"));
+                    pubsubhubbub?.removeListener("denied", deniedHandler);
                 }
-            });
+            };
+
+            pubsubhubbub.on("subscribe", subscribeHandler);
+            pubsubhubbub.on("denied", deniedHandler);
 
             pubsubhubbub.subscribe(topic, hub);
             job.log(`Subscribe ${topic} to ${hub}`);
