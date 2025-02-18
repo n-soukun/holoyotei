@@ -243,8 +243,18 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
             return this.sendError(req, res, 413, "Request Entity Too Large");
         }
 
+        // HMAC ダイジェストを一度だけ計算
+        const hmacDigest = hmac!.digest("hex").toLowerCase();
+
+        if (env.NODE_ENV === "development") {
+            // デバッグ情報を追加
+            pubsubLog.debug("Algorithm:", algo);
+            pubsubLog.debug("Signature:", signature);
+            pubsubLog.debug("HMAC Digest:", hmacDigest);
+        }
+
         // 検証失敗時は 202 Accepted を返す
-        if (this.secret && hmac!.digest("hex").toLowerCase() != signature) {
+        if (this.secret && hmacDigest != signature) {
             return this.overrideResponse(res, {
                 body: "",
                 init: {
