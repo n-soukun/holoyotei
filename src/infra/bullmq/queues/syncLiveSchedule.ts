@@ -73,9 +73,13 @@ export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
         clearInterval(timer);
 
         if (videoIds.length) {
-            await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
-                videoIdList: videoIds,
-            });
+            const chankSize = 50;
+            for (let i = 0; i < videoIds.length; i += chankSize) {
+                const chank = videoIds.slice(i, i + chankSize);
+                await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
+                    videoIdList: chank,
+                });
+            }
         }
 
         job.log("Finish");
