@@ -127,10 +127,10 @@ programs.get(
         const hotPrograms = livePrograms
             .toSorted((a, b) => (b.concurrentViewers ?? 0) - (a.concurrentViewers ?? 0))
             .slice(0, 3);
-        for (let i = 0; i < 3 - hotPrograms.length; i++) {
-            const nextProgram = scheduledPrograms[i];
-            if (!nextProgram) break;
-            hotPrograms.push(nextProgram);
+        if (hotPrograms.length < 3) {
+            const fillCount = 3 - hotPrograms.length;
+            const fillPrograms = scheduledPrograms.slice(0, fillCount);
+            hotPrograms.push(...fillPrograms);
         }
 
         const responseData = {
