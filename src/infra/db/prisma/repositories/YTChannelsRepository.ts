@@ -1,11 +1,9 @@
 import { Prisma, PrismaClient, Talent as PrismaTalent, YouTubeChannel as PrismaYTChannel } from "../generated/client";
-import { Talent } from "@/core/entities/Talent";
 import { EntityType } from "@/core/base/Entity";
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
 import { IYTChannelsRepository, YTChannelsFindManyOptions } from "@/app/repositories/IYTChannelsRepository";
-import { AnyCreateYTChannelDTO, CreateYTChannelDTO } from "@/core/dtos/ytChannel/CreateYTChannelDTO";
 import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
-import { toOneRelationalCreateQuery, toOneRelationalUpdateQuery } from "../utils";
+import { toOneRelationalRequireQuery, toOneRelationalOptionalQuery } from "../utils";
 
 export function ytChannelToPrismaInput(ytChannel: YouTubeChannel): Prisma.YouTubeChannelCreateInput {
     return {
@@ -44,6 +42,10 @@ export function ytChannelsFindManyOptionAdapter(option: YTChannelsFindManyOption
             id: {
                 equals: !Array.isArray(option.id) ? option.id : undefined,
                 in: Array.isArray(option.id) ? option.id : undefined,
+            },
+            customUrl: {
+                equals: !Array.isArray(option.customUrl) ? option.customUrl : undefined,
+                in: Array.isArray(option.customUrl) ? option.customUrl : undefined,
             },
         },
     };
@@ -104,7 +106,7 @@ export class YTChannelsRepository implements IYTChannelsRepository {
         ytChannel: YouTubeChannel<any, Type>
     ): Promise<YouTubeChannel<"saved", Type>> {
         if (ytChannel.id !== null) {
-            const talentQuery = toOneRelationalUpdateQuery(ytChannel.talent, talentToPrismaInput);
+            const talentQuery = toOneRelationalOptionalQuery(ytChannel.talent, talentToPrismaInput);
             const newYTChannel = await this.prisma.youTubeChannel.update({
                 where: { id: (ytChannel as YouTubeChannel<"saved", Type>).id },
                 data: {
@@ -118,7 +120,7 @@ export class YTChannelsRepository implements IYTChannelsRepository {
 
             return this.prismaToEntity<Type>(newYTChannel);
         } else {
-            const talentQuery = toOneRelationalCreateQuery(ytChannel.talent, talentToPrismaInput);
+            const talentQuery = toOneRelationalRequireQuery(ytChannel.talent, talentToPrismaInput);
             const newYTChannel = await this.prisma.youTubeChannel.create({
                 data: {
                     ...ytChannelToPrismaInput(ytChannel),

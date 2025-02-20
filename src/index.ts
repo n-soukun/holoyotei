@@ -1,7 +1,6 @@
-import { startWorker } from "@/infra/bullmq";
+import { shutdownWorkers, startWorkers } from "@/infra/bullmq";
 import honoServer from "@/infra/hono";
 import { env } from "@/env";
-import { log } from "./log";
 
 console.log(
     "\n" +
@@ -11,7 +10,14 @@ console.log(
         " / / / // /_/ / / /  / /_/ / / /  / /_/ // /_  /  __/ / /     / ___ | / ____/  _/ /\n" +
         "/_/ /_/ \\____/ /_/   \\____/ /_/   \\____/ \\__/  \\___/ /_/     /_/  |_|/_/      /___/\n"
 );
-startWorker();
+startWorkers();
+
+// シャットダウン処理
+process.on("SIGINT", async () => {
+    console.log("SIGINT received");
+    await shutdownWorkers();
+    process.exit(0);
+});
 
 export default {
     port: env.API_PORT,

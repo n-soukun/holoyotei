@@ -18,10 +18,12 @@ type CreateNormalProgramDTO = {
     concurrentViewers: number | null;
     viewCount: number | null;
     duration: number | null;
+    talentId: number | null;
 };
 
 type CreateRelationProgramDTO = {
-    talents: Talent[];
+    talent: Talent;
+    colaboTalents: Talent[];
 };
 
 export type CreateProgramDTO<

@@ -7,6 +7,12 @@ export interface ProgramsFindManyOptions {
     take?: number;
     skip?: number;
     status?: ProgramStatus | ProgramStatus[];
+    scheduledStartTime?: {
+        lt?: Date;
+        gt?: Date;
+        lte?: Date;
+        gte?: Date;
+    };
     order?: "asc" | "desc";
     orderBy?: "scheduledStartTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount";
 }

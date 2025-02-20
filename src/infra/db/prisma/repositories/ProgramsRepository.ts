@@ -1,12 +1,12 @@
-import { PrismaClient, Program as PrismaProgram, Talent as PrismaTalent } from "../generated/client";
+import { Prisma, PrismaClient, Program as PrismaProgram, Talent as PrismaTalent } from "../generated/client";
 import { IProgramsRepository, ProgramsFindManyOptions } from "@/app/repositories/IProgramsRepository";
 import { Program } from "@/core/entities/Program";
 import { EntityType } from "@/core/base/Entity";
 import { StreamingPlatform } from "@/core/enums/program/StreamingPlatform";
 import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
-import { toRelationalCreateQuery, toRelationalUpdateQuery } from "../utils";
+import { toOneRelationalRequireQuery, toRelationalRequireQuery, toRelationalOptionalQuery } from "../utils";
 
-export function programToPrismaInput(program: Program) {
+export function programToPrismaInput(program: Program): Prisma.ProgramCreateInput {
     return {
         videoId: program.videoId,
         title: program.title,
@@ -44,6 +44,7 @@ export function prismaOutputToProgram(data: PrismaProgram): Program<"saved", Ent
         concurrentViewers: data.concurrentViewers,
         viewCount: data.viewCount,
         duration: data.duration,
+        talentId: data.talentId,
     });
 }
 
@@ -54,6 +55,12 @@ export function programsFindManyOptionAdapter(option: ProgramsFindManyOptions) {
         cursor: option.cursor ? { id: option.cursor } : undefined,
         where: {
             status: Array.isArray(option.status) ? { in: option.status } : option.status,
+            scheduledStartTime: {
+                lte: option.scheduledStartTime?.lte,
+                gte: option.scheduledStartTime?.gte,
+                lt: option.scheduledStartTime?.lt,
+                gt: option.scheduledStartTime?.gt,
+            },
         },
         orderBy: option.orderBy
             ? option.order && {
@@ -77,7 +84,8 @@ export class ProgramsRepository implements IProgramsRepository {
         const data = await this.prisma.program.findUnique({
             where: { id },
             include: {
-                talents: type === "relation",
+                talent: type === "relation",
+                colaboTalents: type === "relation",
             },
         });
         if (!data) return null;
@@ -92,7 +100,8 @@ export class ProgramsRepository implements IProgramsRepository {
         const data = await this.prisma.program.findUnique({
             where: { videoId: videoId },
             include: {
-                talents: type === "relation",
+                talent: type === "relation",
+                colaboTalents: type === "relation",
             },
         });
         if (!data) return null;
@@ -107,7 +116,8 @@ export class ProgramsRepository implements IProgramsRepository {
         const data = await this.prisma.program.findMany({
             ...programsFindManyOptionAdapter(option),
             include: {
-                talents: type === "relation",
+                talent: type === "relation",
+                colaboTalents: type === "relation",
             },
         });
         return data.map((program) => this.prismaToEntity<Type>(program));
@@ -128,7 +138,8 @@ export class ProgramsRepository implements IProgramsRepository {
                 },
             },
             include: {
-                talents: type === "relation",
+                talent: type === "relation",
+                colaboTalents: type === "relation",
             },
             orderBy: {
                 scheduledStartTime: "asc",
@@ -147,7 +158,8 @@ export class ProgramsRepository implements IProgramsRepository {
                     },
                 },
                 include: {
-                    talents: type === "relation",
+                    talent: type === "relation",
+                    colaboTalents: type === "relation",
                 },
                 orderBy: {
                     scheduledStartTime: "asc",
@@ -166,28 +178,30 @@ export class ProgramsRepository implements IProgramsRepository {
 
         if (program.isSaved()) {
             const savedProgram = program as Program<"saved", Type>;
-            let talentsQuery = undefined;
-            if (isRelational) {
-                const talents = await this.prisma.talent.findMany({
-                    where: {
-                        programs: {
-                            some: {
-                                id: savedProgram.id,
-                            },
-                        },
-                    },
-                });
-                talentsQuery = toRelationalUpdateQuery(talents, program.talents, talentToPrismaInput);
-            }
 
+            let talentQuery = undefined;
+            let colaboTalentsQuery = undefined;
+            if (isRelational) {
+                const colaboTalents = await this.prisma.talent.findMany({
+                    where: { colaboPrograms: { some: { id: savedProgram.id } } },
+                });
+
+                talentQuery = program.talent
+                    ? toOneRelationalRequireQuery(program.talent, talentToPrismaInput)
+                    : undefined;
+                colaboTalentsQuery = program.colaboTalents
+                    ? toRelationalOptionalQuery(colaboTalents, program.colaboTalents, talentToPrismaInput)
+                    : undefined;
+            }
             const newData = await this.prisma.program.update({
                 where: { id: savedProgram.id },
                 data: {
                     ...programToPrismaInput(program),
-                    talents: talentsQuery,
+                    talent: talentQuery,
+                    colaboTalents: colaboTalentsQuery,
                 },
                 include: {
-                    talents: isRelational,
+                    talent: isRelational,
                 },
             });
 
@@ -197,12 +211,14 @@ export class ProgramsRepository implements IProgramsRepository {
             const newData = await this.prisma.program.create({
                 data: {
                     ...programToPrismaInput(program),
-                    talents: unsavedProgram.talents
-                        ? toRelationalCreateQuery(unsavedProgram.talents, talentToPrismaInput)
+                    talent: toOneRelationalRequireQuery(unsavedProgram.talent, talentToPrismaInput),
+                    colaboTalents: unsavedProgram.colaboTalents
+                        ? toRelationalRequireQuery(unsavedProgram.colaboTalents, talentToPrismaInput)
                         : undefined,
                 },
                 include: {
-                    talents: isRelational,
+                    talent: isRelational,
+                    colaboTalents: isRelational,
                 },
             });
             unsavedProgram.save({ id: newData.id, createdAt: newData.createdAt, updatedAt: newData.updatedAt });
@@ -217,13 +233,14 @@ export class ProgramsRepository implements IProgramsRepository {
     }
 
     private prismaToEntity<Type extends EntityType = "normal">(
-        data: PrismaProgram | (PrismaProgram & { talents: PrismaTalent[] })
+        data: PrismaProgram | (PrismaProgram & { talent: PrismaTalent; colaboTalents: PrismaTalent[] })
     ): Program<"saved", Type> {
         const program = prismaOutputToProgram(data);
 
-        if ("talents" in data) {
+        if ("talent" in data && "colaboTalents" in data) {
             return program.update({
-                talents: data.talents.map((talent) => prismaOutputToTalent(talent)),
+                talent: prismaOutputToTalent(data.talent),
+                colaboTalents: data.colaboTalents.map((talent) => prismaOutputToTalent(talent)),
             });
         }
 

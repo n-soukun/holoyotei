@@ -1,6 +1,6 @@
 import { PrismaClient, Talent as PrismaTalent, TalentGroup as PrismaTalentGroup } from "../generated/client";
 import { EntityType } from "@/core/base/Entity";
-import { toRelationalCreateQuery, toRelationalUpdateQuery } from "../utils";
+import { toRelationalRequireQuery, toRelationalOptionalQuery } from "../utils";
 import { TalentGroup } from "@/core/entities/TalentGroup";
 import { ITalentGroupsRepository, TalentGroupsFindManyOptions } from "@/app/repositories/ITalentGroupsRepository";
 import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
@@ -79,7 +79,7 @@ export class TalentGroupsRepository implements ITalentGroupsRepository {
                 const talents = await this.prisma.talent.findMany({
                     where: { talentGroups: { some: { id: savedTalentGroup.id } } },
                 });
-                talentsQuery = toRelationalUpdateQuery(talents, talentGroup.talents, talentToPrismaInput);
+                talentsQuery = toRelationalOptionalQuery(talents, talentGroup.talents, talentToPrismaInput);
             }
 
             const newData = await this.prisma.talentGroup.update({
@@ -100,7 +100,7 @@ export class TalentGroupsRepository implements ITalentGroupsRepository {
                 data: {
                     ...talentGroupToPrismaInput(talentGroup),
                     talents: unsavedTalentGroup.talents
-                        ? toRelationalCreateQuery(unsavedTalentGroup.talents, talentToPrismaInput)
+                        ? toRelationalRequireQuery(unsavedTalentGroup.talents, talentToPrismaInput)
                         : undefined,
                 },
                 include: {

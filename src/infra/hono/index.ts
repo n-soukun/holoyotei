@@ -15,7 +15,7 @@ import { env } from "@/env";
 import { pubsubHonoAdapter } from "../pubsubhubbub/adapters/hono";
 import { pubsubhubbub } from "../pubsubhubbub";
 import { log } from "@/log";
-import { customLogger } from "./log";
+import { customLogger, honoLog } from "./log";
 
 // Load ENV
 const adminPassword = env.ADMIN_PASSWORD;

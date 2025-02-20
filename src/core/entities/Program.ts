@@ -24,7 +24,9 @@ export class Program<
     concurrentViewers: number | null;
     viewCount: number | null;
     duration: number | null;
-    talents: EntityTypeReducer<Type, Talent<EntityState, "normal">[], null>;
+    talentId: number | null;
+    talent: EntityTypeReducer<Type, Talent<EntityState, "normal">, null>;
+    colaboTalents: EntityTypeReducer<Type, Talent<EntityState, "normal">[], null>;
 
     constructor(program: CreateProgramDTO<Saved, Type>) {
         super(program);
@@ -42,7 +44,13 @@ export class Program<
         this.concurrentViewers = program.concurrentViewers ?? null;
         this.viewCount = program.viewCount ?? null;
         this.duration = program.duration ?? null;
-        this.talents = ("talents" in program ? program.talents : null) as EntityTypeReducer<
+        this.talentId = program.talentId;
+        this.talent = ("talent" in program ? program.talent : null) as EntityTypeReducer<
+            Type,
+            Talent<EntityState, "normal">,
+            null
+        >;
+        this.colaboTalents = ("colaboTalents" in program ? program.colaboTalents : null) as EntityTypeReducer<
             Type,
             Talent<EntityState, "normal">[],
             null
@@ -79,7 +87,7 @@ export class Program<
     }
 
     isRelational(): this is Program<Saved, "relation"> {
-        return this.talents !== null;
+        return this.talent !== null;
     }
 
     private getCreateData(): CreateProgramDTO<Saved, Type> {
@@ -98,6 +106,7 @@ export class Program<
             concurrentViewers: this.concurrentViewers,
             viewCount: this.viewCount,
             duration: this.duration,
+            talentId: this.talentId,
         };
 
         if (this.isSaved()) {
@@ -112,7 +121,8 @@ export class Program<
         if (this.isRelational()) {
             createData = {
                 ...createData,
-                talents: this.talents,
+                talent: this.talent,
+                colaboTalents: this.colaboTalents,
             };
         }
 

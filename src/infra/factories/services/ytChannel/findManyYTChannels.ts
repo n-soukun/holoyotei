@@ -1,10 +1,17 @@
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
 import { createPrismaClient } from "@/infra/db/prisma";
 import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
-import { findManyYTChannels, findManyYTChannelsOption } from "@/app/services/ytChannel/findManyYTchannels";
+import {
+    findManyYTChannels,
+    findManyYTChannelsFilterOption,
+    findManyYTChannelsOption,
+} from "@/app/services/ytChannel/findManyYTchannels";
 
-export async function findManyYTChannelsService(option?: findManyYTChannelsOption): Promise<YouTubeChannel<"saved">[]> {
+export async function findManyYTChannelsService(
+    filter?: findManyYTChannelsFilterOption,
+    option?: findManyYTChannelsOption
+): Promise<YouTubeChannel<"saved">[]> {
     const prisma = createPrismaClient();
     const repo = new YTChannelsRepository(prisma);
-    return findManyYTChannels(option, repo);
+    return findManyYTChannels(filter, option, repo);
 }

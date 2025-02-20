@@ -3,6 +3,7 @@ import type { YouTubeChannel } from "@/core/entities/YouTubeChannel";
 
 export interface YTChannelsFindManyOptions {
     id?: number | number[];
+    customUrl?: string | string[];
     cursor?: number;
     take?: number;
     skip?: number;

@@ -17,6 +17,7 @@ export type CreateNoramlTalentDTO = {
 export type CreateRelationTalentDTO = {
     ytChannels: YouTubeChannel[];
     programs: Program[];
+    colaboPrograms: Program[];
     talentGroups: TalentGroup[];
 };
 

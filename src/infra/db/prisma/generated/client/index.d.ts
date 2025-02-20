@@ -1139,11 +1139,11 @@ export namespace Prisma {
    */
 
   export type ProgramCountOutputType = {
-    talents: number
+    colaboTalents: number
   }
 
   export type ProgramCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    talents?: boolean | ProgramCountOutputTypeCountTalentsArgs
+    colaboTalents?: boolean | ProgramCountOutputTypeCountColaboTalentsArgs
   }
 
   // Custom InputTypes
@@ -1160,7 +1160,7 @@ export namespace Prisma {
   /**
    * ProgramCountOutputType without action
    */
-  export type ProgramCountOutputTypeCountTalentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ProgramCountOutputTypeCountColaboTalentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TalentWhereInput
   }
 
@@ -1172,12 +1172,14 @@ export namespace Prisma {
   export type TalentCountOutputType = {
     ytChannels: number
     programs: number
+    colaboPrograms: number
     talentGroups: number
   }
 
   export type TalentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     ytChannels?: boolean | TalentCountOutputTypeCountYtChannelsArgs
     programs?: boolean | TalentCountOutputTypeCountProgramsArgs
+    colaboPrograms?: boolean | TalentCountOutputTypeCountColaboProgramsArgs
     talentGroups?: boolean | TalentCountOutputTypeCountTalentGroupsArgs
   }
 
@@ -1203,6 +1205,13 @@ export namespace Prisma {
    * TalentCountOutputType without action
    */
   export type TalentCountOutputTypeCountProgramsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProgramWhereInput
+  }
+
+  /**
+   * TalentCountOutputType without action
+   */
+  export type TalentCountOutputTypeCountColaboProgramsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProgramWhereInput
   }
 
@@ -1267,6 +1276,7 @@ export namespace Prisma {
     concurrentViewers: number | null
     viewCount: number | null
     duration: number | null
+    talentId: number | null
   }
 
   export type ProgramSumAggregateOutputType = {
@@ -1275,6 +1285,7 @@ export namespace Prisma {
     concurrentViewers: number | null
     viewCount: number | null
     duration: number | null
+    talentId: number | null
   }
 
   export type ProgramMinAggregateOutputType = {
@@ -1293,6 +1304,7 @@ export namespace Prisma {
     concurrentViewers: number | null
     viewCount: number | null
     duration: number | null
+    talentId: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1313,6 +1325,7 @@ export namespace Prisma {
     concurrentViewers: number | null
     viewCount: number | null
     duration: number | null
+    talentId: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1333,6 +1346,7 @@ export namespace Prisma {
     concurrentViewers: number
     viewCount: number
     duration: number
+    talentId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -1345,6 +1359,7 @@ export namespace Prisma {
     concurrentViewers?: true
     viewCount?: true
     duration?: true
+    talentId?: true
   }
 
   export type ProgramSumAggregateInputType = {
@@ -1353,6 +1368,7 @@ export namespace Prisma {
     concurrentViewers?: true
     viewCount?: true
     duration?: true
+    talentId?: true
   }
 
   export type ProgramMinAggregateInputType = {
@@ -1371,6 +1387,7 @@ export namespace Prisma {
     concurrentViewers?: true
     viewCount?: true
     duration?: true
+    talentId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1391,6 +1408,7 @@ export namespace Prisma {
     concurrentViewers?: true
     viewCount?: true
     duration?: true
+    talentId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1411,6 +1429,7 @@ export namespace Prisma {
     concurrentViewers?: true
     viewCount?: true
     duration?: true
+    talentId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1518,6 +1537,7 @@ export namespace Prisma {
     concurrentViewers: number | null
     viewCount: number | null
     duration: number | null
+    talentId: number | null
     createdAt: Date
     updatedAt: Date
     _count: ProgramCountAggregateOutputType | null
@@ -1557,9 +1577,11 @@ export namespace Prisma {
     concurrentViewers?: boolean
     viewCount?: boolean
     duration?: boolean
+    talentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    talents?: boolean | Program$talentsArgs<ExtArgs>
+    talent?: boolean | Program$talentArgs<ExtArgs>
+    colaboTalents?: boolean | Program$colaboTalentsArgs<ExtArgs>
     _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["program"]>
 
@@ -1579,8 +1601,10 @@ export namespace Prisma {
     concurrentViewers?: boolean
     viewCount?: boolean
     duration?: boolean
+    talentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    talent?: boolean | Program$talentArgs<ExtArgs>
   }, ExtArgs["result"]["program"]>
 
   export type ProgramSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1599,8 +1623,10 @@ export namespace Prisma {
     concurrentViewers?: boolean
     viewCount?: boolean
     duration?: boolean
+    talentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    talent?: boolean | Program$talentArgs<ExtArgs>
   }, ExtArgs["result"]["program"]>
 
   export type ProgramSelectScalar = {
@@ -1619,22 +1645,29 @@ export namespace Prisma {
     concurrentViewers?: boolean
     viewCount?: boolean
     duration?: boolean
+    talentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProgramOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "videoId" | "title" | "description" | "url" | "thumbnail" | "status" | "platform" | "scheduledStartTime" | "scheduledEndTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount" | "duration" | "createdAt" | "updatedAt", ExtArgs["result"]["program"]>
+  export type ProgramOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "videoId" | "title" | "description" | "url" | "thumbnail" | "status" | "platform" | "scheduledStartTime" | "scheduledEndTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount" | "duration" | "talentId" | "createdAt" | "updatedAt", ExtArgs["result"]["program"]>
   export type ProgramInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    talents?: boolean | Program$talentsArgs<ExtArgs>
+    talent?: boolean | Program$talentArgs<ExtArgs>
+    colaboTalents?: boolean | Program$colaboTalentsArgs<ExtArgs>
     _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type ProgramIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type ProgramIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ProgramIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    talent?: boolean | Program$talentArgs<ExtArgs>
+  }
+  export type ProgramIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    talent?: boolean | Program$talentArgs<ExtArgs>
+  }
 
   export type $ProgramPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Program"
     objects: {
-      talents: Prisma.$TalentPayload<ExtArgs>[]
+      talent: Prisma.$TalentPayload<ExtArgs> | null
+      colaboTalents: Prisma.$TalentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -1652,6 +1685,7 @@ export namespace Prisma {
       concurrentViewers: number | null
       viewCount: number | null
       duration: number | null
+      talentId: number | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["program"]>
@@ -2048,7 +2082,8 @@ export namespace Prisma {
    */
   export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    talents<T extends Program$talentsArgs<ExtArgs> = {}>(args?: Subset<T, Program$talentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
+    talent<T extends Program$talentArgs<ExtArgs> = {}>(args?: Subset<T, Program$talentArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    colaboTalents<T extends Program$colaboTalentsArgs<ExtArgs> = {}>(args?: Subset<T, Program$colaboTalentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2093,6 +2128,7 @@ export namespace Prisma {
     readonly concurrentViewers: FieldRef<"Program", 'Int'>
     readonly viewCount: FieldRef<"Program", 'Int'>
     readonly duration: FieldRef<"Program", 'Int'>
+    readonly talentId: FieldRef<"Program", 'Int'>
     readonly createdAt: FieldRef<"Program", 'DateTime'>
     readonly updatedAt: FieldRef<"Program", 'DateTime'>
   }
@@ -2342,6 +2378,10 @@ export namespace Prisma {
      * The data used to create many Programs.
      */
     data: ProgramCreateManyInput | ProgramCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -2404,6 +2444,10 @@ export namespace Prisma {
      * Filter which Programs to update
      */
     where?: ProgramWhereInput
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -2469,9 +2513,28 @@ export namespace Prisma {
   }
 
   /**
-   * Program.talents
+   * Program.talent
    */
-  export type Program$talentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Program$talentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Talent
+     */
+    select?: TalentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Talent
+     */
+    omit?: TalentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TalentInclude<ExtArgs> | null
+    where?: TalentWhereInput
+  }
+
+  /**
+   * Program.colaboTalents
+   */
+  export type Program$colaboTalentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Talent
      */
@@ -3946,6 +4009,7 @@ export namespace Prisma {
     updatedAt?: boolean
     ytChannels?: boolean | Talent$ytChannelsArgs<ExtArgs>
     programs?: boolean | Talent$programsArgs<ExtArgs>
+    colaboPrograms?: boolean | Talent$colaboProgramsArgs<ExtArgs>
     talentGroups?: boolean | Talent$talentGroupsArgs<ExtArgs>
     _count?: boolean | TalentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["talent"]>
@@ -3996,6 +4060,7 @@ export namespace Prisma {
   export type TalentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     ytChannels?: boolean | Talent$ytChannelsArgs<ExtArgs>
     programs?: boolean | Talent$programsArgs<ExtArgs>
+    colaboPrograms?: boolean | Talent$colaboProgramsArgs<ExtArgs>
     talentGroups?: boolean | Talent$talentGroupsArgs<ExtArgs>
     _count?: boolean | TalentCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -4007,6 +4072,7 @@ export namespace Prisma {
     objects: {
       ytChannels: Prisma.$YouTubeChannelPayload<ExtArgs>[]
       programs: Prisma.$ProgramPayload<ExtArgs>[]
+      colaboPrograms: Prisma.$ProgramPayload<ExtArgs>[]
       talentGroups: Prisma.$TalentGroupPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -4417,6 +4483,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     ytChannels<T extends Talent$ytChannelsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$ytChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
     programs<T extends Talent$programsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$programsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
+    colaboPrograms<T extends Talent$colaboProgramsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$colaboProgramsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
     talentGroups<T extends Talent$talentGroupsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$talentGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4859,6 +4926,30 @@ export namespace Prisma {
    * Talent.programs
    */
   export type Talent$programsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Program
+     */
+    omit?: ProgramOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    where?: ProgramWhereInput
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    cursor?: ProgramWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProgramScalarFieldEnum | ProgramScalarFieldEnum[]
+  }
+
+  /**
+   * Talent.colaboPrograms
+   */
+  export type Talent$colaboProgramsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Program
      */
@@ -6039,6 +6130,7 @@ export namespace Prisma {
     concurrentViewers: 'concurrentViewers',
     viewCount: 'viewCount',
     duration: 'duration',
+    talentId: 'talentId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -6169,9 +6261,11 @@ export namespace Prisma {
     concurrentViewers?: IntNullableFilter<"Program"> | number | null
     viewCount?: IntNullableFilter<"Program"> | number | null
     duration?: IntNullableFilter<"Program"> | number | null
+    talentId?: IntNullableFilter<"Program"> | number | null
     createdAt?: DateTimeFilter<"Program"> | Date | string
     updatedAt?: DateTimeFilter<"Program"> | Date | string
-    talents?: TalentListRelationFilter
+    talent?: XOR<TalentNullableScalarRelationFilter, TalentWhereInput> | null
+    colaboTalents?: TalentListRelationFilter
   }
 
   export type ProgramOrderByWithRelationInput = {
@@ -6190,9 +6284,11 @@ export namespace Prisma {
     concurrentViewers?: SortOrderInput | SortOrder
     viewCount?: SortOrderInput | SortOrder
     duration?: SortOrderInput | SortOrder
+    talentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    talents?: TalentOrderByRelationAggregateInput
+    talent?: TalentOrderByWithRelationInput
+    colaboTalents?: TalentOrderByRelationAggregateInput
   }
 
   export type ProgramWhereUniqueInput = Prisma.AtLeast<{
@@ -6214,9 +6310,11 @@ export namespace Prisma {
     concurrentViewers?: IntNullableFilter<"Program"> | number | null
     viewCount?: IntNullableFilter<"Program"> | number | null
     duration?: IntNullableFilter<"Program"> | number | null
+    talentId?: IntNullableFilter<"Program"> | number | null
     createdAt?: DateTimeFilter<"Program"> | Date | string
     updatedAt?: DateTimeFilter<"Program"> | Date | string
-    talents?: TalentListRelationFilter
+    talent?: XOR<TalentNullableScalarRelationFilter, TalentWhereInput> | null
+    colaboTalents?: TalentListRelationFilter
   }, "id" | "videoId">
 
   export type ProgramOrderByWithAggregationInput = {
@@ -6235,6 +6333,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrderInput | SortOrder
     viewCount?: SortOrderInput | SortOrder
     duration?: SortOrderInput | SortOrder
+    talentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ProgramCountOrderByAggregateInput
@@ -6263,6 +6362,7 @@ export namespace Prisma {
     concurrentViewers?: IntNullableWithAggregatesFilter<"Program"> | number | null
     viewCount?: IntNullableWithAggregatesFilter<"Program"> | number | null
     duration?: IntNullableWithAggregatesFilter<"Program"> | number | null
+    talentId?: IntNullableWithAggregatesFilter<"Program"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"Program"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Program"> | Date | string
   }
@@ -6371,6 +6471,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Talent"> | Date | string
     ytChannels?: YouTubeChannelListRelationFilter
     programs?: ProgramListRelationFilter
+    colaboPrograms?: ProgramListRelationFilter
     talentGroups?: TalentGroupListRelationFilter
   }
 
@@ -6388,6 +6489,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     ytChannels?: YouTubeChannelOrderByRelationAggregateInput
     programs?: ProgramOrderByRelationAggregateInput
+    colaboPrograms?: ProgramOrderByRelationAggregateInput
     talentGroups?: TalentGroupOrderByRelationAggregateInput
   }
 
@@ -6408,6 +6510,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Talent"> | Date | string
     ytChannels?: YouTubeChannelListRelationFilter
     programs?: ProgramListRelationFilter
+    colaboPrograms?: ProgramListRelationFilter
     talentGroups?: TalentGroupListRelationFilter
   }, "id" | "nameJp" | "nameEn">
 
@@ -6521,7 +6624,8 @@ export namespace Prisma {
     duration?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    talents?: TalentCreateNestedManyWithoutProgramsInput
+    talent?: TalentCreateNestedOneWithoutProgramsInput
+    colaboTalents?: TalentCreateNestedManyWithoutColaboProgramsInput
   }
 
   export type ProgramUncheckedCreateInput = {
@@ -6540,9 +6644,10 @@ export namespace Prisma {
     concurrentViewers?: number | null
     viewCount?: number | null
     duration?: number | null
+    talentId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    talents?: TalentUncheckedCreateNestedManyWithoutProgramsInput
+    colaboTalents?: TalentUncheckedCreateNestedManyWithoutColaboProgramsInput
   }
 
   export type ProgramUpdateInput = {
@@ -6562,7 +6667,8 @@ export namespace Prisma {
     duration?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    talents?: TalentUpdateManyWithoutProgramsNestedInput
+    talent?: TalentUpdateOneWithoutProgramsNestedInput
+    colaboTalents?: TalentUpdateManyWithoutColaboProgramsNestedInput
   }
 
   export type ProgramUncheckedUpdateInput = {
@@ -6581,9 +6687,10 @@ export namespace Prisma {
     concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
     viewCount?: NullableIntFieldUpdateOperationsInput | number | null
     duration?: NullableIntFieldUpdateOperationsInput | number | null
+    talentId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    talents?: TalentUncheckedUpdateManyWithoutProgramsNestedInput
+    colaboTalents?: TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput
   }
 
   export type ProgramCreateManyInput = {
@@ -6602,6 +6709,7 @@ export namespace Prisma {
     concurrentViewers?: number | null
     viewCount?: number | null
     duration?: number | null
+    talentId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -6641,6 +6749,7 @@ export namespace Prisma {
     concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
     viewCount?: NullableIntFieldUpdateOperationsInput | number | null
     duration?: NullableIntFieldUpdateOperationsInput | number | null
+    talentId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6751,7 +6860,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelCreateNestedManyWithoutTalentInput
-    programs?: ProgramCreateNestedManyWithoutTalentsInput
+    programs?: ProgramCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupCreateNestedManyWithoutTalentsInput
   }
 
@@ -6768,7 +6878,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
-    programs?: ProgramUncheckedCreateNestedManyWithoutTalentsInput
+    programs?: ProgramUncheckedCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
   }
 
@@ -6784,7 +6895,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUpdateManyWithoutTalentNestedInput
-    programs?: ProgramUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUpdateManyWithoutColaboTalentsNestedInput
     talentGroups?: TalentGroupUpdateManyWithoutTalentsNestedInput
   }
 
@@ -6801,7 +6913,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
-    programs?: ProgramUncheckedUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUncheckedUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
     talentGroups?: TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
   }
 
@@ -6961,6 +7074,11 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type TalentNullableScalarRelationFilter = {
+    is?: TalentWhereInput | null
+    isNot?: TalentWhereInput | null
+  }
+
   export type TalentListRelationFilter = {
     every?: TalentWhereInput
     some?: TalentWhereInput
@@ -6992,6 +7110,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrder
     viewCount?: SortOrder
     duration?: SortOrder
+    talentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -7002,6 +7121,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrder
     viewCount?: SortOrder
     duration?: SortOrder
+    talentId?: SortOrder
   }
 
   export type ProgramMaxOrderByAggregateInput = {
@@ -7020,6 +7140,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrder
     viewCount?: SortOrder
     duration?: SortOrder
+    talentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -7040,6 +7161,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrder
     viewCount?: SortOrder
     duration?: SortOrder
+    talentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -7050,6 +7172,7 @@ export namespace Prisma {
     concurrentViewers?: SortOrder
     viewCount?: SortOrder
     duration?: SortOrder
+    talentId?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -7127,11 +7250,6 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type TalentNullableScalarRelationFilter = {
-    is?: TalentWhereInput | null
-    isNot?: TalentWhereInput | null
   }
 
   export type YouTubeChannelCountOrderByAggregateInput = {
@@ -7315,15 +7433,21 @@ export namespace Prisma {
     id?: SortOrder
   }
 
-  export type TalentCreateNestedManyWithoutProgramsInput = {
-    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput> | TalentCreateWithoutProgramsInput[] | TalentUncheckedCreateWithoutProgramsInput[]
-    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput | TalentCreateOrConnectWithoutProgramsInput[]
+  export type TalentCreateNestedOneWithoutProgramsInput = {
+    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput>
+    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput
+    connect?: TalentWhereUniqueInput
+  }
+
+  export type TalentCreateNestedManyWithoutColaboProgramsInput = {
+    create?: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput> | TalentCreateWithoutColaboProgramsInput[] | TalentUncheckedCreateWithoutColaboProgramsInput[]
+    connectOrCreate?: TalentCreateOrConnectWithoutColaboProgramsInput | TalentCreateOrConnectWithoutColaboProgramsInput[]
     connect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
   }
 
-  export type TalentUncheckedCreateNestedManyWithoutProgramsInput = {
-    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput> | TalentCreateWithoutProgramsInput[] | TalentUncheckedCreateWithoutProgramsInput[]
-    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput | TalentCreateOrConnectWithoutProgramsInput[]
+  export type TalentUncheckedCreateNestedManyWithoutColaboProgramsInput = {
+    create?: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput> | TalentCreateWithoutColaboProgramsInput[] | TalentUncheckedCreateWithoutColaboProgramsInput[]
+    connectOrCreate?: TalentCreateOrConnectWithoutColaboProgramsInput | TalentCreateOrConnectWithoutColaboProgramsInput[]
     connect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
   }
 
@@ -7355,29 +7479,39 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type TalentUpdateManyWithoutProgramsNestedInput = {
-    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput> | TalentCreateWithoutProgramsInput[] | TalentUncheckedCreateWithoutProgramsInput[]
-    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput | TalentCreateOrConnectWithoutProgramsInput[]
-    upsert?: TalentUpsertWithWhereUniqueWithoutProgramsInput | TalentUpsertWithWhereUniqueWithoutProgramsInput[]
+  export type TalentUpdateOneWithoutProgramsNestedInput = {
+    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput>
+    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput
+    upsert?: TalentUpsertWithoutProgramsInput
+    disconnect?: TalentWhereInput | boolean
+    delete?: TalentWhereInput | boolean
+    connect?: TalentWhereUniqueInput
+    update?: XOR<XOR<TalentUpdateToOneWithWhereWithoutProgramsInput, TalentUpdateWithoutProgramsInput>, TalentUncheckedUpdateWithoutProgramsInput>
+  }
+
+  export type TalentUpdateManyWithoutColaboProgramsNestedInput = {
+    create?: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput> | TalentCreateWithoutColaboProgramsInput[] | TalentUncheckedCreateWithoutColaboProgramsInput[]
+    connectOrCreate?: TalentCreateOrConnectWithoutColaboProgramsInput | TalentCreateOrConnectWithoutColaboProgramsInput[]
+    upsert?: TalentUpsertWithWhereUniqueWithoutColaboProgramsInput | TalentUpsertWithWhereUniqueWithoutColaboProgramsInput[]
     set?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     disconnect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     delete?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     connect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
-    update?: TalentUpdateWithWhereUniqueWithoutProgramsInput | TalentUpdateWithWhereUniqueWithoutProgramsInput[]
-    updateMany?: TalentUpdateManyWithWhereWithoutProgramsInput | TalentUpdateManyWithWhereWithoutProgramsInput[]
+    update?: TalentUpdateWithWhereUniqueWithoutColaboProgramsInput | TalentUpdateWithWhereUniqueWithoutColaboProgramsInput[]
+    updateMany?: TalentUpdateManyWithWhereWithoutColaboProgramsInput | TalentUpdateManyWithWhereWithoutColaboProgramsInput[]
     deleteMany?: TalentScalarWhereInput | TalentScalarWhereInput[]
   }
 
-  export type TalentUncheckedUpdateManyWithoutProgramsNestedInput = {
-    create?: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput> | TalentCreateWithoutProgramsInput[] | TalentUncheckedCreateWithoutProgramsInput[]
-    connectOrCreate?: TalentCreateOrConnectWithoutProgramsInput | TalentCreateOrConnectWithoutProgramsInput[]
-    upsert?: TalentUpsertWithWhereUniqueWithoutProgramsInput | TalentUpsertWithWhereUniqueWithoutProgramsInput[]
+  export type TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput = {
+    create?: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput> | TalentCreateWithoutColaboProgramsInput[] | TalentUncheckedCreateWithoutColaboProgramsInput[]
+    connectOrCreate?: TalentCreateOrConnectWithoutColaboProgramsInput | TalentCreateOrConnectWithoutColaboProgramsInput[]
+    upsert?: TalentUpsertWithWhereUniqueWithoutColaboProgramsInput | TalentUpsertWithWhereUniqueWithoutColaboProgramsInput[]
     set?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     disconnect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     delete?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
     connect?: TalentWhereUniqueInput | TalentWhereUniqueInput[]
-    update?: TalentUpdateWithWhereUniqueWithoutProgramsInput | TalentUpdateWithWhereUniqueWithoutProgramsInput[]
-    updateMany?: TalentUpdateManyWithWhereWithoutProgramsInput | TalentUpdateManyWithWhereWithoutProgramsInput[]
+    update?: TalentUpdateWithWhereUniqueWithoutColaboProgramsInput | TalentUpdateWithWhereUniqueWithoutColaboProgramsInput[]
+    updateMany?: TalentUpdateManyWithWhereWithoutColaboProgramsInput | TalentUpdateManyWithWhereWithoutColaboProgramsInput[]
     deleteMany?: TalentScalarWhereInput | TalentScalarWhereInput[]
   }
 
@@ -7404,9 +7538,16 @@ export namespace Prisma {
     connect?: YouTubeChannelWhereUniqueInput | YouTubeChannelWhereUniqueInput[]
   }
 
-  export type ProgramCreateNestedManyWithoutTalentsInput = {
-    create?: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput> | ProgramCreateWithoutTalentsInput[] | ProgramUncheckedCreateWithoutTalentsInput[]
-    connectOrCreate?: ProgramCreateOrConnectWithoutTalentsInput | ProgramCreateOrConnectWithoutTalentsInput[]
+  export type ProgramCreateNestedManyWithoutTalentInput = {
+    create?: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput> | ProgramCreateWithoutTalentInput[] | ProgramUncheckedCreateWithoutTalentInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutTalentInput | ProgramCreateOrConnectWithoutTalentInput[]
+    createMany?: ProgramCreateManyTalentInputEnvelope
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+  }
+
+  export type ProgramCreateNestedManyWithoutColaboTalentsInput = {
+    create?: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput> | ProgramCreateWithoutColaboTalentsInput[] | ProgramUncheckedCreateWithoutColaboTalentsInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutColaboTalentsInput | ProgramCreateOrConnectWithoutColaboTalentsInput[]
     connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
   }
 
@@ -7423,9 +7564,16 @@ export namespace Prisma {
     connect?: YouTubeChannelWhereUniqueInput | YouTubeChannelWhereUniqueInput[]
   }
 
-  export type ProgramUncheckedCreateNestedManyWithoutTalentsInput = {
-    create?: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput> | ProgramCreateWithoutTalentsInput[] | ProgramUncheckedCreateWithoutTalentsInput[]
-    connectOrCreate?: ProgramCreateOrConnectWithoutTalentsInput | ProgramCreateOrConnectWithoutTalentsInput[]
+  export type ProgramUncheckedCreateNestedManyWithoutTalentInput = {
+    create?: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput> | ProgramCreateWithoutTalentInput[] | ProgramUncheckedCreateWithoutTalentInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutTalentInput | ProgramCreateOrConnectWithoutTalentInput[]
+    createMany?: ProgramCreateManyTalentInputEnvelope
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+  }
+
+  export type ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput = {
+    create?: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput> | ProgramCreateWithoutColaboTalentsInput[] | ProgramUncheckedCreateWithoutColaboTalentsInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutColaboTalentsInput | ProgramCreateOrConnectWithoutColaboTalentsInput[]
     connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
   }
 
@@ -7453,16 +7601,30 @@ export namespace Prisma {
     deleteMany?: YouTubeChannelScalarWhereInput | YouTubeChannelScalarWhereInput[]
   }
 
-  export type ProgramUpdateManyWithoutTalentsNestedInput = {
-    create?: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput> | ProgramCreateWithoutTalentsInput[] | ProgramUncheckedCreateWithoutTalentsInput[]
-    connectOrCreate?: ProgramCreateOrConnectWithoutTalentsInput | ProgramCreateOrConnectWithoutTalentsInput[]
-    upsert?: ProgramUpsertWithWhereUniqueWithoutTalentsInput | ProgramUpsertWithWhereUniqueWithoutTalentsInput[]
+  export type ProgramUpdateManyWithoutTalentNestedInput = {
+    create?: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput> | ProgramCreateWithoutTalentInput[] | ProgramUncheckedCreateWithoutTalentInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutTalentInput | ProgramCreateOrConnectWithoutTalentInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutTalentInput | ProgramUpsertWithWhereUniqueWithoutTalentInput[]
+    createMany?: ProgramCreateManyTalentInputEnvelope
     set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
-    update?: ProgramUpdateWithWhereUniqueWithoutTalentsInput | ProgramUpdateWithWhereUniqueWithoutTalentsInput[]
-    updateMany?: ProgramUpdateManyWithWhereWithoutTalentsInput | ProgramUpdateManyWithWhereWithoutTalentsInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutTalentInput | ProgramUpdateWithWhereUniqueWithoutTalentInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutTalentInput | ProgramUpdateManyWithWhereWithoutTalentInput[]
+    deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
+  }
+
+  export type ProgramUpdateManyWithoutColaboTalentsNestedInput = {
+    create?: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput> | ProgramCreateWithoutColaboTalentsInput[] | ProgramUncheckedCreateWithoutColaboTalentsInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutColaboTalentsInput | ProgramCreateOrConnectWithoutColaboTalentsInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput | ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput[]
+    set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput | ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutColaboTalentsInput | ProgramUpdateManyWithWhereWithoutColaboTalentsInput[]
     deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
   }
 
@@ -7493,16 +7655,30 @@ export namespace Prisma {
     deleteMany?: YouTubeChannelScalarWhereInput | YouTubeChannelScalarWhereInput[]
   }
 
-  export type ProgramUncheckedUpdateManyWithoutTalentsNestedInput = {
-    create?: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput> | ProgramCreateWithoutTalentsInput[] | ProgramUncheckedCreateWithoutTalentsInput[]
-    connectOrCreate?: ProgramCreateOrConnectWithoutTalentsInput | ProgramCreateOrConnectWithoutTalentsInput[]
-    upsert?: ProgramUpsertWithWhereUniqueWithoutTalentsInput | ProgramUpsertWithWhereUniqueWithoutTalentsInput[]
+  export type ProgramUncheckedUpdateManyWithoutTalentNestedInput = {
+    create?: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput> | ProgramCreateWithoutTalentInput[] | ProgramUncheckedCreateWithoutTalentInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutTalentInput | ProgramCreateOrConnectWithoutTalentInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutTalentInput | ProgramUpsertWithWhereUniqueWithoutTalentInput[]
+    createMany?: ProgramCreateManyTalentInputEnvelope
     set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
     connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
-    update?: ProgramUpdateWithWhereUniqueWithoutTalentsInput | ProgramUpdateWithWhereUniqueWithoutTalentsInput[]
-    updateMany?: ProgramUpdateManyWithWhereWithoutTalentsInput | ProgramUpdateManyWithWhereWithoutTalentsInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutTalentInput | ProgramUpdateWithWhereUniqueWithoutTalentInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutTalentInput | ProgramUpdateManyWithWhereWithoutTalentInput[]
+    deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
+  }
+
+  export type ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput = {
+    create?: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput> | ProgramCreateWithoutColaboTalentsInput[] | ProgramUncheckedCreateWithoutColaboTalentsInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutColaboTalentsInput | ProgramCreateOrConnectWithoutColaboTalentsInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput | ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput[]
+    set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput | ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutColaboTalentsInput | ProgramUpdateManyWithWhereWithoutColaboTalentsInput[]
     deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
   }
 
@@ -7739,6 +7915,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupCreateNestedManyWithoutTalentsInput
   }
 
@@ -7755,6 +7932,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
   }
 
@@ -7763,20 +7941,102 @@ export namespace Prisma {
     create: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput>
   }
 
-  export type TalentUpsertWithWhereUniqueWithoutProgramsInput = {
-    where: TalentWhereUniqueInput
-    update: XOR<TalentUpdateWithoutProgramsInput, TalentUncheckedUpdateWithoutProgramsInput>
-    create: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput>
+  export type TalentCreateWithoutColaboProgramsInput = {
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
+    icon: string
+    youtubeSubscribers?: number
+    isGraduated?: boolean
+    isGroup?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ytChannels?: YouTubeChannelCreateNestedManyWithoutTalentInput
+    programs?: ProgramCreateNestedManyWithoutTalentInput
+    talentGroups?: TalentGroupCreateNestedManyWithoutTalentsInput
   }
 
-  export type TalentUpdateWithWhereUniqueWithoutProgramsInput = {
+  export type TalentUncheckedCreateWithoutColaboProgramsInput = {
+    id?: number
+    nameJp: string
+    nameEn: string
+    birthday: Date | string
+    debut: Date | string
+    icon: string
+    youtubeSubscribers?: number
+    isGraduated?: boolean
+    isGroup?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ytChannels?: YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
+    programs?: ProgramUncheckedCreateNestedManyWithoutTalentInput
+    talentGroups?: TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  }
+
+  export type TalentCreateOrConnectWithoutColaboProgramsInput = {
     where: TalentWhereUniqueInput
+    create: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput>
+  }
+
+  export type TalentUpsertWithoutProgramsInput = {
+    update: XOR<TalentUpdateWithoutProgramsInput, TalentUncheckedUpdateWithoutProgramsInput>
+    create: XOR<TalentCreateWithoutProgramsInput, TalentUncheckedCreateWithoutProgramsInput>
+    where?: TalentWhereInput
+  }
+
+  export type TalentUpdateToOneWithWhereWithoutProgramsInput = {
+    where?: TalentWhereInput
     data: XOR<TalentUpdateWithoutProgramsInput, TalentUncheckedUpdateWithoutProgramsInput>
   }
 
-  export type TalentUpdateManyWithWhereWithoutProgramsInput = {
+  export type TalentUpdateWithoutProgramsInput = {
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
+    icon?: StringFieldUpdateOperationsInput | string
+    youtubeSubscribers?: IntFieldUpdateOperationsInput | number
+    isGraduated?: BoolFieldUpdateOperationsInput | boolean
+    isGroup?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ytChannels?: YouTubeChannelUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUpdateManyWithoutColaboTalentsNestedInput
+    talentGroups?: TalentGroupUpdateManyWithoutTalentsNestedInput
+  }
+
+  export type TalentUncheckedUpdateWithoutProgramsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    nameJp?: StringFieldUpdateOperationsInput | string
+    nameEn?: StringFieldUpdateOperationsInput | string
+    birthday?: DateTimeFieldUpdateOperationsInput | Date | string
+    debut?: DateTimeFieldUpdateOperationsInput | Date | string
+    icon?: StringFieldUpdateOperationsInput | string
+    youtubeSubscribers?: IntFieldUpdateOperationsInput | number
+    isGraduated?: BoolFieldUpdateOperationsInput | boolean
+    isGroup?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ytChannels?: YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
+    talentGroups?: TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  }
+
+  export type TalentUpsertWithWhereUniqueWithoutColaboProgramsInput = {
+    where: TalentWhereUniqueInput
+    update: XOR<TalentUpdateWithoutColaboProgramsInput, TalentUncheckedUpdateWithoutColaboProgramsInput>
+    create: XOR<TalentCreateWithoutColaboProgramsInput, TalentUncheckedCreateWithoutColaboProgramsInput>
+  }
+
+  export type TalentUpdateWithWhereUniqueWithoutColaboProgramsInput = {
+    where: TalentWhereUniqueInput
+    data: XOR<TalentUpdateWithoutColaboProgramsInput, TalentUncheckedUpdateWithoutColaboProgramsInput>
+  }
+
+  export type TalentUpdateManyWithWhereWithoutColaboProgramsInput = {
     where: TalentScalarWhereInput
-    data: XOR<TalentUpdateManyMutationInput, TalentUncheckedUpdateManyWithoutProgramsInput>
+    data: XOR<TalentUpdateManyMutationInput, TalentUncheckedUpdateManyWithoutColaboProgramsInput>
   }
 
   export type TalentScalarWhereInput = {
@@ -7807,7 +8067,8 @@ export namespace Prisma {
     isGroup?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    programs?: ProgramCreateNestedManyWithoutTalentsInput
+    programs?: ProgramCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupCreateNestedManyWithoutTalentsInput
   }
 
@@ -7823,7 +8084,8 @@ export namespace Prisma {
     isGroup?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    programs?: ProgramUncheckedCreateNestedManyWithoutTalentsInput
+    programs?: ProgramUncheckedCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
     talentGroups?: TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
   }
 
@@ -7854,7 +8116,8 @@ export namespace Prisma {
     isGroup?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    programs?: ProgramUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUpdateManyWithoutColaboTalentsNestedInput
     talentGroups?: TalentGroupUpdateManyWithoutTalentsNestedInput
   }
 
@@ -7870,7 +8133,8 @@ export namespace Prisma {
     isGroup?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    programs?: ProgramUncheckedUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUncheckedUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
     talentGroups?: TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
   }
 
@@ -7908,7 +8172,7 @@ export namespace Prisma {
     data: YouTubeChannelCreateManyTalentInput | YouTubeChannelCreateManyTalentInput[]
   }
 
-  export type ProgramCreateWithoutTalentsInput = {
+  export type ProgramCreateWithoutTalentInput = {
     videoId: string
     title: string
     description: string
@@ -7925,9 +8189,10 @@ export namespace Prisma {
     duration?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    colaboTalents?: TalentCreateNestedManyWithoutColaboProgramsInput
   }
 
-  export type ProgramUncheckedCreateWithoutTalentsInput = {
+  export type ProgramUncheckedCreateWithoutTalentInput = {
     id?: number
     videoId: string
     title: string
@@ -7945,11 +8210,62 @@ export namespace Prisma {
     duration?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    colaboTalents?: TalentUncheckedCreateNestedManyWithoutColaboProgramsInput
   }
 
-  export type ProgramCreateOrConnectWithoutTalentsInput = {
+  export type ProgramCreateOrConnectWithoutTalentInput = {
     where: ProgramWhereUniqueInput
-    create: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput>
+    create: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput>
+  }
+
+  export type ProgramCreateManyTalentInputEnvelope = {
+    data: ProgramCreateManyTalentInput | ProgramCreateManyTalentInput[]
+  }
+
+  export type ProgramCreateWithoutColaboTalentsInput = {
+    videoId: string
+    title: string
+    description: string
+    url: string
+    thumbnail: string
+    status: number
+    platform: string
+    scheduledStartTime: Date | string
+    scheduledEndTime?: Date | string | null
+    actualStartTime?: Date | string | null
+    actualEndTime?: Date | string | null
+    concurrentViewers?: number | null
+    viewCount?: number | null
+    duration?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    talent?: TalentCreateNestedOneWithoutProgramsInput
+  }
+
+  export type ProgramUncheckedCreateWithoutColaboTalentsInput = {
+    id?: number
+    videoId: string
+    title: string
+    description: string
+    url: string
+    thumbnail: string
+    status: number
+    platform: string
+    scheduledStartTime: Date | string
+    scheduledEndTime?: Date | string | null
+    actualStartTime?: Date | string | null
+    actualEndTime?: Date | string | null
+    concurrentViewers?: number | null
+    viewCount?: number | null
+    duration?: number | null
+    talentId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProgramCreateOrConnectWithoutColaboTalentsInput = {
+    where: ProgramWhereUniqueInput
+    create: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput>
   }
 
   export type TalentGroupCreateWithoutTalentsInput = {
@@ -8005,20 +8321,20 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"YouTubeChannel"> | Date | string
   }
 
-  export type ProgramUpsertWithWhereUniqueWithoutTalentsInput = {
+  export type ProgramUpsertWithWhereUniqueWithoutTalentInput = {
     where: ProgramWhereUniqueInput
-    update: XOR<ProgramUpdateWithoutTalentsInput, ProgramUncheckedUpdateWithoutTalentsInput>
-    create: XOR<ProgramCreateWithoutTalentsInput, ProgramUncheckedCreateWithoutTalentsInput>
+    update: XOR<ProgramUpdateWithoutTalentInput, ProgramUncheckedUpdateWithoutTalentInput>
+    create: XOR<ProgramCreateWithoutTalentInput, ProgramUncheckedCreateWithoutTalentInput>
   }
 
-  export type ProgramUpdateWithWhereUniqueWithoutTalentsInput = {
+  export type ProgramUpdateWithWhereUniqueWithoutTalentInput = {
     where: ProgramWhereUniqueInput
-    data: XOR<ProgramUpdateWithoutTalentsInput, ProgramUncheckedUpdateWithoutTalentsInput>
+    data: XOR<ProgramUpdateWithoutTalentInput, ProgramUncheckedUpdateWithoutTalentInput>
   }
 
-  export type ProgramUpdateManyWithWhereWithoutTalentsInput = {
+  export type ProgramUpdateManyWithWhereWithoutTalentInput = {
     where: ProgramScalarWhereInput
-    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyWithoutTalentsInput>
+    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyWithoutTalentInput>
   }
 
   export type ProgramScalarWhereInput = {
@@ -8040,8 +8356,25 @@ export namespace Prisma {
     concurrentViewers?: IntNullableFilter<"Program"> | number | null
     viewCount?: IntNullableFilter<"Program"> | number | null
     duration?: IntNullableFilter<"Program"> | number | null
+    talentId?: IntNullableFilter<"Program"> | number | null
     createdAt?: DateTimeFilter<"Program"> | Date | string
     updatedAt?: DateTimeFilter<"Program"> | Date | string
+  }
+
+  export type ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput = {
+    where: ProgramWhereUniqueInput
+    update: XOR<ProgramUpdateWithoutColaboTalentsInput, ProgramUncheckedUpdateWithoutColaboTalentsInput>
+    create: XOR<ProgramCreateWithoutColaboTalentsInput, ProgramUncheckedCreateWithoutColaboTalentsInput>
+  }
+
+  export type ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput = {
+    where: ProgramWhereUniqueInput
+    data: XOR<ProgramUpdateWithoutColaboTalentsInput, ProgramUncheckedUpdateWithoutColaboTalentsInput>
+  }
+
+  export type ProgramUpdateManyWithWhereWithoutColaboTalentsInput = {
+    where: ProgramScalarWhereInput
+    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyWithoutColaboTalentsInput>
   }
 
   export type TalentGroupUpsertWithWhereUniqueWithoutTalentsInput = {
@@ -8083,7 +8416,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelCreateNestedManyWithoutTalentInput
-    programs?: ProgramCreateNestedManyWithoutTalentsInput
+    programs?: ProgramCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramCreateNestedManyWithoutColaboTalentsInput
   }
 
   export type TalentUncheckedCreateWithoutTalentGroupsInput = {
@@ -8099,7 +8433,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     ytChannels?: YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
-    programs?: ProgramUncheckedCreateNestedManyWithoutTalentsInput
+    programs?: ProgramUncheckedCreateNestedManyWithoutTalentInput
+    colaboPrograms?: ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
   }
 
   export type TalentCreateOrConnectWithoutTalentGroupsInput = {
@@ -8123,7 +8458,7 @@ export namespace Prisma {
     data: XOR<TalentUpdateManyMutationInput, TalentUncheckedUpdateManyWithoutTalentGroupsInput>
   }
 
-  export type TalentUpdateWithoutProgramsInput = {
+  export type TalentUpdateWithoutColaboProgramsInput = {
     nameJp?: StringFieldUpdateOperationsInput | string
     nameEn?: StringFieldUpdateOperationsInput | string
     birthday?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8135,10 +8470,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUpdateManyWithoutTalentNestedInput
+    programs?: ProgramUpdateManyWithoutTalentNestedInput
     talentGroups?: TalentGroupUpdateManyWithoutTalentsNestedInput
   }
 
-  export type TalentUncheckedUpdateWithoutProgramsInput = {
+  export type TalentUncheckedUpdateWithoutColaboProgramsInput = {
     id?: IntFieldUpdateOperationsInput | number
     nameJp?: StringFieldUpdateOperationsInput | string
     nameEn?: StringFieldUpdateOperationsInput | string
@@ -8151,10 +8487,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
+    programs?: ProgramUncheckedUpdateManyWithoutTalentNestedInput
     talentGroups?: TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
   }
 
-  export type TalentUncheckedUpdateManyWithoutProgramsInput = {
+  export type TalentUncheckedUpdateManyWithoutColaboProgramsInput = {
     id?: IntFieldUpdateOperationsInput | number
     nameJp?: StringFieldUpdateOperationsInput | string
     nameEn?: StringFieldUpdateOperationsInput | string
@@ -8177,6 +8514,26 @@ export namespace Prisma {
     url: string
     subscriberCount: number
     callbackUrl: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProgramCreateManyTalentInput = {
+    id?: number
+    videoId: string
+    title: string
+    description: string
+    url: string
+    thumbnail: string
+    status: number
+    platform: string
+    scheduledStartTime: Date | string
+    scheduledEndTime?: Date | string | null
+    actualStartTime?: Date | string | null
+    actualEndTime?: Date | string | null
+    concurrentViewers?: number | null
+    viewCount?: number | null
+    duration?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8219,7 +8576,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type ProgramUpdateWithoutTalentsInput = {
+  export type ProgramUpdateWithoutTalentInput = {
     videoId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -8236,9 +8593,31 @@ export namespace Prisma {
     duration?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    colaboTalents?: TalentUpdateManyWithoutColaboProgramsNestedInput
   }
 
-  export type ProgramUncheckedUpdateWithoutTalentsInput = {
+  export type ProgramUncheckedUpdateWithoutTalentInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    videoId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    thumbnail?: StringFieldUpdateOperationsInput | string
+    status?: IntFieldUpdateOperationsInput | number
+    platform?: StringFieldUpdateOperationsInput | string
+    scheduledStartTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualStartTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
+    viewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    duration?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    colaboTalents?: TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput
+  }
+
+  export type ProgramUncheckedUpdateManyWithoutTalentInput = {
     id?: IntFieldUpdateOperationsInput | number
     videoId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -8258,7 +8637,27 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type ProgramUncheckedUpdateManyWithoutTalentsInput = {
+  export type ProgramUpdateWithoutColaboTalentsInput = {
+    videoId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    thumbnail?: StringFieldUpdateOperationsInput | string
+    status?: IntFieldUpdateOperationsInput | number
+    platform?: StringFieldUpdateOperationsInput | string
+    scheduledStartTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualStartTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
+    viewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    duration?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    talent?: TalentUpdateOneWithoutProgramsNestedInput
+  }
+
+  export type ProgramUncheckedUpdateWithoutColaboTalentsInput = {
     id?: IntFieldUpdateOperationsInput | number
     videoId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -8274,6 +8673,28 @@ export namespace Prisma {
     concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
     viewCount?: NullableIntFieldUpdateOperationsInput | number | null
     duration?: NullableIntFieldUpdateOperationsInput | number | null
+    talentId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProgramUncheckedUpdateManyWithoutColaboTalentsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    videoId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    thumbnail?: StringFieldUpdateOperationsInput | string
+    status?: IntFieldUpdateOperationsInput | number
+    platform?: StringFieldUpdateOperationsInput | string
+    scheduledStartTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualStartTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    actualEndTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    concurrentViewers?: NullableIntFieldUpdateOperationsInput | number | null
+    viewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    duration?: NullableIntFieldUpdateOperationsInput | number | null
+    talentId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8313,7 +8734,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUpdateManyWithoutTalentNestedInput
-    programs?: ProgramUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUpdateManyWithoutColaboTalentsNestedInput
   }
 
   export type TalentUncheckedUpdateWithoutTalentGroupsInput = {
@@ -8329,7 +8751,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ytChannels?: YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
-    programs?: ProgramUncheckedUpdateManyWithoutTalentsNestedInput
+    programs?: ProgramUncheckedUpdateManyWithoutTalentNestedInput
+    colaboPrograms?: ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
   }
 
   export type TalentUncheckedUpdateManyWithoutTalentGroupsInput = {

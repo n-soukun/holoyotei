@@ -13,6 +13,7 @@ export interface TalentsFindManyOptions {
     orderBy?: "youtubeSubscribers";
     excludeIds?: number[];
     programs?: ProgramsFindManyOptions;
+    colaboPrograms?: ProgramsFindManyOptions;
 }
 
 export interface ITalentsRepository {

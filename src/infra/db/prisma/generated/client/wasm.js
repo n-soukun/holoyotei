@@ -130,6 +130,7 @@ exports.Prisma.ProgramScalarFieldEnum = {
   concurrentViewers: 'concurrentViewers',
   viewCount: 'viewCount',
   duration: 'duration',
+  talentId: 'talentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

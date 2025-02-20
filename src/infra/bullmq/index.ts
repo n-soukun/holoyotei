@@ -1,3 +1,4 @@
+import { Worker } from "bullmq";
 import { bullmqLog } from "./log";
 import { fetchHololiveMembersWorker } from "./queues/fetchHololiveMembers";
 import { fetchYouTubeChannelFeedWorker } from "./queues/fetchYouTubeChannelFeed";
@@ -9,20 +10,29 @@ import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./queues/syncLiveS
 import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
 import { updateSubscribesWorker } from "./queues/updateSubscribes";
 
-export async function startWorker() {
-    fetchHololiveMembersWorker.run();
-    fetchYouTubeChannelFeedWorker.run();
-    fetchYouTubeVideoInfoWorker.run();
-    fetchYouTubeChannelInfoWorker.run();
-    syncLiveScheduleWorker.run();
-    syncLiveStateQueueWorker.run();
-    syncTalentsInfoWorker.run();
-    subscribeYouTubeChannelFeedWorker.run();
-    updateSubscribesWorker.run();
+const workers: Worker[] = [
+    fetchHololiveMembersWorker,
+    fetchYouTubeChannelFeedWorker,
+    fetchYouTubeVideoInfoWorker,
+    fetchYouTubeChannelInfoWorker,
+    syncLiveScheduleWorker,
+    syncLiveStateQueueWorker,
+    syncTalentsInfoWorker,
+    subscribeYouTubeChannelFeedWorker,
+    updateSubscribesWorker,
+];
 
+export async function startWorkers() {
+    bullmqLog.info("Starting workers...");
+    workers.forEach((worker) => worker.run());
     startEveryJob();
-
     bullmqLog.info("Worker started");
+}
+
+export async function shutdownWorkers() {
+    bullmqLog.info("Stopping workers...");
+    await Promise.all(workers.map((worker) => worker.close()));
+    bullmqLog.info("Workers stopped");
 }
 
 async function startEveryJob() {

@@ -27,10 +27,12 @@ model Program {
   concurrentViewers  Int?
   viewCount          Int?
   duration           Int?
+  talentId           Int?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
-  talents Talent[]
+  talent        Talent?  @relation("TalentsPrograms", fields: [talentId], references: [id])
+  colaboTalents Talent[] @relation("TalentsColaboPrograms")
 }
 
 model YouTubeChannel {
@@ -62,9 +64,10 @@ model Talent {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  ytChannels   YouTubeChannel[]
-  programs     Program[]
-  talentGroups TalentGroup[]
+  ytChannels     YouTubeChannel[]
+  programs       Program[]        @relation("TalentsPrograms")
+  colaboPrograms Program[]        @relation("TalentsColaboPrograms")
+  talentGroups   TalentGroup[]
 }
 
 model TalentGroup {

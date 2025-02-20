@@ -19,6 +19,7 @@ export class Talent<
     isGroup: boolean;
     ytChannels: EntityTypeReducer<Type, YouTubeChannel<EntityState>[], null>;
     programs: EntityTypeReducer<Type, Program<EntityState, "normal">[], null>;
+    colaboPrograms: EntityTypeReducer<Type, Program<EntityState, "normal">[], null>;
     talentGroups: EntityTypeReducer<Type, TalentGroup<EntityState>[], null>;
 
     constructor(talent: CreateTalentDTO<Saved, Type>) {
@@ -37,6 +38,11 @@ export class Talent<
             null
         >;
         this.programs = ("programs" in talent ? talent.programs : null) as EntityTypeReducer<
+            Type,
+            Program<EntityState, "normal">[],
+            null
+        >;
+        this.colaboPrograms = ("colaboPrograms" in talent ? talent.colaboPrograms : null) as EntityTypeReducer<
             Type,
             Program<EntityState, "normal">[],
             null
@@ -102,6 +108,7 @@ export class Talent<
                 ...createData,
                 ytChannels: this.ytChannels,
                 programs: this.programs,
+                colaboPrograms: this.colaboPrograms,
                 talentGroups: this.talentGroups,
             };
         }

@@ -23,8 +23,8 @@
     },
     "type": "module",
     "dependencies": {
-        "@bull-board/api": "^6.7.1",
-        "@bull-board/hono": "^6.7.1",
+        "@bull-board/api": "^6.7.8",
+        "@bull-board/hono": "^6.7.8",
         "@googleapis/youtube": "^20.0.0",
         "@hono/zod-validator": "^0.4.2",
         "@keyv/redis": "^4.2.0",

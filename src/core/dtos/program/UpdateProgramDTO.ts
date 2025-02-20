@@ -18,10 +18,12 @@ export type UpdateNormalProgramDTO = {
     concurrentViewers: number | null;
     viewCount: number | null;
     duration: number | null;
+    talentId: number | null;
 };
 
 export type UpdateRelationProgramDTO = {
-    talents: Talent[];
+    talent: Talent;
+    colaboTalents: Talent[];
 };
 
 export type UpdateProgramDTO<Type extends EntityType = EntityType> = Type extends "normal"

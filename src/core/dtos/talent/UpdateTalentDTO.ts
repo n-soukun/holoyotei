@@ -17,6 +17,7 @@ export type UpdateNormalTalentDTO = {
 export type UpdateRelationTalentDTO = {
     ytChannels: YouTubeChannel[];
     programs: Program[];
+    colaboPrograms: Program[];
     talentGroups: TalentGroup[];
 };
 

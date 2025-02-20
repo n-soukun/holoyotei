@@ -16,6 +16,7 @@ export const talentScheme = z.object({
 
 export const talentWithRelationsScheme = talentScheme.extend({
     programs: z.array(z.lazy(() => programScheme)),
+    colaboPrograms: z.array(z.lazy(() => programScheme)),
     ytChannels: z.array(z.lazy(() => ytChannelScheme)),
 });
 

@@ -100,7 +100,8 @@ programs.get(
                 },
             },
             include: {
-                talents: true,
+                talent: true,
+                colaboTalents: true,
             },
             orderBy: {
                 scheduledStartTime: "asc",
@@ -114,7 +115,8 @@ programs.get(
                 status: 2,
             },
             include: {
-                talents: true,
+                talent: true,
+                colaboTalents: true,
             },
             orderBy: {
                 actualEndTime: "desc",

@@ -108,7 +108,7 @@ talents.get(
             .map((program) => {
                 const newProgram = { ...program, talents: null };
                 return {
-                    ...program.talents[0],
+                    ...program.talent,
                     programs: [newProgram],
                 };
             })
@@ -138,6 +138,12 @@ talents.get(
                 {
                     id: myOshiIdList,
                     programs: {
+                        status: [0, 1],
+                        orderBy: "scheduledStartTime",
+                        order: "asc",
+                        take: 1,
+                    },
+                    colaboPrograms: {
                         status: [0, 1],
                         orderBy: "scheduledStartTime",
                         order: "asc",
