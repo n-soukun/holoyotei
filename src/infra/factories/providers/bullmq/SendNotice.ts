@@ -1,4 +1,4 @@
-import { SendNoticeProvider } from "@/infra/bullmq/providers/sendNotice";
+import { SendNoticeProvider } from "@/infra/bullmq/providers/SendNotice";
 import { createPrismaClient } from "@/infra/db/prisma";
 import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
 
