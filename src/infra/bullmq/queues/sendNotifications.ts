@@ -89,8 +89,8 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
 
                 const payload = {
                     id: notificationId,
-                    title: job.data.message.title[lang],
-                    body: job.data.message.body[lang],
+                    title: job.data.message.title[lang] ?? job.data.message.title.ja,
+                    body: job.data.message.body[lang] ?? job.data.message.body.ja,
                     icon: job.data.message.icon,
                     url: job.data.message.url,
                     timestamp: Date.now(),
