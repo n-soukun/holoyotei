@@ -12,6 +12,11 @@ export const env = createEnv({
         API_PORT: z.coerce.number().int().min(0).max(65535),
         API_HOST: z.string().min(1),
         PUBSUBHUBBUB_SECRET: z.string().min(1),
+        HOLOYOTEI_WEB_URL: z.string().url(),
+        VAPID_PUBLIC_KEY: z.string().min(1),
+        VAPID_PRIVATE_KEY: z.string().min(1),
+        CF_SERVICE_TOKEN_CLIENT_ID: z.string().optional(),
+        CF_SERVICE_TOKEN_CLIENT_SECRET: z.string().optional(),
     },
 
     /**

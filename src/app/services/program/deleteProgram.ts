@@ -1,13 +1,18 @@
+import { ISendNoticeProvider } from "@/app/providers/SendNotice";
 import type { IProgramsRepository } from "../../repositories/IProgramsRepository";
+import { programChangeEventHandler } from "../events/programChange";
 
 export async function deleteProgram(
-  id: number,
-  repo: IProgramsRepository
+    id: number,
+    repo: IProgramsRepository,
+    sendNoticeProvider: ISendNoticeProvider
 ): Promise<void> {
-  const program = await repo.findById(id);
-  if (!program) {
-    throw new Error("Program not found");
-  }
+    const program = await repo.findById(id);
+    if (!program) {
+        throw new Error("Program not found");
+    }
 
-  return repo.delete(id);
+    await repo.delete(id);
+
+    programChangeEventHandler(program, null, sendNoticeProvider);
 }

@@ -5,10 +5,14 @@ import { fetchYouTubeChannelFeedWorker } from "./queues/fetchYouTubeChannelFeed"
 import { fetchYouTubeChannelInfoWorker } from "./queues/fetchYouTubeChannelInfo";
 import { fetchYouTubeVideoInfoWorker } from "./queues/fetchYouTubeVideoInfo";
 import { subscribeYouTubeChannelFeedWorker } from "./queues/subscribeYouTubeChannelFeed";
-import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
-import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./queues/syncLiveState";
-import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
+import { syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
+import { syncLiveStateQueueWorker } from "./queues/syncLiveState";
+import { syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
 import { updateSubscribesWorker } from "./queues/updateSubscribes";
+import { syncD1DataWorker } from "./queues/syncD1Data";
+import { everyHourQueue, everyHourWorker } from "./queues/everyHour";
+import { everyMinutesQueue, everyMinutesWorker } from "./queues/everyMinutes";
+import { sendNotificationsWorker } from "./queues/sendNotifications";
 
 const workers: Worker[] = [
     fetchHololiveMembersWorker,
@@ -20,6 +24,10 @@ const workers: Worker[] = [
     syncTalentsInfoWorker,
     subscribeYouTubeChannelFeedWorker,
     updateSubscribesWorker,
+    syncD1DataWorker,
+    everyHourWorker,
+    everyMinutesWorker,
+    sendNotificationsWorker,
 ];
 
 export async function startWorkers() {
@@ -36,18 +44,13 @@ export async function shutdownWorkers() {
 }
 
 async function startEveryJob() {
-    // ライブ配信の状態取得（1分ごとに実行）
-    await syncLiveStateQueue.upsertJobScheduler("sync-live-state-every-min", {
+    // 1分ごとに実行
+    await everyMinutesQueue.upsertJobScheduler("every-minutes-schedule", {
         pattern: "0 * * * * *",
     });
 
-    // ライブ配信スケジュールの更新（1時間ごとに実行）
-    await syncLiveScheduleQueue.upsertJobScheduler("sync-live-schedule-every-hour", {
+    // 1時間ごとに実行
+    await everyHourQueue.upsertJobScheduler("every-hour-schedule", {
         pattern: "0 0 * * * *",
-    });
-
-    // YouTubeチャンネル情報の取得（1時間ごとに実行）
-    await syncTalentsInfoQueue.upsertJobScheduler("sync-talents-info-every-hour", {
-        pattern: "0 10 * * * *",
     });
 }

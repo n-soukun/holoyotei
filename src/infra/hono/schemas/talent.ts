@@ -21,6 +21,7 @@ export const talentWithRelationsScheme = talentScheme.extend({
 });
 
 export const getTalentListQueryScheme = z.object({
+    id: z.string().optional(),
     take: z.coerce.number().optional(),
     skip: z.coerce.number().default(0),
     cursor: z.coerce.number().optional(),

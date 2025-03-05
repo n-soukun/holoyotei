@@ -13,6 +13,7 @@ import { IYTChannelsRepository } from "@/app/repositories/IYTChannelsRepository"
 import { createTalent } from "../talent/createTalent";
 import { createTalentGroup } from "../talentGroup/createTalentGroup";
 import { createYTChannel } from "../ytChannel/createYTChannel";
+import { syncTalentsInfo } from "../talent/syncTalentsInfo";
 
 const HOLOLIVE_PAGE_WAIT = 1000;
 const YOUTUBE_API_WAIT = 100;
@@ -113,7 +114,12 @@ export async function initHoloData(
                     icon: "",
                 })
         );
-        savedGroups = await Promise.all(groupEntities.map((group) => createTalentGroup(group, talentGroupRepo)));
+        savedGroups = [];
+        // グループの順番を保持するためfor文を使用
+        for (const group of groupEntities) {
+            const saved = await createTalentGroup(group, talentGroupRepo);
+            savedGroups.push(saved);
+        }
         log("[INFO] グループデータを作成しました。");
     } catch (error) {
         log("[ERROR] グループデータを作成できませんでした。");
@@ -305,8 +311,14 @@ export async function initHoloData(
             );
         }
 
-        await Promise.all(talentEntities.map((talent) => createTalent(talent, talentRepo)));
+        // タレントの順番を保持するためfor文を使用
+        for (const talent of talentEntities) {
+            await createTalent(talent, talentRepo);
+        }
         log("[INFO] タレントデータを作成しました。");
+
+        await syncTalentsInfo(talentRepo);
+        log("[INFO] タレントデータを同期しました。");
     } catch (error) {
         log("[ERROR] タレントデータを作成できませんでした。");
         throw error;

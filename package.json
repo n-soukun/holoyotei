@@ -31,6 +31,7 @@
         "@prisma/client": "^6.2.1",
         "@scalar/hono-api-reference": "^0.5.169",
         "@t3-oss/env-core": "^0.12.0",
+        "@types/web-push": "^3.6.4",
         "axios": "^1.7.9",
         "bullmq": "^5.37.0",
         "cheerio": "^1.0.0",
@@ -43,6 +44,8 @@
         "prisma": "^6.2.1",
         "strict-event-emitter": "^0.5.1",
         "tslog": "^4.9.3",
+        "uuid": "^11.1.0",
+        "web-push": "^3.6.7",
         "zod": "^3.24.2",
         "zod-openapi": "^4.2.3"
     }

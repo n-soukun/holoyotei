@@ -15,7 +15,6 @@ import {
 } from "@/infra/factories/services";
 import { env } from "@/env";
 import { YouTubeVideoDescription } from "@/core/valueObjects/YouTubeVideoDescription";
-import { bullmqLog } from "../log";
 
 const nullableDate = (date?: string | null) => (date ? new Date(date) : null);
 const nullableNumber = (num?: string | null) => (num ? Number(num) : null);

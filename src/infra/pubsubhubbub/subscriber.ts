@@ -1,8 +1,5 @@
 import * as crypto from "crypto";
-import EventEmitter from "events";
 import { Emitter } from "strict-event-emitter";
-import { pubsubLog } from "./log";
-import { env } from "@/env";
 
 type TypedArray =
     | Int8Array

@@ -42,9 +42,20 @@ talents.get(
             return c.json(JSON.parse(cache));
         }
 
-        const { take, skip, cursor, isGroup, incloudGraduated, order, orderBy, type } = c.req.valid("query");
+        const { id: _id, take, skip, cursor, isGroup, incloudGraduated, order, orderBy, type } = c.req.valid("query");
+
+        const id = _id
+            ? Number.isInteger(_id)
+                ? parseInt(_id, 10)
+                : _id
+                      .split(",")
+                      .map((id) => parseInt(id, 10))
+                      .filter((id) => !Number.isNaN(id))
+            : undefined;
+
         const talents = await talentsRepo.findMany(
             {
+                id,
                 take,
                 skip,
                 cursor,
