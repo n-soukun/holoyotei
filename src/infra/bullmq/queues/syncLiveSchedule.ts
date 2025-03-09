@@ -1,9 +1,8 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../../db/ioredis";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
-import { createPrismaClient } from "@/infra/db/prisma";
 import { fetchYouTubeChannelFeedQueue, fetchYouTubeChannelFeedQueueEvents } from "./fetchYouTubeChannelFeed";
 import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo";
+import { findManyYTChannelsService } from "@/infra/factories/services";
 
 export interface syncLiveScheduleJobData {
     maxChannels?: number;
@@ -11,6 +10,15 @@ export interface syncLiveScheduleJobData {
 
 export const syncLiveScheduleQueue = new Queue<syncLiveScheduleJobData>("syncLiveSchedule", {
     connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
 });
 
 export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {
@@ -20,10 +28,7 @@ export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {
 export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
     "syncLiveSchedule",
     async (job) => {
-        const prisma = createPrismaClient();
-        const ytChannelRepo = new YTChannelsRepository(prisma);
-
-        const channels = await ytChannelRepo.findMany();
+        const channels = await findManyYTChannelsService();
 
         // for debug
         if (job.data.maxChannels) {
@@ -68,9 +73,13 @@ export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
         clearInterval(timer);
 
         if (videoIds.length) {
-            await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
-                videoIdList: videoIds,
-            });
+            const chankSize = 50;
+            for (let i = 0; i < videoIds.length; i += chankSize) {
+                const chank = videoIds.slice(i, i + chankSize);
+                await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
+                    videoIdList: chank,
+                });
+            }
         }
 
         job.log("Finish");

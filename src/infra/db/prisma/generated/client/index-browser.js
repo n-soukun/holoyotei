@@ -130,6 +130,7 @@ exports.Prisma.ProgramScalarFieldEnum = {
   concurrentViewers: 'concurrentViewers',
   viewCount: 'viewCount',
   duration: 'duration',
+  talentId: 'talentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -150,7 +151,10 @@ exports.Prisma.YouTubeChannelScalarFieldEnum = {
 
 exports.Prisma.TalentScalarFieldEnum = {
   id: 'id',
-  name: 'name',
+  nameJp: 'nameJp',
+  nameEn: 'nameEn',
+  birthday: 'birthday',
+  debut: 'debut',
   icon: 'icon',
   youtubeSubscribers: 'youtubeSubscribers',
   isGraduated: 'isGraduated',

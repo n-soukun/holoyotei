@@ -4,8 +4,11 @@ import { YouTubeChannel } from "../../entities/YouTubeChannel";
 import { TalentGroup } from "@/core/entities/TalentGroup";
 
 export type UpdateNormalTalentDTO = {
-    name: string;
+    nameJp: string;
+    nameEn: string;
     icon: string;
+    birthday: Date;
+    debut: Date;
     youtubeSubscribers: number;
     isGraduated: boolean;
     isGroup: boolean;
@@ -14,6 +17,7 @@ export type UpdateNormalTalentDTO = {
 export type UpdateRelationTalentDTO = {
     ytChannels: YouTubeChannel[];
     programs: Program[];
+    colaboPrograms: Program[];
     talentGroups: TalentGroup[];
 };
 

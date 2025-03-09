@@ -6,9 +6,21 @@ export interface ProgramsFindManyOptions {
     cursor?: number;
     take?: number;
     skip?: number;
-    status?: ProgramStatus;
+    status?: ProgramStatus | ProgramStatus[];
+    scheduledStartTime?: {
+        lt?: Date;
+        gt?: Date;
+        lte?: Date;
+        gte?: Date;
+    };
     order?: "asc" | "desc";
     orderBy?: "scheduledStartTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount";
+    updatedAt?: {
+        gt?: Date;
+        gte?: Date;
+        lt?: Date;
+        lte?: Date;
+    };
 }
 
 export interface IProgramsRepository {
@@ -21,7 +33,6 @@ export interface IProgramsRepository {
         option: ProgramsFindManyOptions,
         type?: Type
     ): Promise<Program<"saved", Type>[]>;
-    findLiveAndSoonPrograms<Type extends EntityType = "normal">(type?: Type): Promise<Program<"saved", Type>[]>;
     save<Type extends EntityType = "normal">(Program: Program<EntityState, Type>): Promise<Program<"saved", Type>>;
     delete(id: number): Promise<void>;
 }

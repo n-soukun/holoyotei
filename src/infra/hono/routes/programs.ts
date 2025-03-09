@@ -4,11 +4,8 @@ import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepos
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { resolver, validator as zValidator } from "hono-openapi/zod";
-import {
-    getProgramFeedContentScheme,
-    getProgramListContentScheme,
-    getProgramListQueryScheme,
-} from "../schemas/program";
+import { getProgramListContentScheme, getProgramListQueryScheme, programScheme } from "../schemas/program";
+// import { cacheStore } from "@/infra/db/keyv/cache";
 
 const programs = new Hono();
 
@@ -32,6 +29,11 @@ programs.get(
     }),
     zValidator("query", getProgramListQueryScheme),
     async (c) => {
+        // const cacheKey = c.req.url;
+        // const cache = await cacheStore.get<string>(cacheKey);
+        // if (cache) {
+        //     return c.json(JSON.parse(cache));
+        // }
         const { take, skip, cursor, status, order, orderBy } = c.req.valid("query");
         const programs = await programsRepo.findMany(
             {
@@ -45,83 +47,46 @@ programs.get(
             "relation"
         );
 
-        return c.json({
-            programs: programs,
+        const responseData = {
+            programs,
             size: programs.length,
-        });
+        };
+
+        // cacheStore.set(cacheKey, JSON.stringify(responseData));
+
+        return c.json(responseData);
     }
 );
 
 programs.get(
-    "/feed",
+    "/:id",
     describeRoute({
-        description: "Get a list of programs feed",
+        description: "Get a program",
         responses: {
             200: {
                 description: "Success",
                 content: {
                     "application/json": {
-                        schema: resolver(getProgramFeedContentScheme),
+                        schema: resolver(programScheme),
                     },
                 },
             },
         },
     }),
     async (c) => {
-        const now = new Date();
-        const oneWeekLater = new Date();
-        oneWeekLater.setDate(now.getDate() + 7);
-        const liveAndScheduledPrograms = await prisma.program.findMany({
-            where: {
-                status: {
-                    in: [0, 1],
-                },
-                scheduledStartTime: {
-                    lte: oneWeekLater,
-                },
-            },
-            include: {
-                talents: true,
-            },
-            orderBy: {
-                scheduledStartTime: "asc",
-            },
-        });
-        const livePrograms = liveAndScheduledPrograms.filter((program) => program.status === 1);
-        const scheduledPrograms = liveAndScheduledPrograms.filter((program) => program.status === 0);
+        const id = parseInt(c.req.param("id"));
 
-        const endedPrograms = await prisma.program.findMany({
-            where: {
-                status: 2,
-            },
-            include: {
-                talents: true,
-            },
-            orderBy: {
-                actualEndTime: "desc",
-            },
-            take: 5,
-        });
-
-        // 生放送中の同時接続数が多い3つをhotProgramsに追加
-        // 足りない場合は一番放送時間が近い番組で埋める
-        const hotPrograms = livePrograms
-            .toSorted((a, b) => (b.concurrentViewers ?? 0) - (a.concurrentViewers ?? 0))
-            .slice(0, 3);
-        for (let i = 0; i < 3 - hotPrograms.length; i++) {
-            const nextProgram = scheduledPrograms[i];
-            if (!nextProgram) break;
-            hotPrograms.push(nextProgram);
+        if (Number.isNaN(id)) {
+            return c.json({ message: "Bad Request" }, 400);
         }
 
-        return c.json({
-            programs: {
-                live: livePrograms,
-                scheduled: scheduledPrograms,
-                ended: endedPrograms,
-                hot: hotPrograms,
-            },
-        });
+        const program = await programsRepo.findById(id, "relation");
+
+        if (!program) {
+            return c.json({ message: "Not Found" }, 404);
+        } else {
+            return c.json(program);
+        }
     }
 );
 

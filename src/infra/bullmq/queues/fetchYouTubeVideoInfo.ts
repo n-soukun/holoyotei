@@ -1,14 +1,23 @@
+import moment from "moment";
 import { Queue, Worker } from "bullmq";
 import { youtube } from "@googleapis/youtube";
 import { connection } from "../../db/ioredis";
-import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
-import { Program } from "@/core/entities/Program";
 import { StreamingPlatform } from "@/core/enums/program/StreamingPlatform";
 import { ProgramStatus } from "@/core/enums/program/ProgramStatus";
 import { CreateProgramDTO } from "@/core/dtos/program/CreateProgramDTO";
-import { createPrismaClient } from "@/infra/db/prisma";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
-import moment from "moment";
+import {
+    createProgramService,
+    updateProgramService,
+    deleteProgramService,
+    findProgramService,
+    findYTChannelService,
+    findManyYTChannelsService,
+} from "@/infra/factories/services";
+import { env } from "@/env";
+import { YouTubeVideoDescription } from "@/core/valueObjects/YouTubeVideoDescription";
+
+const nullableDate = (date?: string | null) => (date ? new Date(date) : null);
+const nullableNumber = (num?: string | null) => (num ? Number(num) : null);
 
 export interface fetchYouTubeVideoInfoJobData {
     videoIdList: string[];
@@ -16,52 +25,91 @@ export interface fetchYouTubeVideoInfoJobData {
 
 export const fetchYouTubeVideoInfoQueue = new Queue<fetchYouTubeVideoInfoJobData>("fetchYouTubeVideoInfo", {
     connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
 });
+
+fetchYouTubeVideoInfoQueue.setMaxListeners(100);
 
 export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobData>(
     "fetchYouTubeVideoInfo",
     async (job) => {
+        job.log("[INFO] 動画情報を取得します");
         const data = job.data;
 
-        // Fetch YouTube Videos Info
+        // YouTubeDataAPIから動画一覧を取得
         const youtubeClient = youtube({
             version: "v3",
-            auth: process.env.YOUTUBE_API_KEY,
+            auth: env.YOUTUBE_API_KEY,
         });
-
         const response = await youtubeClient.videos.list({
             part: ["snippet", "statistics", "id", "liveStreamingDetails", "contentDetails"],
             id: data.videoIdList,
         });
+        const videoList = response.data.items;
+        if (!videoList) {
+            job.log("[ERROR] 動画情報の取得に失敗しました");
+            return;
+        }
+        job.log(`[INFO] 動画情報を取得しました: ${videoList.length}件`);
 
-        // 削除された動画を抽出
-        const deletedItems = data.videoIdList.filter(
-            (videoId) => !response.data.items?.some((item) => item.id === videoId)
-        );
-
-        for (let i = 0; i < deletedItems.length; i++) {
-            const videoId = deletedItems[i];
-            const prisma = createPrismaClient();
-            const programRepo = new ProgramsRepository(prisma);
-            const program = await programRepo.findByVideoId(videoId, "relation");
+        // アクセスできない動画を削除
+        const deletedItems = data.videoIdList.filter((videoId) => !videoList.some((item) => item.id === videoId));
+        for await (const videoId of deletedItems) {
+            const program = await findProgramService({ videoId });
             if (!program) continue;
-
-            await programRepo.delete(program.id);
+            await deleteProgramService(program.id);
         }
 
         // ライブ配信のみを抽出
-        const items = response.data.items?.filter((item) => item.liveStreamingDetails !== undefined);
-        if (!items || items.length === 0) return;
+        const LiveStreams = videoList.filter((item) => item.liveStreamingDetails !== undefined);
+        if (!LiveStreams || LiveStreams.length === 0) return;
+        job.log(`[INFO] ライブ配信を抽出しました: ${LiveStreams.length}件`);
 
-        const prisma = createPrismaClient();
-        const programRepo = new ProgramsRepository(prisma);
-        const ytChannelRepo = new YTChannelsRepository(prisma);
+        for (let i = 0; i < LiveStreams.length; i++) {
+            const item = LiveStreams[i];
+            const program = await findProgramService({ videoId: item.id! });
 
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            const program = await programRepo.findByVideoId(item.id!, "relation");
-            const channel = await ytChannelRepo.findByChannelId(item.snippet?.channelId!, "relation");
+            // タレントの取得
+            const channel = await findYTChannelService(
+                { channelId: item.snippet!.channelId! },
+                {
+                    includeRelations: true,
+                }
+            );
             if (!channel || !channel.talent) continue;
+            const talent = channel.talent;
+            job.log(`[INFO] タレントを取得しました: ${talent.nameJp}`);
+
+            // 関連タレントの取得
+            const description = new YouTubeVideoDescription(item.snippet?.description ?? "");
+            const colaboTalentsHandle = description.getCustomUrlList();
+            const colaboChannels = await findManyYTChannelsService(
+                {
+                    customUrl: colaboTalentsHandle.map((s) => s.trim().toLocaleLowerCase()),
+                },
+                {
+                    includeRelations: true,
+                }
+            );
+            const colaboTalents = colaboChannels
+                .map((c) => c.talent)
+                .filter((t) => t !== null)
+                .filter((t) => !t.isGroup && t.id !== talent.id);
+            if (colaboTalents.length === 0) {
+                job.log(`[INFO] 関連タレントが見つかりませんでした`);
+            } else {
+                job.log(
+                    `[INFO] 関連タレントを取得しました: ${colaboTalents.map((talent) => talent!.nameJp).join(", ")}`
+                );
+            }
 
             const programStatus = (() => {
                 if (item.liveStreamingDetails?.actualEndTime) {
@@ -86,27 +134,23 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 status: programStatus,
                 platform: StreamingPlatform.YouTube,
                 scheduledStartTime: new Date(item.liveStreamingDetails!.scheduledStartTime!),
-                scheduledEndTime: item.liveStreamingDetails?.scheduledEndTime
-                    ? new Date(item.liveStreamingDetails?.scheduledEndTime)
-                    : null,
-                actualStartTime: item.liveStreamingDetails?.actualStartTime
-                    ? new Date(item.liveStreamingDetails?.actualStartTime)
-                    : null,
-                actualEndTime: item.liveStreamingDetails?.actualEndTime
-                    ? new Date(item.liveStreamingDetails?.actualEndTime)
-                    : null,
-                concurrentViewers: Number(item.liveStreamingDetails?.concurrentViewers) ?? null,
-                viewCount: Number(item.statistics?.viewCount) ?? null,
+                scheduledEndTime: nullableDate(item.liveStreamingDetails?.scheduledEndTime),
+                actualStartTime: nullableDate(item.liveStreamingDetails?.actualStartTime),
+                actualEndTime: nullableDate(item.liveStreamingDetails?.actualEndTime),
+                concurrentViewers: nullableNumber(item.liveStreamingDetails?.concurrentViewers),
+                viewCount: nullableNumber(item.statistics?.viewCount),
                 duration: duration,
-                talents: [channel.talent],
+                talentId: null,
+                talent,
+                colaboTalents: [...colaboTalents],
             };
 
             if (!program) {
-                const newProgram = new Program(createData);
-                await programRepo.save(newProgram);
+                await createProgramService(createData);
+                job.log(`[INFO] プログラムを作成しました: ${createData.title}`);
             } else {
-                const updated = program.update(createData);
-                await programRepo.save(updated);
+                await updateProgramService(program.id, createData);
+                job.log(`[INFO] プログラムを更新しました: ${createData.title}`);
             }
         }
     },

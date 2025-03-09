@@ -14,6 +14,13 @@ describe("createProgram", () => {
             thumbnail: "https://example.com/image.png",
             status: ProgramStatus.SCHEDULED,
             platform: StreamingPlatform.YouTube,
+            scheduledStartTime: new Date(),
+            scheduledEndTime: null,
+            actualStartTime: null,
+            actualEndTime: null,
+            viewCount: null,
+            concurrentViewers: null,
+            duration: null,
         };
         const program = await createProgram(data, repo);
         expect(program.id).toBe(0);

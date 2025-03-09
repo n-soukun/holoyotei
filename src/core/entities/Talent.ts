@@ -9,19 +9,26 @@ export class Talent<
     Saved extends EntityState = EntityState,
     Type extends EntityType = EntityType
 > extends BaseEntity<Saved> {
-    name: string;
+    nameJp: string;
+    nameEn: string;
     icon: string;
+    birthday: Date;
+    debut: Date;
     youtubeSubscribers: number;
     isGraduated: boolean;
     isGroup: boolean;
     ytChannels: EntityTypeReducer<Type, YouTubeChannel<EntityState>[], null>;
     programs: EntityTypeReducer<Type, Program<EntityState, "normal">[], null>;
+    colaboPrograms: EntityTypeReducer<Type, Program<EntityState, "normal">[], null>;
     talentGroups: EntityTypeReducer<Type, TalentGroup<EntityState>[], null>;
 
     constructor(talent: CreateTalentDTO<Saved, Type>) {
         super(talent);
-        this.name = talent.name;
+        this.nameJp = talent.nameJp;
+        this.nameEn = talent.nameEn;
         this.icon = talent.icon;
+        this.birthday = talent.birthday;
+        this.debut = talent.debut;
         this.youtubeSubscribers = talent.youtubeSubscribers;
         this.isGraduated = talent.isGraduated;
         this.isGroup = talent.isGroup;
@@ -31,6 +38,11 @@ export class Talent<
             null
         >;
         this.programs = ("programs" in talent ? talent.programs : null) as EntityTypeReducer<
+            Type,
+            Program<EntityState, "normal">[],
+            null
+        >;
+        this.colaboPrograms = ("colaboPrograms" in talent ? talent.colaboPrograms : null) as EntityTypeReducer<
             Type,
             Program<EntityState, "normal">[],
             null
@@ -72,8 +84,11 @@ export class Talent<
 
     private getCreateData(): CreateTalentDTO<Saved, Type> {
         let createData: AnyCreateTalentDTO = {
-            name: this.name,
+            nameJp: this.nameJp,
+            nameEn: this.nameEn,
             icon: this.icon,
+            birthday: this.birthday,
+            debut: this.debut,
             youtubeSubscribers: this.youtubeSubscribers,
             isGraduated: this.isGraduated,
             isGroup: this.isGroup,
@@ -93,6 +108,7 @@ export class Talent<
                 ...createData,
                 ytChannels: this.ytChannels,
                 programs: this.programs,
+                colaboPrograms: this.colaboPrograms,
                 talentGroups: this.talentGroups,
             };
         }

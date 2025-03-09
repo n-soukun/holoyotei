@@ -13,18 +13,19 @@ export type OneRelationalCreateQuery<T> = { connect: { id: number } } | { create
 
 export type OneRelationalUpdateQuery<T> = OneRelationalCreateQuery<T> | { disconnect: true };
 
-export function toOneRelationalCreateQuery<T extends BaseEntity, U>(
+export function toOneRelationalRequireQuery<T extends BaseEntity, U>(
     item: T | null | undefined,
     cf: (i: T) => U
-): OneRelationalCreateQuery<U> {
-    if (!item) {
-        return { connect: { id: -1 } };
+): OneRelationalCreateQuery<U> | undefined {
+    if (!item) return undefined;
+    if (item.isSaved()) {
+        return { connect: { id: item.id } };
     } else {
         return { create: cf(item) };
     }
 }
 
-export function toOneRelationalUpdateQuery<T extends BaseEntity, U>(
+export function toOneRelationalOptionalQuery<T extends BaseEntity, U>(
     item: T | null | undefined,
     cf: (i: T) => U
 ): OneRelationalUpdateQuery<U> {
@@ -37,14 +38,17 @@ export function toOneRelationalUpdateQuery<T extends BaseEntity, U>(
     }
 }
 
-export function toRelationalCreateQuery<T extends BaseEntity, U>(list: T[], cf: (i: T) => U): RelationalCreateQuery<U> {
+export function toRelationalRequireQuery<T extends BaseEntity, U>(
+    list: T[],
+    cf: (i: T) => U
+): RelationalCreateQuery<U> {
     return {
         create: list.filter((item) => !item.isSaved()).map((item) => cf(item)),
         connect: list.filter((item) => item.isSaved()).map((item) => ({ id: item.id })),
     };
 }
 
-export function toRelationalUpdateQuery<T extends { id: number }, U extends BaseEntity, V>(
+export function toRelationalOptionalQuery<T extends { id: number }, U extends BaseEntity, V>(
     oldList: T[],
     newList: U[],
     cf: (i: U) => V

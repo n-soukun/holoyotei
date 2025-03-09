@@ -1,21 +1,26 @@
 import { Queue, Worker } from "bullmq";
 import { connection } from "@/infra/db/ioredis";
-import { createPrismaClient } from "@/infra/db/prisma";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
+import { findManyYTChannelsService } from "@/infra/factories/services";
+import { syncTalentsInfoService } from "@/infra/factories/services/talent/syncTalentsInfoService";
 import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./fetchYouTubeChannelInfo";
-import { syncTalentsInfo } from "@/app/services/talent/syncTalentsInfo";
-import { TalentsRepository } from "@/infra/db/prisma/repositories/TalentsRepository";
 
-export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", { connection });
+export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
+    connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60 * 24, // 24時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24 * 7, // 1週間保持
+        },
+    },
+});
 
 export const syncTalentsInfoWorker = new Worker(
     "syncTalentsInfo",
     async (_) => {
-        const prisma = createPrismaClient();
-        const talentsRepo = new TalentsRepository(prisma);
-        const ytChannelsRepo = new YTChannelsRepository(prisma);
-
-        const channels = await ytChannelsRepo.findMany();
+        const channels = await findManyYTChannelsService();
 
         const jobList = [];
         const chankSize = 50;
@@ -26,10 +31,9 @@ export const syncTalentsInfoWorker = new Worker(
             });
             jobList.push(job);
         }
-
         await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
 
-        await syncTalentsInfo(talentsRepo);
+        await syncTalentsInfoService();
     },
     {
         connection,

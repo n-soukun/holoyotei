@@ -22,7 +22,8 @@ export const programScheme = z.object({
 });
 
 export const programWithRelationsScheme = programScheme.extend({
-    talents: z.array(z.lazy(() => talentScheme)),
+    talent: z.lazy(() => talentScheme),
+    colaboTalents: z.array(z.lazy(() => talentScheme)),
 });
 
 export const getProgramListQueryScheme = z.object({

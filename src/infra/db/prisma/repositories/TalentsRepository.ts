@@ -11,13 +11,16 @@ import { ITalentsRepository, TalentsFindManyOptions } from "@/app/repositories/I
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
 import { prismaOutputToProgram, programsFindManyOptionAdapter, programToPrismaInput } from "./ProgramsRepository";
 import { ytChannelToPrismaInput } from "./YTChannelsRepository";
-import { toRelationalCreateQuery, toRelationalUpdateQuery } from "../utils";
+import { toRelationalRequireQuery, toRelationalOptionalQuery, toOneRelationalOptionalQuery } from "../utils";
 import { prismaOutputToTalentGroup, talentGroupToPrismaInput } from "./TalentGroupsRepository";
 
 export function talentToPrismaInput(talent: Talent) {
     return {
-        name: talent.name,
+        nameJp: talent.nameJp,
+        nameEn: talent.nameEn,
         icon: talent.icon,
+        birthday: talent.birthday,
+        debut: talent.debut,
         youtubeSubscribers: talent.youtubeSubscribers,
         isGraduated: talent.isGraduated,
         isGroup: talent.isGroup,
@@ -29,8 +32,11 @@ export function prismaOutputToTalent(data: PrismaTalent): Talent<"saved", Entity
         id: data.id,
         createdAt: data.createdAt,
         updatedAt: data.updatedAt,
-        name: data.name,
+        nameJp: data.nameJp,
+        nameEn: data.nameEn,
         icon: data.icon,
+        birthday: data.birthday,
+        debut: data.debut,
         youtubeSubscribers: data.youtubeSubscribers,
         isGraduated: data.isGraduated,
         isGroup: data.isGroup,
@@ -50,6 +56,12 @@ export function talentsFindManyOptionAdapter(option: TalentsFindManyOptions) {
             },
             isGroup: option.isGroup,
             isGraduated: option.isGraduated,
+            updatedAt: {
+                gt: option.updatedAt?.gt,
+                gte: option.updatedAt?.gte,
+                lt: option.updatedAt?.lt,
+                lte: option.updatedAt?.lte,
+            },
         },
         orderBy: option.orderBy
             ? option.order && {
@@ -72,6 +84,8 @@ export class TalentsRepository implements ITalentsRepository {
             include: {
                 ytChannels: type === "relation",
                 programs: type === "relation",
+                colaboPrograms: type === "relation",
+                talentGroups: type === "relation",
             },
         });
         if (!data) return null;
@@ -92,6 +106,12 @@ export class TalentsRepository implements ITalentsRepository {
                             ? programsFindManyOptionAdapter(option.programs)
                             : true
                         : undefined,
+                colaboPrograms:
+                    type === "relation"
+                        ? option.colaboPrograms
+                            ? programsFindManyOptionAdapter(option.colaboPrograms)
+                            : true
+                        : undefined,
                 ytChannels: type === "relation",
                 talentGroups: type === "relation",
             },
@@ -107,11 +127,15 @@ export class TalentsRepository implements ITalentsRepository {
             const savedTalent = talent as Talent<"saved", Type>;
 
             let programsQuery = undefined;
+            let colaboProgramsQuery = undefined;
             let ytChannelsQuery = undefined;
             let talentGroupsQuery = undefined;
             if (isRelational) {
                 const programs = await this.prisma.program.findMany({
-                    where: { talents: { some: { id: savedTalent.id } } },
+                    where: { talentId: savedTalent.id },
+                });
+                const colaboPrograms = await this.prisma.program.findMany({
+                    where: { colaboTalents: { some: { id: savedTalent.id } } },
                 });
                 const ytChannels = await this.prisma.youTubeChannel.findMany({
                     where: { talentId: savedTalent.id },
@@ -119,9 +143,14 @@ export class TalentsRepository implements ITalentsRepository {
                 const talentGroups = await this.prisma.talentGroup.findMany({
                     where: { talents: { some: { id: savedTalent.id } } },
                 });
-                ytChannelsQuery = toRelationalUpdateQuery(ytChannels, talent.ytChannels, ytChannelToPrismaInput);
-                programsQuery = toRelationalUpdateQuery(programs, talent.programs, programToPrismaInput);
-                talentGroupsQuery = toRelationalUpdateQuery(
+                ytChannelsQuery = toRelationalOptionalQuery(ytChannels, talent.ytChannels, ytChannelToPrismaInput);
+                programsQuery = toRelationalOptionalQuery(programs, talent.programs, programToPrismaInput);
+                colaboProgramsQuery = toRelationalOptionalQuery(
+                    colaboPrograms,
+                    talent.colaboPrograms,
+                    programToPrismaInput
+                );
+                talentGroupsQuery = toRelationalOptionalQuery(
                     talentGroups,
                     talent.talentGroups,
                     talentGroupToPrismaInput
@@ -133,11 +162,13 @@ export class TalentsRepository implements ITalentsRepository {
                 data: {
                     ...talentToPrismaInput(talent),
                     programs: programsQuery,
+                    colaboPrograms: colaboProgramsQuery,
                     ytChannels: ytChannelsQuery,
                     talentGroups: talentGroupsQuery,
                 },
                 include: {
                     programs: isRelational,
+                    colaboPrograms: isRelational,
                     ytChannels: isRelational,
                     talentGroups: isRelational,
                 },
@@ -150,17 +181,20 @@ export class TalentsRepository implements ITalentsRepository {
                 data: {
                     ...talentToPrismaInput(talent),
                     programs: unsavedTalent.programs
-                        ? toRelationalCreateQuery(unsavedTalent.programs, programToPrismaInput)
+                        ? toRelationalRequireQuery(unsavedTalent.programs, programToPrismaInput)
                         : undefined,
                     ytChannels: unsavedTalent.ytChannels
-                        ? toRelationalCreateQuery(unsavedTalent.ytChannels, ytChannelToPrismaInput)
+                        ? toRelationalRequireQuery(unsavedTalent.ytChannels, ytChannelToPrismaInput)
                         : undefined,
                     talentGroups: unsavedTalent.talentGroups
-                        ? toRelationalCreateQuery(unsavedTalent.talentGroups, talentGroupToPrismaInput)
+                        ? toRelationalRequireQuery(unsavedTalent.talentGroups, talentGroupToPrismaInput)
                         : undefined,
                 },
                 include: {
+                    programs: isRelational,
+                    colaboPrograms: isRelational,
                     ytChannels: isRelational,
+                    talentGroups: isRelational,
                 },
             });
 
@@ -180,15 +214,17 @@ export class TalentsRepository implements ITalentsRepository {
             | (PrismaTalent & {
                   ytChannels: PrismaYTChannel[];
                   programs: PrismaProgram[];
+                  colaboPrograms: PrismaProgram[];
                   talentGroups: PrismaTalentGroup[];
               })
     ): Talent<"saved", Type> {
         const talent = prismaOutputToTalent(data);
 
-        if ("ytChannels" in data && "programs" in data && "talentGroups" in data) {
+        if ("ytChannels" in data && "programs" in data && "colaboPrograms" in data && "talentGroups" in data) {
             return talent.update({
                 ytChannels: data.ytChannels.map((ytChannel) => new YouTubeChannel(ytChannel)),
                 programs: data.programs.map((program) => prismaOutputToProgram(program)),
+                colaboPrograms: data.colaboPrograms.map((program) => prismaOutputToProgram(program)),
                 talentGroups: data.talentGroups.map((talentGroup) => prismaOutputToTalentGroup(talentGroup)),
             });
         }
