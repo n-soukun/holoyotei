@@ -56,6 +56,12 @@ export function talentsFindManyOptionAdapter(option: TalentsFindManyOptions) {
             },
             isGroup: option.isGroup,
             isGraduated: option.isGraduated,
+            updatedAt: {
+                gt: option.updatedAt?.gt,
+                gte: option.updatedAt?.gte,
+                lt: option.updatedAt?.lt,
+                lte: option.updatedAt?.lte,
+            },
         },
         orderBy: option.orderBy
             ? option.order && {

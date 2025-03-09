@@ -6,8 +6,10 @@ const keyv = new Keyv(new KeyvRedis(env.REDIS_URL), {
     namespace: "d1-sync",
 });
 
-export function latestSyncD1Date() {
-    return keyv.get("latestSyncD1Date");
+export async function latestSyncD1Date() {
+    const data = await keyv.get("latestSyncD1Date");
+    if (!data) return null;
+    return new Date(data);
 }
 
 export function setLatestSyncD1Date(date: Date = new Date()) {

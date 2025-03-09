@@ -9,7 +9,7 @@ import { syncLiveScheduleWorker } from "./queues/syncLiveSchedule";
 import { syncLiveStateQueueWorker } from "./queues/syncLiveState";
 import { syncTalentsInfoWorker } from "./queues/syncTalentsInfo";
 import { updateSubscribesWorker } from "./queues/updateSubscribes";
-import { syncD1DataWorker } from "./queues/syncD1Data";
+import { syncD1DataQueue, syncD1DataWorker } from "./queues/syncD1Data";
 import { everyHourQueue, everyHourWorker } from "./queues/everyHour";
 import { everyMinutesQueue, everyMinutesWorker } from "./queues/everyMinutes";
 import { sendNotificationsWorker } from "./queues/sendNotifications";

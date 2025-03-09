@@ -61,6 +61,12 @@ export function programsFindManyOptionAdapter(option: ProgramsFindManyOptions) {
                 lt: option.scheduledStartTime?.lt,
                 gt: option.scheduledStartTime?.gt,
             },
+            updatedAt: {
+                gt: option.updatedAt?.gt,
+                gte: option.updatedAt?.gte,
+                lt: option.updatedAt?.lt,
+                lte: option.updatedAt?.lte,
+            },
         },
         orderBy: option.orderBy
             ? option.order && {

@@ -27,7 +27,7 @@ if (pubsubhubbub) {
         try {
             const feed = data.feed.toString();
             const feedData = await new YouTubeChannelFeed().parseForNotice(feed);
-            fetchYouTubeVideoInfoQueue.add("Receive feed", {
+            fetchYouTubeVideoInfoQueue.add(`receive-feed-${Date.now()}`, {
                 videoIdList: [...feedData.entries.map((e) => e.videoId)],
             });
         } catch (error) {

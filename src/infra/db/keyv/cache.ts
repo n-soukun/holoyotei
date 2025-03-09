@@ -2,7 +2,7 @@ import Keyv from "keyv";
 import KeyvRedis from "@keyv/redis";
 import { env } from "@/env";
 
-class CacheStore {
+export class CacheStore {
     constructor(private readonly keyv: Keyv) {}
     async get<T>(key: string): Promise<T | undefined> {
         const cacheData = await this.keyv.get<T>(key);

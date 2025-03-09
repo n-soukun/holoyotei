@@ -15,6 +15,12 @@ export interface ProgramsFindManyOptions {
     };
     order?: "asc" | "desc";
     orderBy?: "scheduledStartTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount";
+    updatedAt?: {
+        gt?: Date;
+        gte?: Date;
+        lt?: Date;
+        lte?: Date;
+    };
 }
 
 export interface IProgramsRepository {

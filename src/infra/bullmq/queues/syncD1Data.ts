@@ -2,7 +2,12 @@ import { Queue, Worker } from "bullmq";
 import { connection } from "@/infra/db/ioredis";
 import { createPrismaClient } from "@/infra/db/prisma";
 import { latestSyncD1Date, setLatestSyncD1Date } from "@/infra/db/keyv/latestSync";
-import { holoyoteiWebClient } from "@/infra/axios/holoyotei-web";
+import { pushTalentsToRemoteService } from "@/infra/factories/services/talent/pushTalentsToRemote";
+import { TalentsRepository } from "@/infra/db/prisma/repositories/TalentsRepository";
+import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
+import { ProgramStatus } from "@/core/enums/program/ProgramStatus";
+import { pushProgramsToRemoteService } from "@/infra/factories/services/program/pushProgramsToRemote";
+import { createHoloyoteiWebAPIProvider } from "@/infra/factories/providers/axios/HoloyoteiWebAPI";
 
 export interface ProgramListResponse {
     programs: D1Program[];
@@ -62,7 +67,10 @@ function talentDiff(t1: Omit<D1Talent, "createdAt" | "updatedAt">, t2: Omit<D1Ta
 }
 
 async function syncFull(log: (message: string) => void) {
+    const api = createHoloyoteiWebAPIProvider();
     const prisma = createPrismaClient();
+    const talentsRepo = new TalentsRepository(prisma);
+    const programsRepo = new ProgramsRepository(prisma);
     const startTime = new Date();
     let getCount = 0;
 
@@ -70,16 +78,12 @@ async function syncFull(log: (message: string) => void) {
     // Talents                  //
     //////////////////////////////
 
-    const talents = await prisma.talent.findMany({
-        where: {
+    const talents = await talentsRepo.findMany(
+        {
             isGraduated: false,
         },
-        include: {
-            ytChannels: true,
-            programs: true,
-            colaboPrograms: true,
-        },
-    });
+        "relation"
+    );
 
     const d1Talents: Omit<D1Talent, "createdAt" | "updatedAt">[] = talents.map((t) => {
         let status;
@@ -104,16 +108,17 @@ async function syncFull(log: (message: string) => void) {
         };
     });
 
-    const talentsResponse = await holoyoteiWebClient.get<TalentListResponse>("/talents").catch((error) => {
+    const remoteD1TalentList = await api.talents.list().catch((error) => {
         log(`[Error] Failed to get talents: ${error.message}`);
         throw error;
     });
-    const remoteD1TalentList = talentsResponse.data;
     getCount += remoteD1TalentList.size;
 
     const deleteList = remoteD1TalentList.talents.filter((rt) => !d1Talents.some((t) => t.id === rt.id));
     for (const talent of deleteList) {
-        await holoyoteiWebClient.delete(`/talents/${talent.id}`);
+        await api.talents.delete(talent.id).catch((error) => {
+            log(`[Error] Failed to delete talent: ${talent.id}`);
+        });
     }
 
     log(`[Info] Deleted ${deleteList.length} talents`);
@@ -126,7 +131,12 @@ async function syncFull(log: (message: string) => void) {
 
     for (const talent of updateList) {
         try {
-            await holoyoteiWebClient.put(`/talents`, talent);
+            const remoteTalent = await api.talents.get(talent.id);
+            if (remoteTalent) {
+                await api.talents.update(talent.id, talent);
+            } else {
+                await api.talents.create(talent);
+            }
         } catch (error) {
             log(`[Error] Failed to update talent: ${talent.id}`);
             continue;
@@ -141,41 +151,31 @@ async function syncFull(log: (message: string) => void) {
     const now = new Date();
     const oneWeekLater = new Date();
     oneWeekLater.setDate(now.getDate() + 7);
-    const programs = await prisma.program.findMany({
-        where: {
-            status: {
-                in: [0, 1],
-            },
+    const programs = await programsRepo.findMany(
+        {
+            status: [ProgramStatus.SCHEDULED, ProgramStatus.LIVE],
             scheduledStartTime: {
                 lte: oneWeekLater,
             },
+            orderBy: "scheduledStartTime",
+            order: "asc",
         },
-        include: {
-            talent: true,
-            colaboTalents: true,
+        "relation"
+    );
+    const archives = await programsRepo.findMany(
+        {
+            status: ProgramStatus.ENDED,
+            orderBy: "actualEndTime",
+            order: "desc",
+            take: 5,
         },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
-    });
-    const archives = await prisma.program.findMany({
-        where: {
-            status: 2,
-        },
-        include: {
-            talent: true,
-            colaboTalents: true,
-        },
-        orderBy: {
-            actualEndTime: "desc",
-        },
-        take: 5,
-    });
+        "relation"
+    );
 
     const colaboTalents: { id: number; talentId: number[] }[] = [];
 
     const d1Programs: Omit<D1Program, "createdAt" | "updatedAt">[] = programs.concat(archives).map((p) => {
-        const talentId = p.colaboTalents.map((t) => t.id);
+        const talentId = p.colaboTalents.map((t) => t.id).filter((id) => id !== null);
         colaboTalents.push({ id: p.id, talentId });
         return {
             id: p.id,
@@ -191,17 +191,16 @@ async function syncFull(log: (message: string) => void) {
         };
     });
 
-    const programsResponse = await holoyoteiWebClient.get<ProgramListResponse>("/programs").catch((error) => {
+    const remoteD1ProgramList = await api.programs.list().catch((error) => {
         log(`[Error] Failed to get programs: ${error.message}`);
         throw error;
     });
-    const remoteD1ProgramList = programsResponse.data;
     getCount += remoteD1ProgramList.size;
 
     const deleteProgramList = remoteD1ProgramList.programs.filter((rp) => !d1Programs.some((p) => p.id === rp.id));
     for (const program of deleteProgramList) {
         try {
-            await holoyoteiWebClient.delete(`/programs/${program.id}`);
+            await api.programs.delete(program.id);
         } catch (error) {
             log(`[Error] Failed to delete program: ${program.id}`);
             continue;
@@ -228,7 +227,12 @@ async function syncFull(log: (message: string) => void) {
 
     for (const program of updateProgramList) {
         try {
-            await holoyoteiWebClient.put("/programs", program);
+            const remoteProgram = await api.programs.get(program.id);
+            if (remoteProgram) {
+                await api.programs.update(program.id, program);
+            } else {
+                await api.programs.create(program);
+            }
         } catch (error) {
             log(`[Error] Failed to update program: ${program.id}`);
             continue;
@@ -240,19 +244,14 @@ async function syncFull(log: (message: string) => void) {
     let updatedColaboTalents = 0;
     for (const ct of colaboTalents) {
         try {
-            const colaboTalentsResponse = await holoyoteiWebClient.get<ColaboTalentListResponse>(
-                `/programs/${ct.id}/colabo-talents`
-            );
-            const remoteColaboTalents = colaboTalentsResponse.data;
+            const remoteColaboTalents = await api.programs.colaboTalents.list(ct.id);
             getCount += remoteColaboTalents.size;
 
             const remoteColaboTalentId: number[] = remoteColaboTalents.talents.map((t) => t.id);
 
             const diff = ct.talentId.filter((id) => !remoteColaboTalentId.includes(id));
             if (diff.length > 0) {
-                await holoyoteiWebClient.put(`/programs/${ct.id}/colabo-talents`, {
-                    talentId: diff.join(","),
-                });
+                await api.programs.colaboTalents.set(ct.id, diff);
                 updatedColaboTalents++;
             }
         } catch (error) {
@@ -272,64 +271,57 @@ async function syncFull(log: (message: string) => void) {
 // 配信ステータスが変わってもupdatedAtが更新されないので、更新されたprogramに紐づくタレントは更新するようにする
 async function syncOnlyChanges(log: (message: string) => void) {
     const prisma = createPrismaClient();
-    const latestSync = await latestSyncD1Date();
+    const talentsRepo = new TalentsRepository(prisma);
+    const programsRepo = new ProgramsRepository(prisma);
+    const latestSync = (await latestSyncD1Date()) ?? undefined;
     const startTime = new Date();
-    let getCount = 0;
 
-    const talents = await prisma.talent.findMany({
-        where: {
+    if (latestSync) {
+        log(`[Info] Latest sync date: ${latestSync.toISOString()}`);
+    } else {
+        log(`[Info] Latest sync date is not found`);
+    }
+
+    const talents = await talentsRepo.findMany(
+        {
             isGraduated: false,
             updatedAt: {
                 gte: latestSync,
             },
         },
-        include: {
-            ytChannels: true,
-            programs: true,
-            colaboPrograms: true,
-        },
-    });
+        "relation"
+    );
 
     const now = new Date();
     const oneWeekLater = new Date();
     oneWeekLater.setDate(now.getDate() + 7);
-    const programs = await prisma.program.findMany({
-        where: {
-            status: {
-                in: [0, 1],
-            },
+    const programs = await programsRepo.findMany(
+        {
+            status: [ProgramStatus.SCHEDULED, ProgramStatus.LIVE],
             scheduledStartTime: {
                 lte: oneWeekLater,
             },
             updatedAt: {
                 gte: latestSync,
             },
+            orderBy: "scheduledStartTime",
+            order: "asc",
         },
-        include: {
-            talent: true,
-            colaboTalents: true,
-        },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
-    });
+        "relation"
+    );
 
-    const archives = await prisma.program.findMany({
-        where: {
-            status: 2,
+    const archives = await programsRepo.findMany(
+        {
+            status: ProgramStatus.ENDED,
             updatedAt: {
                 gte: latestSync,
             },
+            orderBy: "actualEndTime",
+            order: "desc",
+            take: 5,
         },
-        include: {
-            talent: true,
-            colaboTalents: true,
-        },
-        orderBy: {
-            actualEndTime: "desc",
-        },
-        take: 5,
-    });
+        "relation"
+    );
 
     const updatePrograms = programs.concat(archives);
 
@@ -342,118 +334,19 @@ async function syncOnlyChanges(log: (message: string) => void) {
 
     // タレントの更新リストに含まれていない場合は追加
     const talents2Ids = Array.from(new Set(talents.map((t) => t.id))).filter((id) => !talents.some((t) => t.id === id));
-    const talents2 = await prisma.talent.findMany({
-        where: {
-            id: {
-                in: programTalentsIds.filter((id) => !talents2Ids.includes(id)),
-            },
+    const talents2 = await talentsRepo.findMany(
+        {
+            id: programTalentsIds.filter((id) => id && !talents2Ids.includes(id)) as number[],
         },
-        include: {
-            ytChannels: true,
-            programs: true,
-            colaboPrograms: true,
-        },
-    });
+        "relation"
+    );
     talents.push(...talents2);
 
-    const d1Talents: Omit<D1Talent, "createdAt" | "updatedAt">[] = talents.map((t) => {
-        let status;
-        if (t.programs.some((p) => p.status === 1)) {
-            status = 2;
-        } else if (t.colaboPrograms.some((p) => p.status === 1)) {
-            status = 1;
-        } else {
-            status = 0;
-        }
-
-        return {
-            id: t.id,
-            nameJp: t.nameJp,
-            nameEn: t.nameEn,
-            icon: t.icon,
-            status: status,
-            youtubeSubscribers: t.youtubeSubscribers,
-            url: t.ytChannels[0].url,
-            isGroup: t.isGroup,
-            isGraduated: t.isGraduated,
-        };
-    });
-
-    let updatedTalents = 0;
-    for (const talent of d1Talents) {
-        try {
-            const remote = await holoyoteiWebClient.get<D1Talent>(`/talents/${talent.id}`);
-            getCount++;
-            if (!talentDiff(talent, remote.data)) continue;
-            await holoyoteiWebClient.put(`/talents`, talent);
-            updatedTalents++;
-        } catch (_) {
-            log(`[Error] Failed to update talent: ${talent.id}`);
-            continue;
-        }
-    }
-
-    log(`タレントの更新: ${updatedTalents}件`);
-
-    const colaboTalents: { id: number; talentId: number[] }[] = [];
-
-    const d1Programs: Omit<D1Program, "createdAt" | "updatedAt">[] = updatePrograms.map((p) => {
-        const talentId = p.colaboTalents.map((t) => t.id);
-        colaboTalents.push({ id: p.id, talentId });
-        return {
-            id: p.id,
-            title: p.title,
-            thumbnail: p.thumbnail,
-            scheduledTime: p.scheduledStartTime.toISOString(),
-            startTime: p.actualStartTime?.toISOString() ?? null,
-            endTime: p.actualEndTime?.toISOString() ?? null,
-            views: p.status === 1 ? p.concurrentViewers ?? 0 : p.status === 2 ? p.viewCount ?? 0 : 0,
-            duration: p.duration,
-            url: p.url,
-            talentId: p.talent?.id ?? null,
-        };
-    });
-
-    for (const program of d1Programs) {
-        try {
-            await holoyoteiWebClient.put("/programs", program);
-        } catch (error) {
-            log(`[Error] Failed to update program: ${program.id}`);
-            continue;
-        }
-    }
-
-    log(`プログラムの更新: ${d1Programs.length}件`);
-
-    let updatedColaboTalents = 0;
-    for (const ct of colaboTalents) {
-        try {
-            const colaboTalentsResponse = await holoyoteiWebClient.get<ColaboTalentListResponse>(
-                `/programs/${ct.id}/colabo-talents`
-            );
-            const remoteColaboTalents = colaboTalentsResponse.data;
-            getCount += remoteColaboTalents.size + 1;
-
-            const remoteColaboTalentId: number[] = remoteColaboTalents.talents.map((t) => t.id);
-
-            const diff = ct.talentId.filter((id) => !remoteColaboTalentId.includes(id));
-            if (diff.length > 0) {
-                await holoyoteiWebClient.put(`/programs/${ct.id}/colabo-talents`, {
-                    talentId: diff.join(","),
-                });
-                updatedColaboTalents++;
-            }
-        } catch (error) {
-            log(`[Error] Failed to update colabo talents: ${ct.id}`);
-            continue;
-        }
-    }
-
-    log(`コラボタレントの更新: ${updatedColaboTalents}件`);
-
-    log(`読み取りレコード数: ${getCount}件`);
+    await Promise.all([pushTalentsToRemoteService(talents), pushProgramsToRemoteService(updatePrograms)]);
 
     setLatestSyncD1Date(startTime);
+
+    log(`[Info] Updated ${talents.length} talents and ${updatePrograms.length} programs`);
 }
 
 export interface syncD1DataJobData {

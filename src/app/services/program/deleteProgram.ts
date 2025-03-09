@@ -1,11 +1,10 @@
-import { ISendNoticeProvider } from "@/app/providers/SendNotice";
 import type { IProgramsRepository } from "../../repositories/IProgramsRepository";
-import { programChangeEventHandler } from "../events/programChange";
+import { ProgramChangeEventHandler } from "../events/programChange";
 
 export async function deleteProgram(
     id: number,
     repo: IProgramsRepository,
-    sendNoticeProvider: ISendNoticeProvider
+    eventHandler: ProgramChangeEventHandler
 ): Promise<void> {
     const program = await repo.findById(id);
     if (!program) {
@@ -14,5 +13,5 @@ export async function deleteProgram(
 
     await repo.delete(id);
 
-    programChangeEventHandler(program, null, sendNoticeProvider);
+    eventHandler.handle(program, null);
 }

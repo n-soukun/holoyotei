@@ -11,6 +11,12 @@ export interface TalentsFindManyOptions {
     isGraduated?: boolean;
     order?: "asc" | "desc";
     orderBy?: "youtubeSubscribers";
+    updatedAt?: {
+        gt?: Date;
+        gte?: Date;
+        lt?: Date;
+        lte?: Date;
+    };
     excludeIds?: number[];
     programs?: ProgramsFindManyOptions;
     colaboPrograms?: ProgramsFindManyOptions;
