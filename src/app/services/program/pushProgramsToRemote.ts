@@ -36,30 +36,30 @@ export async function pushProgramsToRemote(programs: Program<"saved", "relation"
     for (const program of programs) {
         const d1Program = toD1Program(program);
         const remoteProgram = await api.programs.get(d1Program.id).catch(() => {
-            throw new Error("番組情報の取得に失敗しました");
+            throw new Error("番組情報の取得に失敗しました: " + d1Program.id);
         });
         if (!remoteProgram) {
             await api.programs.create(d1Program).catch(() => {
-                throw new Error("番組情報の登録に失敗しました");
+                throw new Error("番組情報の登録に失敗しました: " + d1Program.id);
             });
         } else {
             if (programDiff(d1Program, remoteProgram)) {
                 await api.programs.update(d1Program.id, d1Program).catch(() => {
-                    throw new Error("番組情報の更新に失敗しました");
+                    throw new Error("番組情報の更新に失敗しました: " + d1Program.id);
                 });
             }
         }
 
         // 関連タレントの更新
         const remoteColaboTalents = await api.programs.colaboTalents.list(d1Program.id).catch(() => {
-            throw new Error("番組に関連するタレントの取得に失敗しました");
+            throw new Error("番組に関連するタレントの取得に失敗しました: " + d1Program.id);
         });
         const remoteColaboTalentsIdList = remoteColaboTalents.talents.map((t) => t.id);
         const diff = program.colaboTalents.filter((pt) => !remoteColaboTalentsIdList.includes(pt.id!));
         if (diff.length > 0) {
             const talentIdList = program.colaboTalents.map((pt) => pt.id).filter((id) => id !== null);
             await api.programs.colaboTalents.set(d1Program.id, talentIdList).catch(() => {
-                throw new Error("番組に関連するタレントの更新に失敗しました");
+                throw new Error("番組に関連するタレントの更新に失敗しました: " + d1Program.id);
             });
         }
     }

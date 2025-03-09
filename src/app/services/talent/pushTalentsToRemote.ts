@@ -40,16 +40,16 @@ export async function pushTalentsToRemote(
     for (const talent of talents) {
         const d1Talent = toD1Talent(talent);
         const remoteTalent = await api.talents.get(d1Talent.id).catch(() => {
-            throw new Error("タレント情報の取得に失敗しました");
+            throw new Error("タレント情報の取得に失敗しました: " + d1Talent.id);
         });
         if (!remoteTalent) {
             await api.talents.create(d1Talent).catch(() => {
-                throw new Error("タレント情報の登録に失敗しました");
+                throw new Error("タレント情報の登録に失敗しました: " + d1Talent.id);
             });
         } else {
             if (talentDiff(d1Talent, remoteTalent)) {
                 await api.talents.update(d1Talent.id, d1Talent).catch(() => {
-                    throw new Error("タレント情報の更新に失敗しました");
+                    throw new Error("タレント情報の更新に失敗しました: " + d1Talent.id);
                 });
             }
         }
