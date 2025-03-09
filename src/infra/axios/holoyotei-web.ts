@@ -1,5 +1,5 @@
 import { env } from "@/env";
-import axios, { AxiosHeaders } from "axios";
+import axios, { AxiosError, AxiosHeaders } from "axios";
 
 const headers = new AxiosHeaders();
 headers.set("Authorization", `Bearer ${env.API_TOKEN}`);
@@ -14,3 +14,14 @@ export const holoyoteiWebClient = axios.create({
     baseURL: env.HOLOYOTEI_WEB_URL,
     headers,
 });
+
+holoyoteiWebClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error instanceof AxiosError) {
+            throw new Error(`Holoyotei Web API Server Error: ${error.status} ${error.message}`);
+        } else {
+            throw new Error(`Holoyotei Web API Client Error: ${error}`);
+        }
+    }
+);

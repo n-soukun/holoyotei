@@ -1,6 +1,12 @@
 import { shutdownWorkers, startWorkers } from "@/infra/bullmq";
 import honoServer from "@/infra/hono";
 import { env } from "@/env";
+import { log } from "./log";
+
+// エラーハンドリング
+process.on("uncaughtException", (err) => {
+    log.error("uncaughtException", err);
+});
 
 console.log(
     "\n" +
