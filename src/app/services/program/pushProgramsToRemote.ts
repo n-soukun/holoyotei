@@ -35,8 +35,7 @@ function programDiff(p1: D1Program, p2: D1Program): boolean {
 export async function pushProgramsToRemote(programs: Program<"saved", "relation">[], api: IHoloyoteiWebAPIProvider) {
     for (const program of programs) {
         const d1Program = toD1Program(program);
-        const remoteProgram = await api.programs.get(d1Program.id).catch((err) => {
-            console.error(err);
+        const remoteProgram = await api.programs.get(d1Program.id).catch(() => {
             throw new Error("番組情報の取得に失敗しました: " + d1Program.id);
         });
         if (!remoteProgram) {
