@@ -1,11 +1,13 @@
-import { Queue, QueueEvents, Worker } from "bullmq";
+import { Queue, QueueEvents, Worker, FlowProducer } from "bullmq";
 import { connection } from "../../db/ioredis";
-import { fetchYouTubeChannelFeedQueue, fetchYouTubeChannelFeedQueueEvents } from "./fetchYouTubeChannelFeed";
-import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo";
+import { fetchYouTubeChannelFeedJobResult } from "./fetchYouTubeChannelFeed";
 import { findManyYTChannelsService } from "@/infra/factories/services";
+
+const flowProducer = new FlowProducer();
 
 export interface syncLiveScheduleJobData {
     maxChannels?: number;
+    step?: number;
 }
 
 export const syncLiveScheduleQueue = new Queue<syncLiveScheduleJobData>("syncLiveSchedule", {
@@ -28,61 +30,110 @@ export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {
 export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
     "syncLiveSchedule",
     async (job) => {
-        const channels = await findManyYTChannelsService();
+        if (job.data.step === 2) {
+            const childrenValues = await job.getChildrenValues<fetchYouTubeChannelFeedJobResult>();
+            if (Object.keys(childrenValues).length === 0) {
+                job.log("No children values");
+                return;
+            }
 
-        // for debug
-        if (job.data.maxChannels) {
-            channels.splice(job.data.maxChannels);
-        }
+            // 配列を50件ずつに分割
+            const videoIds = Object.values(childrenValues).reduce(
+                (acc, cur) => acc.concat(cur.videoIds),
+                [] as string[]
+            );
+            const videoIdsChunks = videoIds.reduce((acc, cur, i) => {
+                if (i % 50 === 0) {
+                    acc.push([]);
+                }
+                acc[acc.length - 1].push(cur);
+                return acc;
+            }, [] as string[][]);
 
-        job.log(`Find ${channels.length} channels`);
+            job.log(`Find ${videoIds.length} videos`);
 
-        let videoIds: string[] = [];
+            // YouTube Video Info を取得
+            await flowProducer.add({
+                name: "get-youtube-video-info",
+                queueName: "syncD1Data",
+                data: {
+                    mode: "full",
+                },
+                opts: {
+                    removeOnComplete: {
+                        age: 60 * 60, // 1時間保持,
+                        count: 100, // 最大100件保持
+                    },
+                    removeOnFail: {
+                        age: 60 * 60 * 24, // 24時間保持
+                    },
+                },
+                children: videoIdsChunks.map((videoIdsChunk, i) => ({
+                    name: `chunk-${i}`,
+                    queueName: "fetchYouTubeVideoInfo",
+                    data: {
+                        videoIdList: videoIdsChunk,
+                    },
+                    opts: {
+                        removeOnComplete: {
+                            age: 60 * 60, // 1時間保持,
+                            count: 100, // 最大100件保持
+                        },
+                        removeOnFail: {
+                            age: 60 * 60 * 24, // 24時間保持
+                        },
+                    },
+                })),
+            });
 
-        // YouTube Channel XML Feed から最新の動画情報を取得
-        job.log("Create child jobs...");
-        const childJobs = await Promise.all(
-            channels.map((channel, i) =>
-                fetchYouTubeChannelFeedQueue.add(
-                    "fetch-" + channel.customUrl,
-                    {
+            job.log("Step2 Done");
+        } else {
+            const channels = await findManyYTChannelsService();
+
+            // for debug
+            if (job.data.maxChannels) {
+                channels.splice(job.data.maxChannels);
+            }
+
+            job.log(`Find ${channels.length} channels`);
+
+            // YouTube Channel XML Feed から最新の動画情報を取得
+            await flowProducer.add({
+                name: "get-youtube-channel-feeds",
+                queueName: "syncLiveSchedule",
+                data: {
+                    step: 2,
+                },
+                opts: {
+                    removeOnComplete: {
+                        age: 60 * 60, // 1時間保持,
+                        count: 100, // 最大100件保持
+                    },
+                    removeOnFail: {
+                        age: 60 * 60 * 24, // 24時間保持
+                    },
+                },
+                children: channels.map((channel, i) => ({
+                    name: `channel-${channel.id}`,
+                    queueName: "fetchYouTubeChannelFeed",
+                    data: {
                         channelId: channel.channelId,
                     },
-                    { delay: i * 5_000 }
-                )
-            )
-        );
+                    opts: {
+                        delay: i * 1000,
+                        removeOnComplete: {
+                            age: 60 * 60, // 1時間保持,
+                            count: 100, // 最大100件保持
+                        },
+                        removeOnFail: {
+                            age: 60 * 60 * 24, // 24時間保持
+                        },
+                    },
+                })),
+            });
 
-        job.log("Wait for child jobs...");
-        const timer = setInterval(async () => {
-            if (videoIds.length >= 50) {
-                const chank = videoIds.splice(0, 50);
-                await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
-                    videoIdList: chank,
-                });
-            }
-        }, 1_000);
-
-        await Promise.all(
-            childJobs.map(async (job) => {
-                const result = await job.waitUntilFinished(fetchYouTubeChannelFeedQueueEvents);
-                videoIds.push(...result.videoIds);
-            })
-        );
-
-        clearInterval(timer);
-
-        if (videoIds.length) {
-            const chankSize = 50;
-            for (let i = 0; i < videoIds.length; i += chankSize) {
-                const chank = videoIds.slice(i, i + chankSize);
-                await fetchYouTubeVideoInfoQueue.add("fetch-youtube-video-info", {
-                    videoIdList: chank,
-                });
-            }
+            job.log("Step1 Done");
         }
-
-        job.log("Finish");
     },
     {
         connection,
