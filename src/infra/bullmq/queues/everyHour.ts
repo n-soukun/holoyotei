@@ -24,9 +24,9 @@ export const everyHourWorker = new Worker(
     async (_) => {
         await flowProducer.add({
             name: "every-hour-job",
-            queueName: "syncD1Data",
+            queueName: "syncLiveSchedule",
             data: {
-                mode: "full",
+                step: 1,
             },
             opts: {
                 removeOnComplete: {
@@ -41,19 +41,6 @@ export const everyHourWorker = new Worker(
                 {
                     name: "sync-talents-info-every-hour",
                     queueName: "syncTalentsInfo",
-                    opts: {
-                        removeOnComplete: {
-                            age: 60 * 60, // 1時間保持,
-                            count: 100, // 最大100件保持
-                        },
-                        removeOnFail: {
-                            age: 60 * 60 * 24, // 24時間保持
-                        },
-                    },
-                },
-                {
-                    name: "sync-live-schedule-every-hour",
-                    queueName: "syncLiveSchedule",
                     opts: {
                         removeOnComplete: {
                             age: 60 * 60, // 1時間保持,
