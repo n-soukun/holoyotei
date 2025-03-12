@@ -4,54 +4,10 @@ import { createPrismaClient } from "@/infra/db/prisma";
 import { latestSyncD1Date, setLatestSyncD1Date } from "@/infra/db/keyv/latestSync";
 import { pushTalentsToRemoteService } from "@/infra/factories/services/talent/pushTalentsToRemote";
 import { TalentsRepository } from "@/infra/db/prisma/repositories/TalentsRepository";
-import { ProgramsRepository } from "@/infra/db/prisma/repositories/ProgramsRepository";
-import { ProgramStatus } from "@/core/enums/program/ProgramStatus";
 import { pushProgramsToRemoteService } from "@/infra/factories/services/program/pushProgramsToRemote";
 import { createHoloyoteiWebAPIProvider } from "@/infra/factories/providers/axios/HoloyoteiWebAPI";
-
-export interface ProgramListResponse {
-    programs: D1Program[];
-    size: number;
-}
-
-export interface D1Program {
-    id: number;
-    title: string;
-    thumbnail: string;
-    scheduledTime: string;
-    startTime: string | null;
-    endTime: string | null;
-    views: number;
-    duration: number | null;
-    url: string;
-    talentId: number | null;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface TalentListResponse {
-    talents: D1Talent[];
-    size: number;
-}
-
-export interface D1Talent {
-    id: number;
-    nameJp: string;
-    nameEn: string;
-    icon: string;
-    status: number;
-    youtubeSubscribers: number;
-    url: string;
-    isGroup: boolean;
-    isGraduated: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface ColaboTalentListResponse {
-    talents: D1Talent[];
-    size: number;
-}
+import { findPublishProgramsService } from "@/infra/factories/services/program/findPublishPrograms";
+import { D1Program, D1Talent } from "@/app/providers/holoyoteiWebAPI";
 
 function talentDiff(t1: Omit<D1Talent, "createdAt" | "updatedAt">, t2: Omit<D1Talent, "createdAt" | "updatedAt">) {
     return (
@@ -70,7 +26,6 @@ async function syncFull(log: (message: string) => void) {
     const api = createHoloyoteiWebAPIProvider();
     const prisma = createPrismaClient();
     const talentsRepo = new TalentsRepository(prisma);
-    const programsRepo = new ProgramsRepository(prisma);
     const startTime = new Date();
     let getCount = 0;
 
@@ -148,33 +103,12 @@ async function syncFull(log: (message: string) => void) {
     //////////////////////////////
     // Programs                 //
     //////////////////////////////
-    const now = new Date();
-    const oneWeekLater = new Date();
-    oneWeekLater.setDate(now.getDate() + 7);
-    const programs = await programsRepo.findMany(
-        {
-            status: [ProgramStatus.SCHEDULED, ProgramStatus.LIVE],
-            scheduledStartTime: {
-                lte: oneWeekLater,
-            },
-            orderBy: "scheduledStartTime",
-            order: "asc",
-        },
-        "relation"
-    );
-    const archives = await programsRepo.findMany(
-        {
-            status: ProgramStatus.ENDED,
-            orderBy: "actualEndTime",
-            order: "desc",
-            take: 5,
-        },
-        "relation"
-    );
+
+    const publishPrograms = await findPublishProgramsService();
 
     const colaboTalents: { id: number; talentId: number[] }[] = [];
 
-    const d1Programs: Omit<D1Program, "createdAt" | "updatedAt">[] = programs.concat(archives).map((p) => {
+    const d1Programs: Omit<D1Program, "createdAt" | "updatedAt">[] = publishPrograms.map((p) => {
         const talentId = p.colaboTalents.map((t) => t.id).filter((id) => id !== null);
         colaboTalents.push({ id: p.id, talentId });
         return {
@@ -272,7 +206,6 @@ async function syncFull(log: (message: string) => void) {
 async function syncOnlyChanges(log: (message: string) => void) {
     const prisma = createPrismaClient();
     const talentsRepo = new TalentsRepository(prisma);
-    const programsRepo = new ProgramsRepository(prisma);
     const latestSync = (await latestSyncD1Date()) ?? undefined;
     const startTime = new Date();
 
@@ -292,43 +225,12 @@ async function syncOnlyChanges(log: (message: string) => void) {
         "relation"
     );
 
-    const now = new Date();
-    const oneWeekLater = new Date();
-    oneWeekLater.setDate(now.getDate() + 7);
-    const programs = await programsRepo.findMany(
-        {
-            status: [ProgramStatus.SCHEDULED, ProgramStatus.LIVE],
-            scheduledStartTime: {
-                lte: oneWeekLater,
-            },
-            updatedAt: {
-                gte: latestSync,
-            },
-            orderBy: "scheduledStartTime",
-            order: "asc",
-        },
-        "relation"
-    );
-
-    const archives = await programsRepo.findMany(
-        {
-            status: ProgramStatus.ENDED,
-            updatedAt: {
-                gte: latestSync,
-            },
-            orderBy: "actualEndTime",
-            order: "desc",
-            take: 5,
-        },
-        "relation"
-    );
-
-    const updatePrograms = programs.concat(archives);
+    const publishPrograms = await findPublishProgramsService();
 
     // 更新されているプログラムに紐づくタレントを取得
-    const programTalents = updatePrograms
+    const programTalents = publishPrograms
         .map((p) => p.talent)
-        .concat(updatePrograms.flatMap((p) => p.colaboTalents))
+        .concat(publishPrograms.flatMap((p) => p.colaboTalents))
         .filter((t) => t !== null);
     const programTalentsIds = programTalents.map((t) => t.id);
 
@@ -342,11 +244,11 @@ async function syncOnlyChanges(log: (message: string) => void) {
     );
     talents.push(...talents2);
 
-    await Promise.all([pushTalentsToRemoteService(talents), pushProgramsToRemoteService(updatePrograms)]);
+    await Promise.all([pushTalentsToRemoteService(talents), pushProgramsToRemoteService(publishPrograms)]);
 
     setLatestSyncD1Date(startTime);
 
-    log(`[Info] Updated ${talents.length} talents and ${updatePrograms.length} programs`);
+    log(`[Info] Updated ${talents.length} talents and ${publishPrograms.length} programs`);
 }
 
 export interface syncD1DataJobData {
