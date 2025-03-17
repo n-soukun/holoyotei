@@ -2,6 +2,7 @@ import { shutdownWorkers, startWorkers } from "@/infra/bullmq";
 import honoServer from "@/infra/hono";
 import { env } from "@/env";
 import { log } from "./log";
+import { startSnapshotTimer } from "./util/snapshot";
 
 // エラーハンドリング
 process.on("uncaughtException", (err) => {
@@ -17,6 +18,11 @@ console.log(
         "/_/ /_/ \\____/ /_/   \\____/ /_/   \\____/ \\__/  \\___/ /_/     /_/  |_|/_/      /___/\n"
 );
 startWorkers();
+
+if (env.NODE_ENV === "development") {
+    // ヒープスナップショット取得
+    startSnapshotTimer();
+}
 
 // シャットダウン処理
 process.on("SIGINT", async () => {
