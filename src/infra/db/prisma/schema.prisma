@@ -36,17 +36,18 @@ model Program {
 }
 
 model YouTubeChannel {
-  id              Int      @id @default(autoincrement())
-  channelId       String   @unique
-  customUrl       String   @unique
-  talentId        Int?
-  title           String
-  icon            String
-  url             String
-  subscriberCount Int
-  callbackUrl     String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                Int      @id @default(autoincrement())
+  channelId         String   @unique
+  customUrl         String   @unique
+  talentId          Int?
+  title             String
+  icon              String
+  bannerExternalUrl String?
+  url               String
+  subscriberCount   Int
+  callbackUrl       String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   talent Talent? @relation(fields: [talentId], references: [id])
 }

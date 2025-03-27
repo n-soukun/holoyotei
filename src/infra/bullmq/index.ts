@@ -13,6 +13,7 @@ import { syncD1DataQueue, syncD1DataWorker } from "./queues/syncD1Data";
 import { everyHourQueue, everyHourWorker } from "./queues/everyHour";
 import { everyMinutesQueue, everyMinutesWorker } from "./queues/everyMinutes";
 import { sendNotificationsWorker } from "./queues/sendNotifications";
+import { takeDBSnapshotWorker } from "./queues/takeDBSnapshot";
 
 const workers: Worker[] = [
     fetchHololiveMembersWorker,
@@ -28,6 +29,7 @@ const workers: Worker[] = [
     everyHourWorker,
     everyMinutesWorker,
     sendNotificationsWorker,
+    takeDBSnapshotWorker,
 ];
 
 export async function startWorkers() {

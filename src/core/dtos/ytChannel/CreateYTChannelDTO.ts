@@ -7,6 +7,7 @@ export type CreateNormalYTChannelDTO = {
     talentId: number | null;
     title: string;
     icon: string;
+    bannerExternalUrl: string | null;
     url: string;
     subscriberCount: number;
     callbackUrl: string;
