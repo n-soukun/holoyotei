@@ -71,7 +71,7 @@ export class PrismaClient<
    */
 
   constructor(optionsArg ?: Prisma.Subset<ClientOptions, Prisma.PrismaClientOptions>);
-  $on<V extends U>(eventType: V, callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void): void;
+  $on<V extends U>(eventType: V, callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void): PrismaClient;
 
   /**
    * Connect with the database
@@ -155,9 +155,9 @@ export class PrismaClient<
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<R>
 
 
-  $extends: $Extensions.ExtendsHook<"extends", Prisma.TypeMapCb, ExtArgs, $Utils.Call<Prisma.TypeMapCb, {
+  $extends: $Extensions.ExtendsHook<"extends", Prisma.TypeMapCb<ClientOptions>, ExtArgs, $Utils.Call<Prisma.TypeMapCb<ClientOptions>, {
     extArgs: ExtArgs
-  }>, ClientOptions>
+  }>>
 
       /**
    * `prisma.program`: Exposes CRUD operations for the **Program** model.
@@ -238,7 +238,7 @@ export namespace Prisma {
   export type DecimalJsLike = runtime.DecimalJsLike
 
   /**
-   * Metrics 
+   * Metrics
    */
   export type Metrics = runtime.Metrics
   export type Metric<T> = runtime.Metric<T>
@@ -256,14 +256,14 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.2.1
-   * Query Engine version: 4123509d24aa4dede1e864b46351bf2790323b69
+   * Prisma Client JS version: 6.5.0
+   * Query Engine version: 173f8d54f8d52e692c7e27e72a88314ec7aeff60
    */
   export type PrismaVersion = {
     client: string
   }
 
-  export const prismaVersion: PrismaVersion 
+  export const prismaVersion: PrismaVersion
 
   /**
    * Utility Types
@@ -279,15 +279,15 @@ export namespace Prisma {
 
   /**
    * Types of the values used to represent different kinds of `null` values when working with JSON fields.
-   * 
+   *
    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
    */
   namespace NullTypes {
     /**
     * Type of `Prisma.DbNull`.
-    * 
+    *
     * You cannot use other instances of this class. Please use the `Prisma.DbNull` value.
-    * 
+    *
     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
     */
     class DbNull {
@@ -297,9 +297,9 @@ export namespace Prisma {
 
     /**
     * Type of `Prisma.JsonNull`.
-    * 
+    *
     * You cannot use other instances of this class. Please use the `Prisma.JsonNull` value.
-    * 
+    *
     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
     */
     class JsonNull {
@@ -309,9 +309,9 @@ export namespace Prisma {
 
     /**
     * Type of `Prisma.AnyNull`.
-    * 
+    *
     * You cannot use other instances of this class. Please use the `Prisma.AnyNull` value.
-    * 
+    *
     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
     */
     class AnyNull {
@@ -322,21 +322,21 @@ export namespace Prisma {
 
   /**
    * Helper for filtering JSON entries that have `null` on the database (empty on the db)
-   * 
+   *
    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
    */
   export const DbNull: NullTypes.DbNull
 
   /**
    * Helper for filtering JSON entries that have JSON `null` values (not empty on the db)
-   * 
+   *
    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
    */
   export const JsonNull: NullTypes.JsonNull
 
   /**
    * Helper for filtering JSON entries that are `Prisma.DbNull` or `Prisma.JsonNull`
-   * 
+   *
    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
    */
   export const AnyNull: NullTypes.AnyNull
@@ -524,7 +524,7 @@ export namespace Prisma {
   type AtLeast<O extends object, K extends string> = NoExpand<
     O extends unknown
     ? | (K extends keyof O ? { [P in K]: O[P] } & O : O)
-      | {[P in keyof O as P extends K ? K : never]-?: O[P]} & O
+      | {[P in keyof O as P extends K ? P : never]-?: O[P]} & O
     : never>;
 
   type _Strict<U, _U = U> = U extends unknown ? U & OptionalFlat<_Record<Exclude<Keys<_U>, keyof U>, never>> : never;
@@ -651,11 +651,14 @@ export namespace Prisma {
     db?: Datasource
   }
 
-  interface TypeMapCb extends $Utils.Fn<{extArgs: $Extensions.InternalArgs, clientOptions: PrismaClientOptions }, $Utils.Record<string, any>> {
-    returns: Prisma.TypeMap<this['params']['extArgs'], this['params']['clientOptions']>
+  interface TypeMapCb<ClientOptions = {}> extends $Utils.Fn<{extArgs: $Extensions.InternalArgs }, $Utils.Record<string, any>> {
+    returns: Prisma.TypeMap<this['params']['extArgs'], ClientOptions extends { omit: infer OmitOptions } ? OmitOptions : {}>
   }
 
-  export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
+  export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> = {
+    globalOmitOptions: {
+      omit: GlobalOmitOptions
+    }
     meta: {
       modelProps: "program" | "youTubeChannel" | "talent" | "talentGroup"
       txIsolationLevel: Prisma.TransactionIsolationLevel
@@ -1024,6 +1027,10 @@ export namespace Prisma {
       timeout?: number
       isolationLevel?: Prisma.TransactionIsolationLevel
     }
+    /**
+     * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-planetscale`
+     */
+    adapter?: runtime.DriverAdapter | null
     /**
      * Global configuration for omitting model fields by default.
      * 
@@ -1699,7 +1706,7 @@ export namespace Prisma {
       select?: ProgramCountAggregateInputType | true
     }
 
-  export interface ProgramDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> {
+  export interface ProgramDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
     [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Program'], meta: { name: 'Program' } }
     /**
      * Find zero or one Program that matches the filter.
@@ -1712,7 +1719,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends ProgramFindUniqueArgs>(args: SelectSubset<T, ProgramFindUniqueArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUnique", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findUnique<T extends ProgramFindUniqueArgs>(args: SelectSubset<T, ProgramFindUniqueArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Program that matches the filter or throw an error with `error.code='P2025'`
@@ -1726,7 +1733,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends ProgramFindUniqueOrThrowArgs>(args: SelectSubset<T, ProgramFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findUniqueOrThrow<T extends ProgramFindUniqueOrThrowArgs>(args: SelectSubset<T, ProgramFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Program that matches the filter.
@@ -1741,7 +1748,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends ProgramFindFirstArgs>(args?: SelectSubset<T, ProgramFindFirstArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirst", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findFirst<T extends ProgramFindFirstArgs>(args?: SelectSubset<T, ProgramFindFirstArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Program that matches the filter or
@@ -1757,7 +1764,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends ProgramFindFirstOrThrowArgs>(args?: SelectSubset<T, ProgramFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirstOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findFirstOrThrow<T extends ProgramFindFirstOrThrowArgs>(args?: SelectSubset<T, ProgramFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Programs that matches the filter.
@@ -1775,7 +1782,7 @@ export namespace Prisma {
      * const programWithIdOnly = await prisma.program.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends ProgramFindManyArgs>(args?: SelectSubset<T, ProgramFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", ClientOptions>>
+    findMany<T extends ProgramFindManyArgs>(args?: SelectSubset<T, ProgramFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Program.
@@ -1789,7 +1796,7 @@ export namespace Prisma {
      * })
      * 
      */
-    create<T extends ProgramCreateArgs>(args: SelectSubset<T, ProgramCreateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "create", ClientOptions>, never, ExtArgs, ClientOptions>
+    create<T extends ProgramCreateArgs>(args: SelectSubset<T, ProgramCreateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Programs.
@@ -1827,7 +1834,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends ProgramCreateManyAndReturnArgs>(args?: SelectSubset<T, ProgramCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+    createManyAndReturn<T extends ProgramCreateManyAndReturnArgs>(args?: SelectSubset<T, ProgramCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Program.
@@ -1841,7 +1848,7 @@ export namespace Prisma {
      * })
      * 
      */
-    delete<T extends ProgramDeleteArgs>(args: SelectSubset<T, ProgramDeleteArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "delete", ClientOptions>, never, ExtArgs, ClientOptions>
+    delete<T extends ProgramDeleteArgs>(args: SelectSubset<T, ProgramDeleteArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Program.
@@ -1858,7 +1865,7 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends ProgramUpdateArgs>(args: SelectSubset<T, ProgramUpdateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "update", ClientOptions>, never, ExtArgs, ClientOptions>
+    update<T extends ProgramUpdateArgs>(args: SelectSubset<T, ProgramUpdateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Programs.
@@ -1921,7 +1928,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends ProgramUpdateManyAndReturnArgs>(args: SelectSubset<T, ProgramUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
+    updateManyAndReturn<T extends ProgramUpdateManyAndReturnArgs>(args: SelectSubset<T, ProgramUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Program.
@@ -1940,7 +1947,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends ProgramUpsertArgs>(args: SelectSubset<T, ProgramUpsertArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "upsert", ClientOptions>, never, ExtArgs, ClientOptions>
+    upsert<T extends ProgramUpsertArgs>(args: SelectSubset<T, ProgramUpsertArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
@@ -2080,10 +2087,10 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    talent<T extends Program$talentArgs<ExtArgs> = {}>(args?: Subset<T, Program$talentArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions> | null, null, ExtArgs, ClientOptions>
-    colaboTalents<T extends Program$colaboTalentsArgs<ExtArgs> = {}>(args?: Subset<T, Program$colaboTalentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
+    talent<T extends Program$talentArgs<ExtArgs> = {}>(args?: Subset<T, Program$talentArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    colaboTalents<T extends Program$colaboTalentsArgs<ExtArgs> = {}>(args?: Subset<T, Program$colaboTalentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2360,6 +2367,7 @@ export namespace Prisma {
      * The data used to create many Programs.
      */
     data: ProgramCreateManyInput | ProgramCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -2378,6 +2386,7 @@ export namespace Prisma {
      * The data used to create many Programs.
      */
     data: ProgramCreateManyInput | ProgramCreateManyInput[]
+    skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -2422,6 +2431,10 @@ export namespace Prisma {
      * Filter which Programs to update
      */
     where?: ProgramWhereInput
+    /**
+     * Limit how many Programs to update.
+     */
+    limit?: number
   }
 
   /**
@@ -2444,6 +2457,10 @@ export namespace Prisma {
      * Filter which Programs to update
      */
     where?: ProgramWhereInput
+    /**
+     * Limit how many Programs to update.
+     */
+    limit?: number
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -2510,6 +2527,10 @@ export namespace Prisma {
      * Filter which Programs to delete
      */
     where?: ProgramWhereInput
+    /**
+     * Limit how many Programs to delete.
+     */
+    limit?: number
   }
 
   /**
@@ -2926,7 +2947,7 @@ export namespace Prisma {
       select?: YouTubeChannelCountAggregateInputType | true
     }
 
-  export interface YouTubeChannelDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> {
+  export interface YouTubeChannelDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
     [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['YouTubeChannel'], meta: { name: 'YouTubeChannel' } }
     /**
      * Find zero or one YouTubeChannel that matches the filter.
@@ -2939,7 +2960,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends YouTubeChannelFindUniqueArgs>(args: SelectSubset<T, YouTubeChannelFindUniqueArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findUnique", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findUnique<T extends YouTubeChannelFindUniqueArgs>(args: SelectSubset<T, YouTubeChannelFindUniqueArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one YouTubeChannel that matches the filter or throw an error with `error.code='P2025'`
@@ -2953,7 +2974,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends YouTubeChannelFindUniqueOrThrowArgs>(args: SelectSubset<T, YouTubeChannelFindUniqueOrThrowArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findUniqueOrThrow<T extends YouTubeChannelFindUniqueOrThrowArgs>(args: SelectSubset<T, YouTubeChannelFindUniqueOrThrowArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first YouTubeChannel that matches the filter.
@@ -2968,7 +2989,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends YouTubeChannelFindFirstArgs>(args?: SelectSubset<T, YouTubeChannelFindFirstArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findFirst", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findFirst<T extends YouTubeChannelFindFirstArgs>(args?: SelectSubset<T, YouTubeChannelFindFirstArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first YouTubeChannel that matches the filter or
@@ -2984,7 +3005,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends YouTubeChannelFindFirstOrThrowArgs>(args?: SelectSubset<T, YouTubeChannelFindFirstOrThrowArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findFirstOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findFirstOrThrow<T extends YouTubeChannelFindFirstOrThrowArgs>(args?: SelectSubset<T, YouTubeChannelFindFirstOrThrowArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more YouTubeChannels that matches the filter.
@@ -3002,7 +3023,7 @@ export namespace Prisma {
      * const youTubeChannelWithIdOnly = await prisma.youTubeChannel.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends YouTubeChannelFindManyArgs>(args?: SelectSubset<T, YouTubeChannelFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", ClientOptions>>
+    findMany<T extends YouTubeChannelFindManyArgs>(args?: SelectSubset<T, YouTubeChannelFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a YouTubeChannel.
@@ -3016,7 +3037,7 @@ export namespace Prisma {
      * })
      * 
      */
-    create<T extends YouTubeChannelCreateArgs>(args: SelectSubset<T, YouTubeChannelCreateArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "create", ClientOptions>, never, ExtArgs, ClientOptions>
+    create<T extends YouTubeChannelCreateArgs>(args: SelectSubset<T, YouTubeChannelCreateArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many YouTubeChannels.
@@ -3054,7 +3075,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends YouTubeChannelCreateManyAndReturnArgs>(args?: SelectSubset<T, YouTubeChannelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+    createManyAndReturn<T extends YouTubeChannelCreateManyAndReturnArgs>(args?: SelectSubset<T, YouTubeChannelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a YouTubeChannel.
@@ -3068,7 +3089,7 @@ export namespace Prisma {
      * })
      * 
      */
-    delete<T extends YouTubeChannelDeleteArgs>(args: SelectSubset<T, YouTubeChannelDeleteArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "delete", ClientOptions>, never, ExtArgs, ClientOptions>
+    delete<T extends YouTubeChannelDeleteArgs>(args: SelectSubset<T, YouTubeChannelDeleteArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one YouTubeChannel.
@@ -3085,7 +3106,7 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends YouTubeChannelUpdateArgs>(args: SelectSubset<T, YouTubeChannelUpdateArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "update", ClientOptions>, never, ExtArgs, ClientOptions>
+    update<T extends YouTubeChannelUpdateArgs>(args: SelectSubset<T, YouTubeChannelUpdateArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more YouTubeChannels.
@@ -3148,7 +3169,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends YouTubeChannelUpdateManyAndReturnArgs>(args: SelectSubset<T, YouTubeChannelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
+    updateManyAndReturn<T extends YouTubeChannelUpdateManyAndReturnArgs>(args: SelectSubset<T, YouTubeChannelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one YouTubeChannel.
@@ -3167,7 +3188,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends YouTubeChannelUpsertArgs>(args: SelectSubset<T, YouTubeChannelUpsertArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "upsert", ClientOptions>, never, ExtArgs, ClientOptions>
+    upsert<T extends YouTubeChannelUpsertArgs>(args: SelectSubset<T, YouTubeChannelUpsertArgs<ExtArgs>>): Prisma__YouTubeChannelClient<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
@@ -3307,9 +3328,9 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__YouTubeChannelClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__YouTubeChannelClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    talent<T extends YouTubeChannel$talentArgs<ExtArgs> = {}>(args?: Subset<T, YouTubeChannel$talentArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    talent<T extends YouTubeChannel$talentArgs<ExtArgs> = {}>(args?: Subset<T, YouTubeChannel$talentArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3580,6 +3601,7 @@ export namespace Prisma {
      * The data used to create many YouTubeChannels.
      */
     data: YouTubeChannelCreateManyInput | YouTubeChannelCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -3598,6 +3620,7 @@ export namespace Prisma {
      * The data used to create many YouTubeChannels.
      */
     data: YouTubeChannelCreateManyInput | YouTubeChannelCreateManyInput[]
+    skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -3642,6 +3665,10 @@ export namespace Prisma {
      * Filter which YouTubeChannels to update
      */
     where?: YouTubeChannelWhereInput
+    /**
+     * Limit how many YouTubeChannels to update.
+     */
+    limit?: number
   }
 
   /**
@@ -3664,6 +3691,10 @@ export namespace Prisma {
      * Filter which YouTubeChannels to update
      */
     where?: YouTubeChannelWhereInput
+    /**
+     * Limit how many YouTubeChannels to update.
+     */
+    limit?: number
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -3730,6 +3761,10 @@ export namespace Prisma {
      * Filter which YouTubeChannels to delete
      */
     where?: YouTubeChannelWhereInput
+    /**
+     * Limit how many YouTubeChannels to delete.
+     */
+    limit?: number
   }
 
   /**
@@ -4111,7 +4146,7 @@ export namespace Prisma {
       select?: TalentCountAggregateInputType | true
     }
 
-  export interface TalentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> {
+  export interface TalentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
     [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Talent'], meta: { name: 'Talent' } }
     /**
      * Find zero or one Talent that matches the filter.
@@ -4124,7 +4159,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends TalentFindUniqueArgs>(args: SelectSubset<T, TalentFindUniqueArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUnique", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findUnique<T extends TalentFindUniqueArgs>(args: SelectSubset<T, TalentFindUniqueArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Talent that matches the filter or throw an error with `error.code='P2025'`
@@ -4138,7 +4173,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends TalentFindUniqueOrThrowArgs>(args: SelectSubset<T, TalentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findUniqueOrThrow<T extends TalentFindUniqueOrThrowArgs>(args: SelectSubset<T, TalentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Talent that matches the filter.
@@ -4153,7 +4188,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends TalentFindFirstArgs>(args?: SelectSubset<T, TalentFindFirstArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findFirst", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findFirst<T extends TalentFindFirstArgs>(args?: SelectSubset<T, TalentFindFirstArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Talent that matches the filter or
@@ -4169,7 +4204,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends TalentFindFirstOrThrowArgs>(args?: SelectSubset<T, TalentFindFirstOrThrowArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findFirstOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findFirstOrThrow<T extends TalentFindFirstOrThrowArgs>(args?: SelectSubset<T, TalentFindFirstOrThrowArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Talents that matches the filter.
@@ -4187,7 +4222,7 @@ export namespace Prisma {
      * const talentWithIdOnly = await prisma.talent.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends TalentFindManyArgs>(args?: SelectSubset<T, TalentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", ClientOptions>>
+    findMany<T extends TalentFindManyArgs>(args?: SelectSubset<T, TalentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Talent.
@@ -4201,7 +4236,7 @@ export namespace Prisma {
      * })
      * 
      */
-    create<T extends TalentCreateArgs>(args: SelectSubset<T, TalentCreateArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "create", ClientOptions>, never, ExtArgs, ClientOptions>
+    create<T extends TalentCreateArgs>(args: SelectSubset<T, TalentCreateArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Talents.
@@ -4239,7 +4274,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends TalentCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+    createManyAndReturn<T extends TalentCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Talent.
@@ -4253,7 +4288,7 @@ export namespace Prisma {
      * })
      * 
      */
-    delete<T extends TalentDeleteArgs>(args: SelectSubset<T, TalentDeleteArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "delete", ClientOptions>, never, ExtArgs, ClientOptions>
+    delete<T extends TalentDeleteArgs>(args: SelectSubset<T, TalentDeleteArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Talent.
@@ -4270,7 +4305,7 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends TalentUpdateArgs>(args: SelectSubset<T, TalentUpdateArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "update", ClientOptions>, never, ExtArgs, ClientOptions>
+    update<T extends TalentUpdateArgs>(args: SelectSubset<T, TalentUpdateArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Talents.
@@ -4333,7 +4368,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends TalentUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
+    updateManyAndReturn<T extends TalentUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Talent.
@@ -4352,7 +4387,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends TalentUpsertArgs>(args: SelectSubset<T, TalentUpsertArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "upsert", ClientOptions>, never, ExtArgs, ClientOptions>
+    upsert<T extends TalentUpsertArgs>(args: SelectSubset<T, TalentUpsertArgs<ExtArgs>>): Prisma__TalentClient<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
@@ -4492,12 +4527,12 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__TalentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__TalentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    ytChannels<T extends Talent$ytChannelsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$ytChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
-    programs<T extends Talent$programsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$programsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
-    colaboPrograms<T extends Talent$colaboProgramsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$colaboProgramsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
-    talentGroups<T extends Talent$talentGroupsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$talentGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
+    ytChannels<T extends Talent$ytChannelsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$ytChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    programs<T extends Talent$programsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$programsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    colaboPrograms<T extends Talent$colaboProgramsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$colaboProgramsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    talentGroups<T extends Talent$talentGroupsArgs<ExtArgs> = {}>(args?: Subset<T, Talent$talentGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4767,6 +4802,7 @@ export namespace Prisma {
      * The data used to create many Talents.
      */
     data: TalentCreateManyInput | TalentCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -4785,6 +4821,7 @@ export namespace Prisma {
      * The data used to create many Talents.
      */
     data: TalentCreateManyInput | TalentCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -4825,6 +4862,10 @@ export namespace Prisma {
      * Filter which Talents to update
      */
     where?: TalentWhereInput
+    /**
+     * Limit how many Talents to update.
+     */
+    limit?: number
   }
 
   /**
@@ -4847,6 +4888,10 @@ export namespace Prisma {
      * Filter which Talents to update
      */
     where?: TalentWhereInput
+    /**
+     * Limit how many Talents to update.
+     */
+    limit?: number
   }
 
   /**
@@ -4909,6 +4954,10 @@ export namespace Prisma {
      * Filter which Talents to delete
      */
     where?: TalentWhereInput
+    /**
+     * Limit how many Talents to delete.
+     */
+    limit?: number
   }
 
   /**
@@ -5282,7 +5331,7 @@ export namespace Prisma {
       select?: TalentGroupCountAggregateInputType | true
     }
 
-  export interface TalentGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> {
+  export interface TalentGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
     [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TalentGroup'], meta: { name: 'TalentGroup' } }
     /**
      * Find zero or one TalentGroup that matches the filter.
@@ -5295,7 +5344,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends TalentGroupFindUniqueArgs>(args: SelectSubset<T, TalentGroupFindUniqueArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findUnique", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findUnique<T extends TalentGroupFindUniqueArgs>(args: SelectSubset<T, TalentGroupFindUniqueArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one TalentGroup that matches the filter or throw an error with `error.code='P2025'`
@@ -5309,7 +5358,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends TalentGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, TalentGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findUniqueOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findUniqueOrThrow<T extends TalentGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, TalentGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first TalentGroup that matches the filter.
@@ -5324,7 +5373,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends TalentGroupFindFirstArgs>(args?: SelectSubset<T, TalentGroupFindFirstArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findFirst", ClientOptions> | null, null, ExtArgs, ClientOptions>
+    findFirst<T extends TalentGroupFindFirstArgs>(args?: SelectSubset<T, TalentGroupFindFirstArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first TalentGroup that matches the filter or
@@ -5340,7 +5389,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends TalentGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, TalentGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findFirstOrThrow", ClientOptions>, never, ExtArgs, ClientOptions>
+    findFirstOrThrow<T extends TalentGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, TalentGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more TalentGroups that matches the filter.
@@ -5358,7 +5407,7 @@ export namespace Prisma {
      * const talentGroupWithIdOnly = await prisma.talentGroup.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends TalentGroupFindManyArgs>(args?: SelectSubset<T, TalentGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", ClientOptions>>
+    findMany<T extends TalentGroupFindManyArgs>(args?: SelectSubset<T, TalentGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a TalentGroup.
@@ -5372,7 +5421,7 @@ export namespace Prisma {
      * })
      * 
      */
-    create<T extends TalentGroupCreateArgs>(args: SelectSubset<T, TalentGroupCreateArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "create", ClientOptions>, never, ExtArgs, ClientOptions>
+    create<T extends TalentGroupCreateArgs>(args: SelectSubset<T, TalentGroupCreateArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many TalentGroups.
@@ -5410,7 +5459,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends TalentGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "createManyAndReturn", ClientOptions>>
+    createManyAndReturn<T extends TalentGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, TalentGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a TalentGroup.
@@ -5424,7 +5473,7 @@ export namespace Prisma {
      * })
      * 
      */
-    delete<T extends TalentGroupDeleteArgs>(args: SelectSubset<T, TalentGroupDeleteArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "delete", ClientOptions>, never, ExtArgs, ClientOptions>
+    delete<T extends TalentGroupDeleteArgs>(args: SelectSubset<T, TalentGroupDeleteArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one TalentGroup.
@@ -5441,7 +5490,7 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends TalentGroupUpdateArgs>(args: SelectSubset<T, TalentGroupUpdateArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "update", ClientOptions>, never, ExtArgs, ClientOptions>
+    update<T extends TalentGroupUpdateArgs>(args: SelectSubset<T, TalentGroupUpdateArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more TalentGroups.
@@ -5504,7 +5553,7 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends TalentGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "updateManyAndReturn", ClientOptions>>
+    updateManyAndReturn<T extends TalentGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, TalentGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one TalentGroup.
@@ -5523,7 +5572,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends TalentGroupUpsertArgs>(args: SelectSubset<T, TalentGroupUpsertArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "upsert", ClientOptions>, never, ExtArgs, ClientOptions>
+    upsert<T extends TalentGroupUpsertArgs>(args: SelectSubset<T, TalentGroupUpsertArgs<ExtArgs>>): Prisma__TalentGroupClient<$Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
@@ -5663,9 +5712,9 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__TalentGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__TalentGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    talents<T extends TalentGroup$talentsArgs<ExtArgs> = {}>(args?: Subset<T, TalentGroup$talentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", ClientOptions> | Null>
+    talents<T extends TalentGroup$talentsArgs<ExtArgs> = {}>(args?: Subset<T, TalentGroup$talentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5929,6 +5978,7 @@ export namespace Prisma {
      * The data used to create many TalentGroups.
      */
     data: TalentGroupCreateManyInput | TalentGroupCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -5947,6 +5997,7 @@ export namespace Prisma {
      * The data used to create many TalentGroups.
      */
     data: TalentGroupCreateManyInput | TalentGroupCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -5987,6 +6038,10 @@ export namespace Prisma {
      * Filter which TalentGroups to update
      */
     where?: TalentGroupWhereInput
+    /**
+     * Limit how many TalentGroups to update.
+     */
+    limit?: number
   }
 
   /**
@@ -6009,6 +6064,10 @@ export namespace Prisma {
      * Filter which TalentGroups to update
      */
     where?: TalentGroupWhereInput
+    /**
+     * Limit how many TalentGroups to update.
+     */
+    limit?: number
   }
 
   /**
@@ -6071,6 +6130,10 @@ export namespace Prisma {
      * Filter which TalentGroups to delete
      */
     where?: TalentGroupWhereInput
+    /**
+     * Limit how many TalentGroups to delete.
+     */
+    limit?: number
   }
 
   /**
@@ -6121,6 +6184,9 @@ export namespace Prisma {
    */
 
   export const TransactionIsolationLevel: {
+    ReadUncommitted: 'ReadUncommitted',
+    ReadCommitted: 'ReadCommitted',
+    RepeatableRead: 'RepeatableRead',
     Serializable: 'Serializable'
   };
 
@@ -6205,6 +6271,14 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+  export const QueryMode: {
+    default: 'default',
+    insensitive: 'insensitive'
+  };
+
+  export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
   export const NullsOrder: {
     first: 'first',
     last: 'last'
@@ -6226,6 +6300,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'String'
    */
   export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
@@ -6233,9 +6314,23 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'String[]'
+   */
+  export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
+
+  /**
+   * Reference to a field of type 'DateTime[]'
+   */
+  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
     
 
 
@@ -6250,6 +6345,13 @@ export namespace Prisma {
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float[]'
+   */
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
   /**
    * Deep Input Types
@@ -7044,8 +7146,8 @@ export namespace Prisma {
 
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7055,8 +7157,8 @@ export namespace Prisma {
 
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7064,13 +7166,14 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7080,8 +7183,8 @@ export namespace Prisma {
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7091,8 +7194,8 @@ export namespace Prisma {
 
   export type IntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7203,8 +7306,8 @@ export namespace Prisma {
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7219,8 +7322,8 @@ export namespace Prisma {
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7228,6 +7331,7 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
     not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
@@ -7236,8 +7340,8 @@ export namespace Prisma {
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7250,8 +7354,8 @@ export namespace Prisma {
 
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7264,8 +7368,8 @@ export namespace Prisma {
 
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7280,8 +7384,8 @@ export namespace Prisma {
 
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7289,6 +7393,7 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
@@ -7351,8 +7456,8 @@ export namespace Prisma {
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7360,6 +7465,7 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
     not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
@@ -7799,8 +7905,8 @@ export namespace Prisma {
 
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7810,8 +7916,8 @@ export namespace Prisma {
 
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7824,8 +7930,8 @@ export namespace Prisma {
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7835,8 +7941,8 @@ export namespace Prisma {
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7846,8 +7952,8 @@ export namespace Prisma {
 
   export type NestedIntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7857,8 +7963,8 @@ export namespace Prisma {
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7873,8 +7979,8 @@ export namespace Prisma {
 
   export type NestedFloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
     lt?: number | FloatFieldRefInput<$PrismaModel>
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
@@ -7884,8 +7990,8 @@ export namespace Prisma {
 
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7901,8 +8007,8 @@ export namespace Prisma {
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7915,8 +8021,8 @@ export namespace Prisma {
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -7929,8 +8035,8 @@ export namespace Prisma {
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7945,8 +8051,8 @@ export namespace Prisma {
 
   export type NestedFloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
     lt?: number | FloatFieldRefInput<$PrismaModel>
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
@@ -7956,8 +8062,8 @@ export namespace Prisma {
 
   export type NestedStringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7970,8 +8076,8 @@ export namespace Prisma {
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -8267,6 +8373,7 @@ export namespace Prisma {
 
   export type YouTubeChannelCreateManyTalentInputEnvelope = {
     data: YouTubeChannelCreateManyTalentInput | YouTubeChannelCreateManyTalentInput[]
+    skipDuplicates?: boolean
   }
 
   export type ProgramCreateWithoutTalentInput = {
@@ -8317,6 +8424,7 @@ export namespace Prisma {
 
   export type ProgramCreateManyTalentInputEnvelope = {
     data: ProgramCreateManyTalentInput | ProgramCreateManyTalentInput[]
+    skipDuplicates?: boolean
   }
 
   export type ProgramCreateWithoutColaboTalentsInput = {

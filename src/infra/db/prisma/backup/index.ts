@@ -80,8 +80,6 @@ export async function TakeDBSnapshot(log?: (mes: string) => void): Promise<void>
             log("TakeDBSnapshot error: Unknown error");
             throw error;
         }
-    } finally {
-        prisma.$disconnect();
     }
 }
 
@@ -99,7 +97,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
         await prisma.talent.createMany({
             data: items,
         });
-        await prisma.$disconnect();
     });
 
     // TalentGroup
@@ -117,7 +114,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
                 })
             )
         );
-        await prisma.$disconnect();
     });
 
     // Program
@@ -135,7 +131,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
                 })
             )
         );
-        await prisma.$disconnect();
     });
 
     // YtChannel
@@ -144,9 +139,33 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
         await prisma.youTubeChannel.createMany({
             data: items,
         });
-        await prisma.$disconnect();
     });
 
     await loader.start();
+    log("All data loaded.");
+
+    // オートインクリメントのリセット
+    log("Resetting auto increment values...");
+    const prisma = createPrismaClient();
+
+    const resetAutoIncrement = async (table: string) => {
+        const maxIdResult = (await prisma.$queryRawUnsafe(`SELECT MAX(id) FROM "${table}"`)) as { max: number }[];
+        const maxId = maxIdResult[0].max;
+        if (maxId === null) {
+            log(`No data found in ${table}. Skipping auto increment reset.`);
+            return;
+        }
+        const result = (await prisma.$queryRawUnsafe(`SELECT pg_get_serial_sequence('"${table}"', 'id')`)) as {
+            pg_get_serial_sequence: string;
+        }[];
+        const sequenceName = result[0].pg_get_serial_sequence;
+        await prisma.$executeRawUnsafe(`ALTER SEQUENCE ${sequenceName} RESTART WITH ${maxId + 1}`);
+        log(`${table} auto increment reset to ${maxId + 1}`);
+    };
+
+    await resetAutoIncrement("Talent");
+    await resetAutoIncrement("TalentGroup");
+    await resetAutoIncrement("Program");
+    await resetAutoIncrement("YouTubeChannel");
     log("Snapshot loaded successfully.");
 }
