@@ -14,6 +14,7 @@ import { everyHourQueue, everyHourWorker } from "./queues/everyHour";
 import { everyMinutesQueue, everyMinutesWorker } from "./queues/everyMinutes";
 import { sendNotificationsWorker } from "./queues/sendNotifications";
 import { takeDBSnapshotWorker } from "./queues/takeDBSnapshot";
+import { loadDBSnapshotWorker } from "./queues/loadDBSnapshot";
 
 const workers: Worker[] = [
     fetchHololiveMembersWorker,
@@ -30,6 +31,7 @@ const workers: Worker[] = [
     everyMinutesWorker,
     sendNotificationsWorker,
     takeDBSnapshotWorker,
+    loadDBSnapshotWorker,
 ];
 
 export async function startWorkers() {

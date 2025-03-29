@@ -179,3 +179,5 @@ dist
 *.db-journal
 
 tmp/
+
+snapshots/

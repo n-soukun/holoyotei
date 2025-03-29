@@ -2,34 +2,14 @@ import fs from "fs";
 import path from "path";
 
 import { PackerMetaData } from "../base/packer";
-import { BProgramV1Scheme } from "./schema/program";
-import { BTalentV1Scheme } from "./schema/talent";
-import { BTalentGroupV1Scheme } from "./schema/talentGroup";
-import { BYtChannelV1Scheme } from "./schema/ytChannel";
-import { toCompressedObject, TypeInfer } from "../utils";
+import { toCompressedObject } from "../utils";
+import { SchemeName, SchemeType, schemes, DataBox, MetaData } from ".";
 
-const metadata = {
+const metadata: MetaData = {
     version: "1",
     schemes: ["talent", "talentGroup", "ytChannel", "program"],
     max_items: 100,
 };
-
-const schemes = {
-    program: BProgramV1Scheme,
-    talent: BTalentV1Scheme,
-    talentGroup: BTalentGroupV1Scheme,
-    ytChannel: BYtChannelV1Scheme,
-} as const;
-
-type SchemeName = keyof typeof schemes;
-
-export type SchemeType<T extends SchemeName> = TypeInfer<(typeof schemes)[T]>;
-
-interface DataBox<T extends SchemeName> {
-    version: string;
-    scheme: T;
-    data: any[];
-}
 
 interface DataPackerV1Option {
     outputPath: string;

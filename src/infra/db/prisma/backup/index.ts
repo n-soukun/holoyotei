@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { createPrismaClient } from "..";
 import { DataPackerV1 } from "./v1/packer";
+import { JsonLoaderV1 } from "./v1/jsonloader";
 
 export async function TakeDBSnapshot(log?: (mes: string) => void): Promise<void> {
     log = log ?? console.log;
@@ -82,4 +83,70 @@ export async function TakeDBSnapshot(log?: (mes: string) => void): Promise<void>
     } finally {
         prisma.$disconnect();
     }
+}
+
+export async function loadDBSnapshot(path: string, log?: (mes: string) => void): Promise<void> {
+    log = log ?? console.log;
+    log("loadSnapshot start");
+
+    const loader = new JsonLoaderV1({
+        inputPath: path,
+    });
+
+    // Talent
+    loader.onLoad("talent", async (items) => {
+        const prisma = createPrismaClient();
+        await prisma.talent.createMany({
+            data: items,
+        });
+        await prisma.$disconnect();
+    });
+
+    // TalentGroup
+    loader.onLoad("talentGroup", async (items) => {
+        const prisma = createPrismaClient();
+        await prisma.$transaction(
+            items.map((item) =>
+                prisma.talentGroup.create({
+                    data: {
+                        ...item,
+                        talents: {
+                            connect: item.talents,
+                        },
+                    },
+                })
+            )
+        );
+        await prisma.$disconnect();
+    });
+
+    // Program
+    loader.onLoad("program", async (items) => {
+        const prisma = createPrismaClient();
+        await prisma.$transaction(
+            items.map((item) =>
+                prisma.program.create({
+                    data: {
+                        ...item,
+                        colaboTalents: {
+                            connect: item.colaboTalents,
+                        },
+                    },
+                })
+            )
+        );
+        await prisma.$disconnect();
+    });
+
+    // YtChannel
+    loader.onLoad("ytChannel", async (items) => {
+        const prisma = createPrismaClient();
+        await prisma.youTubeChannel.createMany({
+            data: items,
+        });
+        await prisma.$disconnect();
+    });
+
+    await loader.start();
+    log("Snapshot loaded successfully.");
 }

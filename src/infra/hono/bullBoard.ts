@@ -17,6 +17,7 @@ import { everyMinutesQueue } from "../bullmq/queues/everyMinutes";
 import { everyHourQueue } from "../bullmq/queues/everyHour";
 import { sendNotificationsQueue } from "../bullmq/queues/sendNotifications";
 import { takeDBSnapshotQueue } from "../bullmq/queues/takeDBSnapshot";
+import { loadDBSnapshotQueue } from "../bullmq/queues/loadDBSnapshot";
 
 const serverAdapter = new HonoAdapter(serveStatic);
 createBullBoard({
@@ -35,6 +36,7 @@ createBullBoard({
         new BullMQAdapter(syncD1DataQueue),
         new BullMQAdapter(sendNotificationsQueue),
         new BullMQAdapter(takeDBSnapshotQueue),
+        new BullMQAdapter(loadDBSnapshotQueue),
     ],
     serverAdapter,
 });

@@ -17,7 +17,7 @@ export const BProgramV1Scheme = {
     viewCount: optional(t("number")),
     duration: optional(t("number")),
     talentId: optional(t("number")),
-    colaboTalents: arr([(v: { id: number }) => v.id.toString(), (v: string) => ({ id: parseInt(v) })]),
+    colaboTalents: arr([(v: { id: number }) => v.id, (v: number) => ({ id: v })]),
     createdAt: t("date"),
     updatedAt: t("date"),
 };

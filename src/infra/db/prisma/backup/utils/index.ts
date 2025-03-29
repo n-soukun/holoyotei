@@ -1,24 +1,18 @@
-export function nullToUndefined<T>(value: T | null): T | undefined {
-    return value ?? undefined;
-}
-
-type TransFormerType = "required" | "optional";
-type Transformers<T, V extends TransFormerType = TransFormerType> = V extends "optional"
-    ? [(v: T | null) => string | undefined, (v: string | undefined) => T | null]
-    : [(v: T) => string, (v: string) => T];
+type TransFormerOutputType = number | string | Array<number | string> | undefined;
+type Transformers<T, V extends TransFormerOutputType> = [(v: T) => V, (v: V) => T];
 
 export type Converters = {
-    number: Transformers<number, "required">;
-    string: Transformers<string, "required">;
-    date: Transformers<Date, "required">;
-    boolean: Transformers<boolean, "required">;
+    number: Transformers<number, number>;
+    string: Transformers<string, string>;
+    date: Transformers<Date, number>;
+    boolean: Transformers<boolean, number>;
 };
 
 const converters: Converters = {
-    number: [(value: number) => value.toString(), (value: string) => parseInt(value)],
+    number: [(value: number) => value, (value: number) => value],
     string: [(value: string) => value, (value: string) => value],
-    date: [(value: Date) => value.toISOString(), (value: string) => new Date(value)],
-    boolean: [(value: boolean) => (value ? "1" : "0"), (value: string) => value === "1"],
+    date: [(value: Date) => value.getTime(), (value: number) => new Date(value)],
+    boolean: [(value: boolean) => (value ? 1 : 0), (value: number) => value === 1],
 } as const;
 
 export function t<T extends keyof Converters>(t: T): Converters[T] {
@@ -27,29 +21,24 @@ export function t<T extends keyof Converters>(t: T): Converters[T] {
 
 export type TypeFn<T extends keyof Converters> = typeof t<T>;
 
-function encodeArrayItem(v: string): string {
-    return v.replace(/\\/g, "\\\\").replace(/,/g, "\\,");
-}
-
-function decodeArrayItem(v: string): string {
-    return v.replace(/\\,/g, ",").replace(/\\\\/g, "\\");
-}
-
-export function arr<T>(t: Transformers<T, "required">): Transformers<Array<T>, "required"> {
+export function arr<T, V extends number | string>(t: Transformers<T, V>): Transformers<Array<T>, Array<V>> {
     return [
-        (value: Array<T>) => value.map(t[0]).map(encodeArrayItem).join(","),
-        (value: string) =>
-            value
-                .split(",")
-                .map(decodeArrayItem)
-                .map((v) => t[1](v)),
+        (value: Array<T>) => value.map(t[0]),
+        (value: Array<V>) => {
+            if (Array.isArray(value) == false) {
+                throw new Error("value is not array: " + value);
+            }
+            return value.map((v) => t[1](v));
+        },
     ];
 }
 
-export function optional<T>(t: Transformers<T, "required">): Transformers<T, "optional"> {
+export function optional<T, V extends TransFormerOutputType>(
+    t: Transformers<T, V>
+): Transformers<T | null, V | undefined> {
     return [
         (value: T | null) => (value === null ? undefined : t[0](value)),
-        (value?: string) => (value === undefined ? null : t[1](value)),
+        (value: V | undefined) => (value === undefined ? null : t[1](value)),
     ];
 }
 
@@ -61,41 +50,54 @@ export type TypeInfer<T extends Record<string, any>> = {
         : any;
 };
 
-export function toCompressedObject<T extends Record<string, Transformers<any>>>(scheme: T, obj: Record<string, any>) {
-    let compressed: Record<string, any> = {};
-    // キーをa,b,c...にして圧縮
-    // zまで行ったらaa,ab,ac...となる
-    let key = "a";
-    function nextKey(key: string): string {
-        const list = key.split("");
-        const lastIndex = list.length - 1;
-        if (list[lastIndex] === "z") {
-            if (list.length === 1) {
-                return "aa";
-            } else {
-                return nextKey(key.slice(0, -1)) + "a";
-            }
-        } else {
-            list[lastIndex] = String.fromCharCode(list[lastIndex].charCodeAt(0) + 1);
-            return list.join("");
-        }
+function numToAlphabet(num: number): string {
+    let result = "";
+    let n = num;
+    while (n > 0) {
+        n--;
+        const remainder = n % 26;
+        result = String.fromCharCode(remainder + 97) + result; // 97 is the ASCII code for 'a'
+        n = Math.floor(n / 26);
     }
+    return result;
+}
+
+function alphabetToNum(str: string): number {
+    let result = 0;
+    for (let i = 0; i < str.length; i++) {
+        result *= 26;
+        result += str.charCodeAt(i) - 97 + 1; // 'a' is 97 in ASCII
+    }
+    return result;
+}
+
+export function toCompressedObject<T extends Record<string, Transformers<any, any>>>(
+    scheme: T,
+    obj: Record<string, any>
+) {
+    let compressed: Record<string, any> = {};
 
     for (const [k, v] of Object.entries(obj)) {
+        const index = Object.keys(scheme).indexOf(k);
+        const key = numToAlphabet(index + 1);
         compressed[key] = scheme[k][0](v);
-        key = nextKey(key);
     }
 
     return compressed;
 }
 
-export function fromCompressedJson<T extends Record<string, Transformers<any>>>(scheme: T, json: string): TypeInfer<T> {
-    const compressed = JSON.parse(json);
-
-    const obj: Record<string, any> = {};
-    for (const [k, v] of Object.entries(scheme)) {
-        obj[k] = v[1](compressed[k]);
+export function parseCompressedObject<T extends Record<string, Transformers<any, any>>>(
+    scheme: T,
+    obj: Record<string, any>
+): TypeInfer<T> {
+    const output: Record<string, any> = {};
+    for (const [k, v] of Object.entries(obj)) {
+        const keyIndex = alphabetToNum(k);
+        const schemeKey = Object.keys(scheme)[keyIndex - 1];
+        if (scheme[schemeKey]) {
+            output[schemeKey] = scheme[schemeKey][1](v);
+        }
     }
 
-    return obj as TypeInfer<T>;
+    return output as TypeInfer<T>;
 }
