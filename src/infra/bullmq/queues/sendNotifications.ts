@@ -104,11 +104,10 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
                         if (error.statusCode === 410 || error.statusCode === 404) {
                             job.log(`Subscription is no longer valid: ${subscription.endpoint}`);
                             // 410 (Gone) は購読が無効になった場合
-                            const formData = new FormData();
-                            formData.append("endpoint", subscription.endpoint);
-                            return holoyoteiWebClient.delete("/web-push-subscriptions", {
-                                data: formData,
-                            });
+                            const data = {
+                                endpoint: subscription.endpoint,
+                            };
+                            return holoyoteiWebClient.delete("/web-push-subscriptions", { data });
                         }
                         job.log(`Error: ${error.message}, Status Code: ${error.statusCode}`);
                     }

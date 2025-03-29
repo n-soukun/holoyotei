@@ -238,6 +238,26 @@ export class ProgramsRepository implements IProgramsRepository {
         });
     }
 
+    async count(options: ProgramsFindManyOptions): Promise<number> {
+        return this.prisma.program.count({
+            where: {
+                status: Array.isArray(options.status) ? { in: options.status } : options.status,
+                scheduledStartTime: {
+                    lte: options.scheduledStartTime?.lte,
+                    gte: options.scheduledStartTime?.gte,
+                    lt: options.scheduledStartTime?.lt,
+                    gt: options.scheduledStartTime?.gt,
+                },
+                updatedAt: {
+                    gt: options.updatedAt?.gt,
+                    gte: options.updatedAt?.gte,
+                    lt: options.updatedAt?.lt,
+                    lte: options.updatedAt?.lte,
+                },
+            },
+        });
+    }
+
     private prismaToEntity<Type extends EntityType = "normal">(
         data: PrismaProgram | (PrismaProgram & { talent: PrismaTalent; colaboTalents: PrismaTalent[] })
     ): Program<"saved", Type> {

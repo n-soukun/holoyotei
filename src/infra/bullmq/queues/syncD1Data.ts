@@ -14,6 +14,7 @@ function talentDiff(t1: Omit<D1Talent, "createdAt" | "updatedAt">, t2: Omit<D1Ta
         t1.nameJp !== t2.nameJp ||
         t1.nameEn !== t2.nameEn ||
         t1.icon !== t2.icon ||
+        t1.banner !== t2.banner ||
         t1.status !== t2.status ||
         t1.youtubeSubscribers !== t2.youtubeSubscribers ||
         t1.url !== t2.url ||
@@ -55,6 +56,7 @@ async function syncFull(log: (message: string) => void) {
             nameJp: t.nameJp,
             nameEn: t.nameEn,
             icon: t.icon,
+            banner: t.ytChannels[0].bannerExternalUrl,
             status: status,
             youtubeSubscribers: t.youtubeSubscribers,
             url: t.ytChannels[0].url,

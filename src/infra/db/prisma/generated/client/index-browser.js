@@ -142,6 +142,7 @@ exports.Prisma.YouTubeChannelScalarFieldEnum = {
   talentId: 'talentId',
   title: 'title',
   icon: 'icon',
+  bannerExternalUrl: 'bannerExternalUrl',
   url: 'url',
   subscriberCount: 'subscriberCount',
   callbackUrl: 'callbackUrl',

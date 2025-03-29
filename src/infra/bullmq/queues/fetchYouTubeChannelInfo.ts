@@ -37,7 +37,7 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
             auth: env.YOUTUBE_API_KEY,
         });
         const response = await youtubeClient.channels.list({
-            part: ["snippet", "statistics", "id"],
+            part: ["snippet", "brandingSettings", "statistics", "id"],
             id: job.data.channelIdList,
             forHandle: job.data.customUrl,
         });
@@ -54,6 +54,7 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
                 channelId: item.id!,
                 title: item.snippet?.title ?? "",
                 icon: item.snippet?.thumbnails?.default?.url ?? "",
+                bannerExternalUrl: item.brandingSettings?.image?.bannerExternalUrl ?? "",
                 url: `https://www.youtube.com/channel/${item.id}`,
                 subscriberCount: parseInt(item.statistics?.subscriberCount ?? "0"),
                 callbackUrl: "",

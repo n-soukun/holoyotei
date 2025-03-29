@@ -1,5 +1,9 @@
 import { BaseEntity } from "@/core/base/Entity";
 
+export type Prettify<T> = {
+    [K in keyof T]: T[K];
+} & {};
+
 export interface RelationalCreateQuery<T> {
     create: T[];
     connect: { id: number }[];

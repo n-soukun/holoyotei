@@ -177,3 +177,7 @@ dist
 # DB
 *.db
 *.db-journal
+
+tmp/
+
+snapshots/

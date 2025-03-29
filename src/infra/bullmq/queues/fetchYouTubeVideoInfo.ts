@@ -125,6 +125,9 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 ? moment.duration(item.contentDetails.duration).asSeconds()
                 : null;
 
+            const scheduledStartTime =
+                item.liveStreamingDetails?.scheduledStartTime ?? item.liveStreamingDetails?.actualStartTime;
+
             const createData: CreateProgramDTO<"unsaved", "relation"> = {
                 videoId: item.id!,
                 title: item.snippet?.title ?? "",
@@ -133,7 +136,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 thumbnail: item.snippet?.thumbnails?.medium?.url ?? "",
                 status: programStatus,
                 platform: StreamingPlatform.YouTube,
-                scheduledStartTime: new Date(item.liveStreamingDetails!.scheduledStartTime!),
+                scheduledStartTime: scheduledStartTime ? new Date(scheduledStartTime) : new Date(),
                 scheduledEndTime: nullableDate(item.liveStreamingDetails?.scheduledEndTime),
                 actualStartTime: nullableDate(item.liveStreamingDetails?.actualStartTime),
                 actualEndTime: nullableDate(item.liveStreamingDetails?.actualEndTime),
@@ -149,7 +152,10 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 await createProgramService(createData);
                 job.log(`[INFO] プログラムを作成しました: ${createData.title}`);
             } else {
-                await updateProgramService(program.id, createData);
+                await updateProgramService(program.id, {
+                    ...createData,
+                    scheduledStartTime: scheduledStartTime ? new Date(scheduledStartTime) : undefined,
+                });
                 job.log(`[INFO] プログラムを更新しました: ${createData.title}`);
             }
         }
