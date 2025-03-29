@@ -1,7 +1,7 @@
 import { env } from "@/env";
 import { PubSubHubBub } from "./subscriber";
 import { pubsubLog } from "./log";
-import { YouTubeChannelFeed } from "../youtube/provider/YouTubeChannelFeed.ts";
+import { YouTubeChannelFeed } from "../youtube/provider/YouTubeChannelFeed";
 import { fetchYouTubeVideoInfoQueue } from "../bullmq/queues/fetchYouTubeVideoInfo";
 
 const isLocal = ["localhost", "127.0.0.1"].includes(env.API_HOST);

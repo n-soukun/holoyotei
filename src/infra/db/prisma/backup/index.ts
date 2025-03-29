@@ -9,7 +9,6 @@ export async function TakeDBSnapshot(log?: (mes: string) => void): Promise<void>
     log("TakeDBSnapshot start");
     const prisma = createPrismaClient();
     try {
-        const __dirname = import.meta.dirname;
         const outputPath = path.join(__dirname, "../../../../../snapshots");
         log("outputPath: " + outputPath);
         // ディレクトリがなければ作る

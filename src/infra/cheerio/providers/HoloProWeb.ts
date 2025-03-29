@@ -1,6 +1,6 @@
 import { IHoloProWebProvider, TalentInfoContentData, TalentsContentData } from "@/app/providers/HoloProWeb";
 
-import runTalents from "@/infra/cheerio/hololive.hololivepro.com/talents/index";
+import runTalents from "@/infra/cheerio/hololive.hololivepro.com/talents";
 import runTalentInfo from "@/infra/cheerio/hololive.hololivepro.com/talents/talentPage";
 
 export class HoloProWebProvider implements IHoloProWebProvider {

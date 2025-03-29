@@ -1,18 +1,24 @@
 {
     "compilerOptions": {
         // Enable latest features
-        "lib": ["ESNext", "DOM"],
+        // "lib": ["ESNext", "DOM"],
         "target": "ESNext",
-        "module": "ESNext",
+        "module": "CommonJS",
         "moduleDetection": "force",
-        "jsx": "react-jsx",
+        // "jsx": "react-jsx",
         "allowJs": true,
 
+        // Output
+        // "rootDir": "./src",
+        "outDir": "dist",
+        "inlineSourceMap": true,
+
         // Bundler mode
-        "moduleResolution": "bundler",
-        "allowImportingTsExtensions": true,
-        "verbatimModuleSyntax": false,
-        "noEmit": true,
+        "moduleResolution": "node",
+        "esModuleInterop": true,
+        // "allowImportingTsExtensions": true,
+        // "verbatimModuleSyntax": false,
+        // "noEmit": true,
 
         // Best practices
         "strict": true,
@@ -28,5 +34,6 @@
         "paths": {
             "@/*": ["./src/*"]
         }
-    }
+    },
+    "include": ["src/**/*"]
 }

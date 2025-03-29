@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
 import { basicAuth } from "hono/basic-auth";
 import { bearerAuth } from "hono/bearer-auth";
@@ -118,4 +119,9 @@ if (process.env.NODE_ENV === "development") {
     showRoutes(app);
 }
 
-export default app;
+export function startHono(port: number) {
+    serve({
+        fetch: app.fetch,
+        port,
+    });
+}

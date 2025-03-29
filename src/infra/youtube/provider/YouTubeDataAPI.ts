@@ -18,7 +18,7 @@ class YouTubeDataAPIChannel implements IYouTubeDataAPIChannel {
         option?: YouTubeDataAPIChannelsListOptionParams
     ): Promise<YouTubeDataAPIChannelsListResult> {
         const response = await this.client.channels.list({
-            part: ["snippet", "statistics", "id"],
+            part: ["snippet", "statistics", "id", "brandingSettings"],
             ...filter,
             ...option,
         });

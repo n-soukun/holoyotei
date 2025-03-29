@@ -1,4 +1,4 @@
-import { PrismaClient, Talent as PrismaTalent, TalentGroup as PrismaTalentGroup } from "../generated/client";
+import { PrismaClient, Talent as PrismaTalent, TalentGroup as PrismaTalentGroup } from "@prisma/client";
 import { EntityType } from "@/core/base/Entity";
 import { toRelationalRequireQuery, toRelationalOptionalQuery } from "../utils";
 import { TalentGroup } from "@/core/entities/TalentGroup";

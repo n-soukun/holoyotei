@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient, Program as PrismaProgram, Talent as PrismaTalent } from "../generated/client";
+import { Prisma, PrismaClient, Program as PrismaProgram, Talent as PrismaTalent } from "@prisma/client";
 import { IProgramsRepository, ProgramsFindManyOptions } from "@/app/repositories/IProgramsRepository";
 import { Program } from "@/core/entities/Program";
 import { EntityType } from "@/core/base/Entity";

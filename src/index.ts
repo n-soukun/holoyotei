@@ -1,5 +1,5 @@
 import { shutdownWorkers, startWorkers } from "@/infra/bullmq";
-import honoServer from "@/infra/hono";
+import { startHono } from "@/infra/hono";
 import { env } from "@/env";
 import { log } from "./log";
 import { startSnapshotTimer } from "./util/snapshot";
@@ -31,7 +31,4 @@ process.on("SIGINT", async () => {
     process.exit(0);
 });
 
-export default {
-    port: env.API_PORT,
-    fetch: honoServer.fetch,
-};
+startHono(env.API_PORT);

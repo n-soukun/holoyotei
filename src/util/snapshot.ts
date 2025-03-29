@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { log } from "@/log";
 
-let timerId: NodeJS.Timer | null = null;
+let timerId: NodeJS.Timeout | null = null;
 
 // Creates a heap snapshot file with an auto-generated name
 export function takeSnapshot() {
