@@ -181,3 +181,5 @@ dist
 tmp/
 
 snapshots/
+
+src/infra/db/prisma/generated/
