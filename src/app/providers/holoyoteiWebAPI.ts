@@ -30,6 +30,7 @@ export interface D1Talent {
     nameJp: string;
     nameEn: string;
     icon: string;
+    banner: string | null;
     status: number;
     youtubeSubscribers: number;
     url: string;

@@ -47,9 +47,11 @@ programs.get(
             "relation"
         );
 
+        const programsSize = await programsRepo.count({ status });
+
         const responseData = {
             programs,
-            size: programs.length,
+            size: programsSize,
         };
 
         // cacheStore.set(cacheKey, JSON.stringify(responseData));

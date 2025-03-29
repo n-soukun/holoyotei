@@ -10,6 +10,7 @@ function toD1Talent(talent: Talent<"saved", "relation">): D1Talent {
         nameJp: talent.nameJp,
         nameEn: talent.nameEn,
         icon: talent.icon,
+        banner: talent.ytChannels[0].bannerExternalUrl,
         status: status,
         youtubeSubscribers: talent.youtubeSubscribers,
         url: program?.url ?? colabo?.url ?? talent.ytChannels[0].url,
@@ -25,6 +26,7 @@ function talentDiff(t1: D1Talent, t2: D1Talent): boolean {
         t1.nameJp !== t2.nameJp ||
         t1.nameEn !== t2.nameEn ||
         t1.icon !== t2.icon ||
+        t1.banner !== t2.banner ||
         t1.status !== t2.status ||
         t1.youtubeSubscribers !== t2.youtubeSubscribers ||
         t1.url !== t2.url ||

@@ -20,6 +20,7 @@ export class YouTubeChannel<
     talentId: number | null;
     title: string;
     icon: string;
+    bannerExternalUrl: string | null;
     url: string;
     subscriberCount: number;
     callbackUrl: string;
@@ -32,6 +33,7 @@ export class YouTubeChannel<
         this.talentId = channel.talentId;
         this.title = channel.title;
         this.icon = channel.icon;
+        this.bannerExternalUrl = channel.bannerExternalUrl;
         this.url = channel.url;
         this.subscriberCount = channel.subscriberCount;
         this.callbackUrl = channel.callbackUrl;
@@ -77,6 +79,7 @@ export class YouTubeChannel<
             talentId: this.talentId,
             title: this.title,
             icon: this.icon,
+            bannerExternalUrl: this.bannerExternalUrl,
             url: this.url,
             subscriberCount: this.subscriberCount,
             callbackUrl: this.callbackUrl,

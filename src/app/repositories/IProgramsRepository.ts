@@ -35,4 +35,5 @@ export interface IProgramsRepository {
     ): Promise<Program<"saved", Type>[]>;
     save<Type extends EntityType = "normal">(Program: Program<EntityState, Type>): Promise<Program<"saved", Type>>;
     delete(id: number): Promise<void>;
+    count(options: ProgramsFindManyOptions): Promise<number>;
 }

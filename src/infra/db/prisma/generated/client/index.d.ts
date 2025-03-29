@@ -2605,6 +2605,7 @@ export namespace Prisma {
     talentId: number | null
     title: string | null
     icon: string | null
+    bannerExternalUrl: string | null
     url: string | null
     subscriberCount: number | null
     callbackUrl: string | null
@@ -2619,6 +2620,7 @@ export namespace Prisma {
     talentId: number | null
     title: string | null
     icon: string | null
+    bannerExternalUrl: string | null
     url: string | null
     subscriberCount: number | null
     callbackUrl: string | null
@@ -2633,6 +2635,7 @@ export namespace Prisma {
     talentId: number
     title: number
     icon: number
+    bannerExternalUrl: number
     url: number
     subscriberCount: number
     callbackUrl: number
@@ -2661,6 +2664,7 @@ export namespace Prisma {
     talentId?: true
     title?: true
     icon?: true
+    bannerExternalUrl?: true
     url?: true
     subscriberCount?: true
     callbackUrl?: true
@@ -2675,6 +2679,7 @@ export namespace Prisma {
     talentId?: true
     title?: true
     icon?: true
+    bannerExternalUrl?: true
     url?: true
     subscriberCount?: true
     callbackUrl?: true
@@ -2689,6 +2694,7 @@ export namespace Prisma {
     talentId?: true
     title?: true
     icon?: true
+    bannerExternalUrl?: true
     url?: true
     subscriberCount?: true
     callbackUrl?: true
@@ -2790,6 +2796,7 @@ export namespace Prisma {
     talentId: number | null
     title: string
     icon: string
+    bannerExternalUrl: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -2823,6 +2830,7 @@ export namespace Prisma {
     talentId?: boolean
     title?: boolean
     icon?: boolean
+    bannerExternalUrl?: boolean
     url?: boolean
     subscriberCount?: boolean
     callbackUrl?: boolean
@@ -2838,6 +2846,7 @@ export namespace Prisma {
     talentId?: boolean
     title?: boolean
     icon?: boolean
+    bannerExternalUrl?: boolean
     url?: boolean
     subscriberCount?: boolean
     callbackUrl?: boolean
@@ -2853,6 +2862,7 @@ export namespace Prisma {
     talentId?: boolean
     title?: boolean
     icon?: boolean
+    bannerExternalUrl?: boolean
     url?: boolean
     subscriberCount?: boolean
     callbackUrl?: boolean
@@ -2868,6 +2878,7 @@ export namespace Prisma {
     talentId?: boolean
     title?: boolean
     icon?: boolean
+    bannerExternalUrl?: boolean
     url?: boolean
     subscriberCount?: boolean
     callbackUrl?: boolean
@@ -2875,7 +2886,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type YouTubeChannelOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "channelId" | "customUrl" | "talentId" | "title" | "icon" | "url" | "subscriberCount" | "callbackUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["youTubeChannel"]>
+  export type YouTubeChannelOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "channelId" | "customUrl" | "talentId" | "title" | "icon" | "bannerExternalUrl" | "url" | "subscriberCount" | "callbackUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["youTubeChannel"]>
   export type YouTubeChannelInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     talent?: boolean | YouTubeChannel$talentArgs<ExtArgs>
   }
@@ -2898,6 +2909,7 @@ export namespace Prisma {
       talentId: number | null
       title: string
       icon: string
+      bannerExternalUrl: string | null
       url: string
       subscriberCount: number
       callbackUrl: string
@@ -3333,6 +3345,7 @@ export namespace Prisma {
     readonly talentId: FieldRef<"YouTubeChannel", 'Int'>
     readonly title: FieldRef<"YouTubeChannel", 'String'>
     readonly icon: FieldRef<"YouTubeChannel", 'String'>
+    readonly bannerExternalUrl: FieldRef<"YouTubeChannel", 'String'>
     readonly url: FieldRef<"YouTubeChannel", 'String'>
     readonly subscriberCount: FieldRef<"YouTubeChannel", 'Int'>
     readonly callbackUrl: FieldRef<"YouTubeChannel", 'String'>
@@ -6145,6 +6158,7 @@ export namespace Prisma {
     talentId: 'talentId',
     title: 'title',
     icon: 'icon',
+    bannerExternalUrl: 'bannerExternalUrl',
     url: 'url',
     subscriberCount: 'subscriberCount',
     callbackUrl: 'callbackUrl',
@@ -6377,6 +6391,7 @@ export namespace Prisma {
     talentId?: IntNullableFilter<"YouTubeChannel"> | number | null
     title?: StringFilter<"YouTubeChannel"> | string
     icon?: StringFilter<"YouTubeChannel"> | string
+    bannerExternalUrl?: StringNullableFilter<"YouTubeChannel"> | string | null
     url?: StringFilter<"YouTubeChannel"> | string
     subscriberCount?: IntFilter<"YouTubeChannel"> | number
     callbackUrl?: StringFilter<"YouTubeChannel"> | string
@@ -6392,6 +6407,7 @@ export namespace Prisma {
     talentId?: SortOrderInput | SortOrder
     title?: SortOrder
     icon?: SortOrder
+    bannerExternalUrl?: SortOrderInput | SortOrder
     url?: SortOrder
     subscriberCount?: SortOrder
     callbackUrl?: SortOrder
@@ -6410,6 +6426,7 @@ export namespace Prisma {
     talentId?: IntNullableFilter<"YouTubeChannel"> | number | null
     title?: StringFilter<"YouTubeChannel"> | string
     icon?: StringFilter<"YouTubeChannel"> | string
+    bannerExternalUrl?: StringNullableFilter<"YouTubeChannel"> | string | null
     url?: StringFilter<"YouTubeChannel"> | string
     subscriberCount?: IntFilter<"YouTubeChannel"> | number
     callbackUrl?: StringFilter<"YouTubeChannel"> | string
@@ -6425,6 +6442,7 @@ export namespace Prisma {
     talentId?: SortOrderInput | SortOrder
     title?: SortOrder
     icon?: SortOrder
+    bannerExternalUrl?: SortOrderInput | SortOrder
     url?: SortOrder
     subscriberCount?: SortOrder
     callbackUrl?: SortOrder
@@ -6447,6 +6465,7 @@ export namespace Prisma {
     talentId?: IntNullableWithAggregatesFilter<"YouTubeChannel"> | number | null
     title?: StringWithAggregatesFilter<"YouTubeChannel"> | string
     icon?: StringWithAggregatesFilter<"YouTubeChannel"> | string
+    bannerExternalUrl?: StringNullableWithAggregatesFilter<"YouTubeChannel"> | string | null
     url?: StringWithAggregatesFilter<"YouTubeChannel"> | string
     subscriberCount?: IntWithAggregatesFilter<"YouTubeChannel"> | number
     callbackUrl?: StringWithAggregatesFilter<"YouTubeChannel"> | string
@@ -6759,6 +6778,7 @@ export namespace Prisma {
     customUrl: string
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -6774,6 +6794,7 @@ export namespace Prisma {
     talentId?: number | null
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -6786,6 +6807,7 @@ export namespace Prisma {
     customUrl?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -6801,6 +6823,7 @@ export namespace Prisma {
     talentId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -6815,6 +6838,7 @@ export namespace Prisma {
     talentId?: number | null
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -6827,6 +6851,7 @@ export namespace Prisma {
     customUrl?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -6841,6 +6866,7 @@ export namespace Prisma {
     talentId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -7252,6 +7278,20 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
   export type YouTubeChannelCountOrderByAggregateInput = {
     id?: SortOrder
     channelId?: SortOrder
@@ -7259,6 +7299,7 @@ export namespace Prisma {
     talentId?: SortOrder
     title?: SortOrder
     icon?: SortOrder
+    bannerExternalUrl?: SortOrder
     url?: SortOrder
     subscriberCount?: SortOrder
     callbackUrl?: SortOrder
@@ -7279,6 +7320,7 @@ export namespace Prisma {
     talentId?: SortOrder
     title?: SortOrder
     icon?: SortOrder
+    bannerExternalUrl?: SortOrder
     url?: SortOrder
     subscriberCount?: SortOrder
     callbackUrl?: SortOrder
@@ -7293,6 +7335,7 @@ export namespace Prisma {
     talentId?: SortOrder
     title?: SortOrder
     icon?: SortOrder
+    bannerExternalUrl?: SortOrder
     url?: SortOrder
     subscriberCount?: SortOrder
     callbackUrl?: SortOrder
@@ -7304,6 +7347,23 @@ export namespace Prisma {
     id?: SortOrder
     talentId?: SortOrder
     subscriberCount?: SortOrder
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type BoolFilter<$PrismaModel = never> = {
@@ -7519,6 +7579,10 @@ export namespace Prisma {
     create?: XOR<TalentCreateWithoutYtChannelsInput, TalentUncheckedCreateWithoutYtChannelsInput>
     connectOrCreate?: TalentCreateOrConnectWithoutYtChannelsInput
     connect?: TalentWhereUniqueInput
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
   }
 
   export type TalentUpdateOneWithoutYtChannelsNestedInput = {
@@ -7890,6 +7954,37 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -8143,6 +8238,7 @@ export namespace Prisma {
     customUrl: string
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -8156,6 +8252,7 @@ export namespace Prisma {
     customUrl: string
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -8314,6 +8411,7 @@ export namespace Prisma {
     talentId?: IntNullableFilter<"YouTubeChannel"> | number | null
     title?: StringFilter<"YouTubeChannel"> | string
     icon?: StringFilter<"YouTubeChannel"> | string
+    bannerExternalUrl?: StringNullableFilter<"YouTubeChannel"> | string | null
     url?: StringFilter<"YouTubeChannel"> | string
     subscriberCount?: IntFilter<"YouTubeChannel"> | number
     callbackUrl?: StringFilter<"YouTubeChannel"> | string
@@ -8511,6 +8609,7 @@ export namespace Prisma {
     customUrl: string
     title: string
     icon: string
+    bannerExternalUrl?: string | null
     url: string
     subscriberCount: number
     callbackUrl: string
@@ -8543,6 +8642,7 @@ export namespace Prisma {
     customUrl?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -8556,6 +8656,7 @@ export namespace Prisma {
     customUrl?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
@@ -8569,6 +8670,7 @@ export namespace Prisma {
     customUrl?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     icon?: StringFieldUpdateOperationsInput | string
+    bannerExternalUrl?: NullableStringFieldUpdateOperationsInput | string | null
     url?: StringFieldUpdateOperationsInput | string
     subscriberCount?: IntFieldUpdateOperationsInput | number
     callbackUrl?: StringFieldUpdateOperationsInput | string
