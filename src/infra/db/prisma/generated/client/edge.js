@@ -82,6 +82,9 @@ Prisma.NullTypes = {
  * Enums
  */
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
 
@@ -148,6 +151,11 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
@@ -198,7 +206,7 @@ const config = {
   "datasourceNames": [
     "db"
   ],
-  "activeProvider": "sqlite",
+  "activeProvider": "postgresql",
   "inlineDatasources": {
     "db": {
       "url": {
@@ -207,8 +215,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated/client\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Program {\n  id                 Int       @id @default(autoincrement())\n  videoId            String    @unique\n  title              String\n  description        String\n  url                String\n  thumbnail          String\n  status             Int\n  platform           String\n  scheduledStartTime DateTime\n  scheduledEndTime   DateTime?\n  actualStartTime    DateTime?\n  actualEndTime      DateTime?\n  concurrentViewers  Int?\n  viewCount          Int?\n  duration           Int?\n  talentId           Int?\n  createdAt          DateTime  @default(now())\n  updatedAt          DateTime  @updatedAt\n\n  talent        Talent?  @relation(\"TalentsPrograms\", fields: [talentId], references: [id])\n  colaboTalents Talent[] @relation(\"TalentsColaboPrograms\")\n}\n\nmodel YouTubeChannel {\n  id                Int      @id @default(autoincrement())\n  channelId         String   @unique\n  customUrl         String   @unique\n  talentId          Int?\n  title             String\n  icon              String\n  bannerExternalUrl String?\n  url               String\n  subscriberCount   Int\n  callbackUrl       String\n  createdAt         DateTime @default(now())\n  updatedAt         DateTime @updatedAt\n\n  talent Talent? @relation(fields: [talentId], references: [id])\n}\n\nmodel Talent {\n  id                 Int      @id @default(autoincrement())\n  nameJp             String   @unique\n  nameEn             String   @unique\n  birthday           DateTime // 年は2016年に固定\n  debut              DateTime\n  icon               String\n  youtubeSubscribers Int      @default(0)\n  isGraduated        Boolean  @default(false)\n  isGroup            Boolean  @default(false)\n  createdAt          DateTime @default(now())\n  updatedAt          DateTime @updatedAt\n\n  ytChannels     YouTubeChannel[]\n  programs       Program[]        @relation(\"TalentsPrograms\")\n  colaboPrograms Program[]        @relation(\"TalentsColaboPrograms\")\n  talentGroups   TalentGroup[]\n}\n\nmodel TalentGroup {\n  id        Int      @id @default(autoincrement())\n  name      String\n  icon      String\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  talents Talent[]\n}\n",
-  "inlineSchemaHash": "c2e63acbc4a2c1cf87d79335cde43824ab090c9b7eab35c92c60057140b17201",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated/client\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Program {\n  id                 Int       @id @default(autoincrement())\n  videoId            String    @unique\n  title              String\n  description        String\n  url                String\n  thumbnail          String\n  status             Int\n  platform           String\n  scheduledStartTime DateTime\n  scheduledEndTime   DateTime?\n  actualStartTime    DateTime?\n  actualEndTime      DateTime?\n  concurrentViewers  Int?\n  viewCount          Int?\n  duration           Int?\n  talentId           Int?\n  createdAt          DateTime  @default(now())\n  updatedAt          DateTime  @updatedAt\n\n  talent        Talent?  @relation(\"TalentsPrograms\", fields: [talentId], references: [id])\n  colaboTalents Talent[] @relation(\"TalentsColaboPrograms\")\n}\n\nmodel YouTubeChannel {\n  id                Int      @id @default(autoincrement())\n  channelId         String   @unique\n  customUrl         String   @unique\n  talentId          Int?\n  title             String\n  icon              String\n  bannerExternalUrl String?\n  url               String\n  subscriberCount   Int\n  callbackUrl       String\n  createdAt         DateTime @default(now())\n  updatedAt         DateTime @updatedAt\n\n  talent Talent? @relation(fields: [talentId], references: [id])\n}\n\nmodel Talent {\n  id                 Int      @id @default(autoincrement())\n  nameJp             String   @unique\n  nameEn             String   @unique\n  birthday           DateTime // 年は2016年に固定\n  debut              DateTime\n  icon               String\n  youtubeSubscribers Int      @default(0)\n  isGraduated        Boolean  @default(false)\n  isGroup            Boolean  @default(false)\n  createdAt          DateTime @default(now())\n  updatedAt          DateTime @updatedAt\n\n  ytChannels     YouTubeChannel[]\n  programs       Program[]        @relation(\"TalentsPrograms\")\n  colaboPrograms Program[]        @relation(\"TalentsColaboPrograms\")\n  talentGroups   TalentGroup[]\n}\n\nmodel TalentGroup {\n  id        Int      @id @default(autoincrement())\n  name      String\n  icon      String\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  talents Talent[]\n}\n",
+  "inlineSchemaHash": "ed4c23a78bf3aeffc34ee7b3be1c07163033309deeaf62cd07623c2878466627",
   "copyEngine": true
 }
 config.dirname = '/'
