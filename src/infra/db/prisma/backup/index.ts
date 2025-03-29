@@ -80,8 +80,6 @@ export async function TakeDBSnapshot(log?: (mes: string) => void): Promise<void>
             log("TakeDBSnapshot error: Unknown error");
             throw error;
         }
-    } finally {
-        prisma.$disconnect();
     }
 }
 
@@ -99,7 +97,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
         await prisma.talent.createMany({
             data: items,
         });
-        await prisma.$disconnect();
     });
 
     // TalentGroup
@@ -117,7 +114,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
                 })
             )
         );
-        await prisma.$disconnect();
     });
 
     // Program
@@ -135,7 +131,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
                 })
             )
         );
-        await prisma.$disconnect();
     });
 
     // YtChannel
@@ -144,7 +139,6 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
         await prisma.youTubeChannel.createMany({
             data: items,
         });
-        await prisma.$disconnect();
     });
 
     await loader.start();
@@ -173,6 +167,5 @@ export async function loadDBSnapshot(path: string, log?: (mes: string) => void):
     await resetAutoIncrement("TalentGroup");
     await resetAutoIncrement("Program");
     await resetAutoIncrement("YouTubeChannel");
-    await prisma.$disconnect();
     log("Snapshot loaded successfully.");
 }
