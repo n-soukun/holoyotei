@@ -1,5 +1,5 @@
 import { env } from "@/env";
-import IORedis from "ioredis";
+const IORedis = require("ioredis");
 
 export function createConnection() {
     const url = new URL(env.REDIS_URL);

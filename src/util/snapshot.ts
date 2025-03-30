@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { log } from "@/log";
 
-let timerId: NodeJS.Timer | null = null;
+let timerId: number | null = null;
 
 // Creates a heap snapshot file with an auto-generated name
 export function takeSnapshot() {
@@ -30,7 +30,7 @@ export function startSnapshotTimer() {
     if (timerId) {
         clearInterval(timerId);
     }
-    timerId = setInterval(takeSnapshot, 60000);
+    timerId = Number(setInterval(takeSnapshot, 60000));
 }
 
 export function stopSnapshotTimer() {

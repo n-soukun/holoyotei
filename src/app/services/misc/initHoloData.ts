@@ -205,6 +205,7 @@ export async function initHoloData(
                     talentId: null,
                     title: talent.name_jp,
                     icon: channel.snippet.thumbnails.default.url,
+                    bannerExternalUrl: channel.brandingSettings.image.bannerExternalUrl,
                     url: `https://www.youtube.com/${channel.snippet.customUrl}`,
                     subscriberCount: Number(channel.statistics.subscriberCount),
                     callbackUrl: "",
@@ -225,6 +226,7 @@ export async function initHoloData(
                         title: t.talent.nameJp,
                         icon: channel.snippet.thumbnails.default.url,
                         url: `https://www.youtube.com/${channel.snippet.customUrl}`,
+                        bannerExternalUrl: channel.brandingSettings.image.bannerExternalUrl,
                         subscriberCount: Number(channel.statistics.subscriberCount),
                         callbackUrl: "",
                     });

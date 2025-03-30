@@ -4,7 +4,7 @@ import {
     Talent as PrismaTalent,
     TalentGroup as PrismaTalentGroup,
     YouTubeChannel as PrismaYTChannel,
-} from "../generated/client";
+} from "@prisma/client";
 import { Talent } from "@/core/entities/Talent";
 import { EntityType } from "@/core/base/Entity";
 import { ITalentsRepository, TalentsFindManyOptions } from "@/app/repositories/ITalentsRepository";

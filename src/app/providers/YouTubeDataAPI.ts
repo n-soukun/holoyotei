@@ -28,6 +28,18 @@ export type YouTubeDataAPIChannelsListResultItem = {
         hiddenSubscriberCount: boolean;
         videoCount: number;
     };
+    brandingSettings: {
+        channel: {
+            title: string;
+            description: string;
+            keywords: string;
+            defaultLanguage: string;
+            country: string;
+        };
+        image: {
+            bannerExternalUrl: string;
+        };
+    };
 };
 
 export type YouTubeDataAPIChannelsListResult = Array<YouTubeDataAPIChannelsListResultItem>;
