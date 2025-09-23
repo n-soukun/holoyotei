@@ -4,8 +4,9 @@ import { Program } from "@/core/entities/Program";
 import { ProgramStatus } from "@/core/enums/program/ProgramStatus";
 import { pushProgramsToRemote } from "../program/pushProgramsToRemote";
 import { IProgramsRepository } from "@/app/repositories/IProgramsRepository";
-import { pushTalentsToRemote } from "../talent/pushTalentsToRemote";
+import { pushTalentsToRemote, TalentWithRelations } from "../talent/pushTalentsToRemote";
 import { ITalentsRepository } from "@/app/repositories/ITalentsRepository";
+import { Talent } from "@/core/entities/Talent";
 
 export class ProgramChangeEventHandler {
     constructor(
@@ -18,11 +19,19 @@ export class ProgramChangeEventHandler {
     async handle(oldData: Program<"saved"> | null, newData: Program<"saved"> | null) {
         // 作成 or 配信状態が変更された場合
         if (newData && oldData?.status !== newData?.status) {
-            const savedProgram = await this.programsRepo.findById(newData.id, "relation");
+            const savedProgram = (await this.programsRepo.findById(newData.id, {
+                talent: true,
+                colaboTalents: true,
+            })) as Program<"saved"> & { talent: Talent<"saved">; colaboTalents: Talent<"saved">[] };
             if (savedProgram) {
                 await pushProgramsToRemote([savedProgram], this.api);
                 if (savedProgram.talent) {
-                    const savedTalent = await this.talentsRepo.findById(savedProgram.talent.id!, "relation");
+                    const savedTalent = (await this.talentsRepo.findById(savedProgram.talent.id!, {
+                        programs: true,
+                        colaboPrograms: true,
+                        ytChannels: true,
+                        talentGroups: true,
+                    })) as TalentWithRelations;
                     if (savedTalent) {
                         await pushTalentsToRemote([savedTalent], this.api);
                     }

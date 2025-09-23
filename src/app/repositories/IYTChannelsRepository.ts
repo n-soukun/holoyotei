@@ -1,7 +1,13 @@
-import { EntityType } from "@/core/base/Entity";
 import type { YouTubeChannel } from "@/core/entities/YouTubeChannel";
+import { TalentsFindByIdOptions } from "./ITalentsRepository";
 
-export interface YTChannelsFindManyOptions {
+export interface YTChannelsRelationOptions {
+    talent?: TalentsFindByIdOptions | boolean;
+}
+
+export interface YTChannelsFindByIdOptions extends YTChannelsRelationOptions {}
+
+export interface YTChannelsFindManyOptions extends YTChannelsRelationOptions {
     id?: number | number[];
     customUrl?: string | string[];
     cursor?: number;
@@ -10,18 +16,9 @@ export interface YTChannelsFindManyOptions {
 }
 
 export interface IYTChannelsRepository {
-    findById<Type extends EntityType = EntityType>(
-        id: number,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type> | null>;
-    findByChannelId<Type extends EntityType = EntityType>(
-        channelId: string,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type> | null>;
-    findMany<Type extends EntityType>(
-        option: YTChannelsFindManyOptions,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type>[]>;
-    save<Type extends EntityType>(IYTChannel: YouTubeChannel<any, Type>): Promise<YouTubeChannel<"saved", Type>>;
+    findById(id: number, option?: YTChannelsRelationOptions): Promise<YouTubeChannel<"saved"> | null>;
+    findByChannelId(channelId: string, option?: YTChannelsRelationOptions): Promise<YouTubeChannel<"saved"> | null>;
+    findMany(option?: YTChannelsFindManyOptions): Promise<YouTubeChannel<"saved">[]>;
+    save(IYTChannel: YouTubeChannel): Promise<YouTubeChannel<"saved">>;
     delete(id: number): Promise<void>;
 }

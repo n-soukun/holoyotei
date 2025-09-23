@@ -1,18 +1,21 @@
-import { EntityType } from "@/core/base/Entity";
 import type { TalentGroup } from "@/core/entities/TalentGroup";
+import type { TalentsFindManyOptions } from "./ITalentsRepository";
 
-export interface TalentGroupsFindManyOptions {
+export interface TalentGroupsRelationOptions {
+    talents?: TalentsFindManyOptions | boolean;
+}
+
+export interface TalentGroupsFindByIdOptions extends TalentGroupsRelationOptions {}
+
+export interface TalentGroupsFindManyOptions extends TalentGroupsRelationOptions {
     cursor?: number;
     take?: number;
     skip?: number;
 }
 
 export interface ITalentGroupsRepository {
-    findById<Type extends EntityType = "normal">(id: number, type?: Type): Promise<TalentGroup<"saved", Type> | null>;
-    findMany<Type extends EntityType = "normal">(
-        option: TalentGroupsFindManyOptions,
-        type?: Type
-    ): Promise<TalentGroup<"saved", Type>[]>;
-    save<Type extends EntityType = "normal">(Talent: TalentGroup<any, Type>): Promise<TalentGroup<"saved", Type>>;
+    findById(id: number, option?: TalentGroupsFindByIdOptions): Promise<TalentGroup<"saved"> | null>;
+    findMany(option?: TalentGroupsFindManyOptions): Promise<TalentGroup<"saved">[]>;
+    save(Talent: TalentGroup): Promise<TalentGroup<"saved">>;
     delete(id: number): Promise<void>;
 }

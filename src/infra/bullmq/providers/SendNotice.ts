@@ -7,15 +7,17 @@ export class SendNoticeProvider implements ISendNoticeProvider {
     constructor(private programRepo: IProgramsRepository) {}
 
     async sendStartProgramNotice(programId: number): Promise<void> {
-        const program = await this.programRepo.findById(programId, "relation");
+        const program = await this.programRepo.findById(programId, {
+            talent: true,
+        });
         if (!program) {
             throw new Error("Program not found");
         }
 
-        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent.id];
+        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent?.id];
 
-        const jaTitle = `${program.talent.nameJp}さんが配信を開始しました`;
-        const enTitle = `${program.talent.nameEn} started streaming`;
+        const jaTitle = `${program.talent?.nameJp}さんが配信を開始しました`;
+        const enTitle = `${program.talent?.nameEn} started streaming`;
 
         const jaBody = `${program.title}`;
         const enBody = `${program.title}`;
@@ -29,7 +31,7 @@ export class SendNoticeProvider implements ISendNoticeProvider {
                 ja: jaBody,
                 en: enBody,
             },
-            icon: program.talent.icon,
+            icon: program.talent?.icon || "",
             url: program.url,
         };
 
@@ -42,15 +44,17 @@ export class SendNoticeProvider implements ISendNoticeProvider {
     }
 
     async sendStartGuerrillaProgramNotice(programId: number): Promise<void> {
-        const program = await this.programRepo.findById(programId, "relation");
+        const program = await this.programRepo.findById(programId, {
+            talent: true,
+        });
         if (!program) {
             throw new Error("Program not found");
         }
 
-        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent.id];
+        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent?.id];
 
-        const jaTitle = `${program.talent.nameJp}さんがゲリラ配信を開始しました`;
-        const enTitle = `${program.talent.nameEn} started guerrilla streaming`;
+        const jaTitle = `${program.talent?.nameJp}さんがゲリラ配信を開始しました`;
+        const enTitle = `${program.talent?.nameEn} started guerrilla streaming`;
 
         const jaBody = `${program.title}`;
         const enBody = `${program.title}`;
@@ -64,7 +68,7 @@ export class SendNoticeProvider implements ISendNoticeProvider {
                 ja: jaBody,
                 en: enBody,
             },
-            icon: program.talent.icon,
+            icon: program.talent?.icon || "",
             url: program.url,
         };
 
@@ -77,15 +81,17 @@ export class SendNoticeProvider implements ISendNoticeProvider {
     }
 
     async sendCreateProgramNotice(programId: number): Promise<void> {
-        const program = await this.programRepo.findById(programId, "relation");
+        const program = await this.programRepo.findById(programId, {
+            talent: true,
+        });
         if (!program) {
             throw new Error("Program not found");
         }
 
-        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent.id];
+        const topicIdList: string[] = ["program-" + program.id, "talent-" + program.talent?.id];
 
-        const jaTitle = `${program.talent.nameJp}さんが配信を予約しました`;
-        const enTitle = `${program.talent.nameEn} reserved streaming`;
+        const jaTitle = `${program.talent?.nameJp}さんが配信を予約しました`;
+        const enTitle = `${program.talent?.nameEn} reserved streaming`;
 
         const jaBody = `${program.title}`;
         const enBody = `${program.title}`;
@@ -99,7 +105,7 @@ export class SendNoticeProvider implements ISendNoticeProvider {
                 ja: jaBody,
                 en: enBody,
             },
-            icon: program.talent.icon,
+            icon: program.talent?.icon || "",
             url: program.url,
         };
 

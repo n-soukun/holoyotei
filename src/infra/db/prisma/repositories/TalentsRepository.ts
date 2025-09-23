@@ -6,13 +6,31 @@ import {
     YouTubeChannel as PrismaYTChannel,
 } from "@prisma/client";
 import { Talent } from "@/core/entities/Talent";
-import { EntityType } from "@/core/base/Entity";
-import { ITalentsRepository, TalentsFindManyOptions } from "@/app/repositories/ITalentsRepository";
-import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
+import {
+    ITalentsRepository,
+    TalentsFindByIdOptions,
+    TalentsFindManyOptions,
+    TalentsRelationOptions,
+} from "@/app/repositories/ITalentsRepository";
 import { prismaOutputToProgram, programsFindManyOptionAdapter, programToPrismaInput } from "./ProgramsRepository";
-import { ytChannelToPrismaInput } from "./YTChannelsRepository";
-import { toRelationalRequireQuery, toRelationalOptionalQuery, toOneRelationalOptionalQuery } from "../utils";
-import { prismaOutputToTalentGroup, talentGroupToPrismaInput } from "./TalentGroupsRepository";
+import {
+    prismaOutputToYTChannel,
+    ytChannelsFindManyOptionAdapter,
+    ytChannelToPrismaInput,
+} from "./YTChannelsRepository";
+import { toRelationalRequireQuery, toRelationalOptionalQuery, RelationalUpdateQuery } from "../utils";
+import {
+    prismaOutputToTalentGroup,
+    talentGroupsFindManyOptionAdapter,
+    talentGroupToPrismaInput,
+} from "./TalentGroupsRepository";
+
+export type PrismaTalentWithRelations = PrismaTalent & {
+    ytChannels?: PrismaYTChannel[];
+    programs?: PrismaProgram[];
+    colaboPrograms?: PrismaProgram[];
+    talentGroups?: PrismaTalentGroup[];
+};
 
 export function talentToPrismaInput(talent: Talent) {
     return {
@@ -22,12 +40,13 @@ export function talentToPrismaInput(talent: Talent) {
         birthday: talent.birthday,
         debut: talent.debut,
         youtubeSubscribers: talent.youtubeSubscribers,
+        activeScore: talent.activeScore,
         isGraduated: talent.isGraduated,
         isGroup: talent.isGroup,
     };
 }
 
-export function prismaOutputToTalent(data: PrismaTalent): Talent<"saved", EntityType> {
+export function prismaOutputToTalent(data: PrismaTalentWithRelations): Talent<"saved"> {
     return new Talent({
         id: data.id,
         createdAt: data.createdAt,
@@ -38,9 +57,39 @@ export function prismaOutputToTalent(data: PrismaTalent): Talent<"saved", Entity
         birthday: data.birthday,
         debut: data.debut,
         youtubeSubscribers: data.youtubeSubscribers,
+        activeScore: data.activeScore,
         isGraduated: data.isGraduated,
         isGroup: data.isGroup,
+        ytChannels: data.ytChannels ? data.ytChannels.map((ytChannel) => prismaOutputToYTChannel(ytChannel)) : null,
+        programs: data.programs ? data.programs.map((program) => prismaOutputToProgram(program)) : null,
+        colaboPrograms: data.colaboPrograms
+            ? data.colaboPrograms.map((program) => prismaOutputToProgram(program))
+            : null,
+        talentGroups: data.talentGroups
+            ? data.talentGroups.map((talentGroup) => prismaOutputToTalentGroup(talentGroup))
+            : null,
     });
+}
+
+export function talentsRelationOptionsAdapter(option: TalentsRelationOptions) {
+    return {
+        ytChannels:
+            typeof option.ytChannels === "object"
+                ? { ...ytChannelsFindManyOptionAdapter(option.ytChannels) }
+                : option.ytChannels,
+        programs:
+            typeof option.programs === "object"
+                ? { ...programsFindManyOptionAdapter(option.programs) }
+                : option.programs,
+        colaboPrograms:
+            typeof option.colaboPrograms === "object"
+                ? { ...programsFindManyOptionAdapter(option.colaboPrograms) }
+                : option.colaboPrograms,
+        talentGroups:
+            typeof option.talentGroups === "object"
+                ? { ...talentGroupsFindManyOptionAdapter(option.talentGroups) }
+                : option.talentGroups,
+    };
 }
 
 export function talentsFindManyOptionAdapter(option: TalentsFindManyOptions) {
@@ -78,78 +127,61 @@ export class TalentsRepository implements ITalentsRepository {
         this.prisma = prisma;
     }
 
-    async findById<Type extends EntityType = "normal">(id: number, type?: Type): Promise<Talent<"saved", Type> | null> {
+    async findById(id: number, option?: TalentsFindByIdOptions): Promise<Talent<"saved"> | null> {
         const data = await this.prisma.talent.findUnique({
             where: { id },
-            include: {
-                ytChannels: type === "relation",
-                programs: type === "relation",
-                colaboPrograms: type === "relation",
-                talentGroups: type === "relation",
-            },
+            include: option ? talentsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToTalent(data);
     }
 
-    async findMany<Type extends EntityType = "normal">(
-        option: TalentsFindManyOptions,
-        type?: Type
-    ): Promise<Talent<"saved", Type>[]> {
+    async findMany(option: TalentsFindManyOptions): Promise<Talent<"saved">[]> {
         const data = await this.prisma.talent.findMany({
             ...talentsFindManyOptionAdapter(option),
-            include: {
-                programs:
-                    type === "relation"
-                        ? option.programs
-                            ? programsFindManyOptionAdapter(option.programs)
-                            : true
-                        : undefined,
-                colaboPrograms:
-                    type === "relation"
-                        ? option.colaboPrograms
-                            ? programsFindManyOptionAdapter(option.colaboPrograms)
-                            : true
-                        : undefined,
-                ytChannels: type === "relation",
-                talentGroups: type === "relation",
-            },
+            include: option ? talentsRelationOptionsAdapter(option) : undefined,
         });
 
-        return data.map((talent) => this.prismaToEntity<Type>(talent));
+        return data.map((talent) => prismaOutputToTalent(talent));
     }
 
-    async save<Type extends EntityType = "normal">(talent: Talent<any, Type>): Promise<Talent<"saved", Type>> {
-        const isRelational = talent.isRelational();
-
+    async save(talent: Talent<"unsaved"> | Talent<"saved">): Promise<Talent<"saved">> {
+        let savedTalent;
         if (talent.isSaved()) {
-            const savedTalent = talent as Talent<"saved", Type>;
-
             let programsQuery = undefined;
-            let colaboProgramsQuery = undefined;
-            let ytChannelsQuery = undefined;
-            let talentGroupsQuery = undefined;
-            if (isRelational) {
+            if (talent.programs !== null) {
                 const programs = await this.prisma.program.findMany({
-                    where: { talentId: savedTalent.id },
+                    where: { talentId: talent.id },
                 });
-                const colaboPrograms = await this.prisma.program.findMany({
-                    where: { colaboTalents: { some: { id: savedTalent.id } } },
-                });
-                const ytChannels = await this.prisma.youTubeChannel.findMany({
-                    where: { talentId: savedTalent.id },
-                });
-                const talentGroups = await this.prisma.talentGroup.findMany({
-                    where: { talents: { some: { id: savedTalent.id } } },
-                });
-                ytChannelsQuery = toRelationalOptionalQuery(ytChannels, talent.ytChannels, ytChannelToPrismaInput);
                 programsQuery = toRelationalOptionalQuery(programs, talent.programs, programToPrismaInput);
+            }
+
+            let colaboProgramsQuery = undefined;
+            if (talent.colaboPrograms !== null) {
+                const colaboPrograms = await this.prisma.program.findMany({
+                    where: { colaboTalents: { some: { id: talent.id } } },
+                });
                 colaboProgramsQuery = toRelationalOptionalQuery(
                     colaboPrograms,
                     talent.colaboPrograms,
                     programToPrismaInput
                 );
+            }
+
+            let ytChannelsQuery = undefined;
+            if (talent.ytChannels !== null) {
+                const ytChannels = await this.prisma.youTubeChannel.findMany({
+                    where: { talentId: talent.id },
+                });
+                ytChannelsQuery = toRelationalOptionalQuery(ytChannels, talent.ytChannels, ytChannelToPrismaInput);
+            }
+
+            let talentGroupsQuery = undefined;
+            if (talent.talentGroups !== null) {
+                const talentGroups = await this.prisma.talentGroup.findMany({
+                    where: { talents: { some: { id: talent.id } } },
+                });
                 talentGroupsQuery = toRelationalOptionalQuery(
                     talentGroups,
                     talent.talentGroups,
@@ -157,8 +189,8 @@ export class TalentsRepository implements ITalentsRepository {
                 );
             }
 
-            const newData = await this.prisma.talent.update({
-                where: { id: savedTalent.id },
+            savedTalent = await this.prisma.talent.update({
+                where: { id: talent.id },
                 data: {
                     ...talentToPrismaInput(talent),
                     programs: programsQuery,
@@ -167,68 +199,40 @@ export class TalentsRepository implements ITalentsRepository {
                     talentGroups: talentGroupsQuery,
                 },
                 include: {
-                    programs: isRelational,
-                    colaboPrograms: isRelational,
-                    ytChannels: isRelational,
-                    talentGroups: isRelational,
+                    programs: talent.programs ? true : undefined,
+                    colaboPrograms: talent.colaboPrograms ? true : undefined,
+                    ytChannels: talent.ytChannels ? true : undefined,
+                    talentGroups: talent.talentGroups ? true : undefined,
                 },
             });
-
-            return this.prismaToEntity<Type>(newData);
         } else {
-            const unsavedTalent = talent as Talent<"unsaved", Type>;
-            const newData = await this.prisma.talent.create({
+            savedTalent = await this.prisma.talent.create({
                 data: {
                     ...talentToPrismaInput(talent),
-                    programs: unsavedTalent.programs
-                        ? toRelationalRequireQuery(unsavedTalent.programs, programToPrismaInput)
+                    programs: talent.programs
+                        ? toRelationalRequireQuery(talent.programs, programToPrismaInput)
                         : undefined,
-                    ytChannels: unsavedTalent.ytChannels
-                        ? toRelationalRequireQuery(unsavedTalent.ytChannels, ytChannelToPrismaInput)
+                    ytChannels: talent.ytChannels
+                        ? toRelationalRequireQuery(talent.ytChannels, ytChannelToPrismaInput)
                         : undefined,
-                    talentGroups: unsavedTalent.talentGroups
-                        ? toRelationalRequireQuery(unsavedTalent.talentGroups, talentGroupToPrismaInput)
+                    talentGroups: talent.talentGroups
+                        ? toRelationalRequireQuery(talent.talentGroups, talentGroupToPrismaInput)
                         : undefined,
                 },
                 include: {
-                    programs: isRelational,
-                    colaboPrograms: isRelational,
-                    ytChannels: isRelational,
-                    talentGroups: isRelational,
+                    programs: talent.programs ? true : undefined,
+                    colaboPrograms: talent.colaboPrograms ? true : undefined,
+                    ytChannels: talent.ytChannels ? true : undefined,
+                    talentGroups: talent.talentGroups ? true : undefined,
                 },
             });
-
-            return this.prismaToEntity<Type>(newData);
         }
+        return prismaOutputToTalent(savedTalent);
     }
 
     async delete(id: number): Promise<void> {
         await this.prisma.talent.delete({
             where: { id },
         });
-    }
-
-    private prismaToEntity<Type extends EntityType = "normal">(
-        data:
-            | PrismaTalent
-            | (PrismaTalent & {
-                  ytChannels: PrismaYTChannel[];
-                  programs: PrismaProgram[];
-                  colaboPrograms: PrismaProgram[];
-                  talentGroups: PrismaTalentGroup[];
-              })
-    ): Talent<"saved", Type> {
-        const talent = prismaOutputToTalent(data);
-
-        if ("ytChannels" in data && "programs" in data && "colaboPrograms" in data && "talentGroups" in data) {
-            return talent.update({
-                ytChannels: data.ytChannels.map((ytChannel) => new YouTubeChannel(ytChannel)),
-                programs: data.programs.map((program) => prismaOutputToProgram(program)),
-                colaboPrograms: data.colaboPrograms.map((program) => prismaOutputToProgram(program)),
-                talentGroups: data.talentGroups.map((talentGroup) => prismaOutputToTalentGroup(talentGroup)),
-            });
-        }
-
-        return talent;
     }
 }

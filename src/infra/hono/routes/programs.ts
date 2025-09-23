@@ -35,17 +35,16 @@ programs.get(
         //     return c.json(JSON.parse(cache));
         // }
         const { take, skip, cursor, status, order, orderBy } = c.req.valid("query");
-        const programs = await programsRepo.findMany(
-            {
-                take,
-                skip,
-                cursor,
-                status,
-                order,
-                orderBy,
-            },
-            "relation"
-        );
+        const programs = await programsRepo.findMany({
+            take,
+            skip,
+            cursor,
+            status,
+            order,
+            orderBy,
+            talent: true,
+            colaboTalents: true,
+        });
 
         const programsSize = await programsRepo.count({ status });
 
@@ -82,7 +81,10 @@ programs.get(
             return c.json({ message: "Bad Request" }, 400);
         }
 
-        const program = await programsRepo.findById(id, "relation");
+        const program = await programsRepo.findById(id, {
+            talent: true,
+            colaboTalents: true,
+        });
 
         if (!program) {
             return c.json({ message: "Not Found" }, 404);

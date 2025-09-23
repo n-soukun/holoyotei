@@ -1,9 +1,8 @@
-import { EntityType } from "../../base/Entity";
 import { Talent } from "../../entities/Talent";
 import type { ProgramStatus } from "../../enums/program/ProgramStatus";
 import { StreamingPlatform } from "../../enums/program/StreamingPlatform";
 
-export type UpdateNormalProgramDTO = {
+export type UpdateProgramDTO = {
     videoId: string;
     title: string;
     description: string;
@@ -19,15 +18,6 @@ export type UpdateNormalProgramDTO = {
     viewCount: number | null;
     duration: number | null;
     talentId: number | null;
+    talent: Talent | null;
+    colaboTalents: Talent[] | null;
 };
-
-export type UpdateRelationProgramDTO = {
-    talent: Talent;
-    colaboTalents: Talent[];
-};
-
-export type UpdateProgramDTO<Type extends EntityType = EntityType> = Type extends "normal"
-    ? UpdateNormalProgramDTO
-    : Type extends "relation"
-    ? UpdateNormalProgramDTO & UpdateRelationProgramDTO
-    : never;

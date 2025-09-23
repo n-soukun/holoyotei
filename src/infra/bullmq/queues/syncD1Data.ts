@@ -8,6 +8,7 @@ import { pushProgramsToRemoteService } from "@/infra/factories/services/program/
 import { createHoloyoteiWebAPIProvider } from "@/infra/factories/providers/axios/HoloyoteiWebAPI";
 import { findPublishProgramsService } from "@/infra/factories/services/program/findPublishPrograms";
 import { D1Program, D1Talent } from "@/app/providers/holoyoteiWebAPI";
+import { TalentWithRelations } from "@/app/services/talent/pushTalentsToRemote";
 
 function talentDiff(t1: Omit<D1Talent, "createdAt" | "updatedAt">, t2: Omit<D1Talent, "createdAt" | "updatedAt">) {
     return (
@@ -34,36 +35,49 @@ async function syncFull(log: (message: string) => void) {
     // Talents                  //
     //////////////////////////////
 
-    const talents = await talentsRepo.findMany(
-        {
-            isGraduated: false,
+    const talents = await talentsRepo.findMany({
+        isGraduated: false,
+        programs: {
+            status: 1,
+            take: 1,
         },
-        "relation"
-    );
-
-    const d1Talents: Omit<D1Talent, "createdAt" | "updatedAt">[] = talents.map((t) => {
-        let status;
-        if (t.programs.some((p) => p.status === 1)) {
-            status = 2;
-        } else if (t.colaboPrograms.some((p) => p.status === 1)) {
-            status = 1;
-        } else {
-            status = 0;
-        }
-
-        return {
-            id: t.id,
-            nameJp: t.nameJp,
-            nameEn: t.nameEn,
-            icon: t.icon,
-            banner: t.ytChannels[0].bannerExternalUrl,
-            status: status,
-            youtubeSubscribers: t.youtubeSubscribers,
-            url: t.ytChannels[0].url,
-            isGroup: t.isGroup,
-            isGraduated: t.isGraduated,
-        };
+        colaboPrograms: {
+            status: 1,
+            take: 1,
+        },
+        ytChannels: true,
     });
+
+    const d1Talents: Omit<D1Talent, "createdAt" | "updatedAt">[] = talents
+        .map((t) => {
+            if (t.ytChannels === null) {
+                log(`[Error] Talent ${t.id} has no ytChannels`);
+                return null;
+            }
+
+            let status;
+            if (t.programs?.some((p) => p.status === 1)) {
+                status = 2;
+            } else if (t.colaboPrograms?.some((p) => p.status === 1)) {
+                status = 1;
+            } else {
+                status = 0;
+            }
+
+            return {
+                id: t.id,
+                nameJp: t.nameJp,
+                nameEn: t.nameEn,
+                icon: t.icon,
+                banner: t.ytChannels[0].bannerExternalUrl,
+                status: status,
+                youtubeSubscribers: t.youtubeSubscribers,
+                url: t.ytChannels[0].url,
+                isGroup: t.isGroup,
+                isGraduated: t.isGraduated,
+            };
+        })
+        .filter((t) => t !== null);
 
     const remoteD1TalentList = await api.talents.list().catch((error) => {
         log(`[Error] Failed to get talents: ${error.message}`);
@@ -217,15 +231,22 @@ async function syncOnlyChanges(log: (message: string) => void) {
         log(`[Info] Latest sync date is not found`);
     }
 
-    const talents = await talentsRepo.findMany(
-        {
-            isGraduated: false,
-            updatedAt: {
-                gte: latestSync,
-            },
+    const talents = (await talentsRepo.findMany({
+        isGraduated: false,
+        updatedAt: {
+            gte: latestSync,
         },
-        "relation"
-    );
+        programs: {
+            status: 1,
+            take: 1,
+        },
+        colaboPrograms: {
+            status: 1,
+            take: 1,
+        },
+        ytChannels: true,
+        talentGroups: true,
+    })) as TalentWithRelations[];
 
     const publishPrograms = await findPublishProgramsService();
 
@@ -238,12 +259,19 @@ async function syncOnlyChanges(log: (message: string) => void) {
 
     // タレントの更新リストに含まれていない場合は追加
     const talents2Ids = Array.from(new Set(talents.map((t) => t.id))).filter((id) => !talents.some((t) => t.id === id));
-    const talents2 = await talentsRepo.findMany(
-        {
-            id: programTalentsIds.filter((id) => id && !talents2Ids.includes(id)) as number[],
+    const talents2 = (await talentsRepo.findMany({
+        id: programTalentsIds.filter((id) => id && !talents2Ids.includes(id)) as number[],
+        programs: {
+            status: 1,
+            take: 1,
         },
-        "relation"
-    );
+        colaboPrograms: {
+            status: 1,
+            take: 1,
+        },
+        ytChannels: true,
+        talentGroups: true,
+    })) as TalentWithRelations[];
     talents.push(...talents2);
 
     await Promise.all([pushTalentsToRemoteService(talents), pushProgramsToRemoteService(publishPrograms)]);

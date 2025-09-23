@@ -81,7 +81,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             const channel = await findYTChannelService(
                 { channelId: item.snippet!.channelId! },
                 {
-                    includeRelations: true,
+                    talent: true,
                 }
             );
             if (!channel || !channel.talent) continue;
@@ -128,7 +128,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             const scheduledStartTime =
                 item.liveStreamingDetails?.scheduledStartTime ?? item.liveStreamingDetails?.actualStartTime;
 
-            const createData: CreateProgramDTO<"unsaved", "relation"> = {
+            const createData: CreateProgramDTO<"unsaved"> = {
                 videoId: item.id!,
                 title: item.snippet?.title ?? "",
                 description: item.snippet?.description ?? "",

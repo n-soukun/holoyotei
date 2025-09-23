@@ -1,17 +1,7 @@
-import { EntityType } from "../../base/Entity";
 import { Talent } from "@/core/entities/Talent";
 
-export type UpdateNormalTalentGroupDTO = {
+export type UpdateTalentGroupDTO = {
     name: string;
     icon: string;
+    talents: Talent[] | null;
 };
-
-export type UpdateRelationTalentGroupDTO = {
-    talents: Talent[];
-};
-
-export type UpdateTalentGroupDTO<Type extends EntityType = EntityType> = Type extends "normal"
-    ? UpdateNormalTalentGroupDTO
-    : Type extends "relation"
-    ? UpdateNormalTalentGroupDTO & UpdateRelationTalentGroupDTO
-    : never;

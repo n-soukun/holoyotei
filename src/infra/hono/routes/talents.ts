@@ -47,19 +47,20 @@ talents.get(
                       .filter((id) => !Number.isNaN(id))
             : undefined;
 
-        const talents = await talentsRepo.findMany(
-            {
-                id,
-                take,
-                skip,
-                cursor,
-                isGroup,
-                isGraduated: !incloudGraduated ? false : undefined,
-                order,
-                orderBy,
-            },
-            type
-        );
+        const talents = await talentsRepo.findMany({
+            id,
+            take,
+            skip,
+            cursor,
+            isGroup,
+            isGraduated: !incloudGraduated ? false : undefined,
+            order,
+            orderBy,
+            programs: type === "relation" ? true : undefined,
+            colaboPrograms: type === "relation" ? true : undefined,
+            ytChannels: type === "relation" ? true : undefined,
+            talentGroups: type === "relation" ? true : undefined,
+        });
 
         const responseData = {
             talents,

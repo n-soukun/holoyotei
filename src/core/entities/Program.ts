@@ -1,4 +1,4 @@
-import { BaseEntity, EntityType, EntityTypeReducer, type EntityState, type SaveEntityDTO } from "../base/Entity";
+import { BaseEntity, type EntityState, type SaveEntityDTO } from "../base/Entity";
 import type { AnyCreateProgramDTO, CreateProgramDTO } from "../dtos/program/CreateProgramDTO";
 import type { UpdateProgramDTO } from "../dtos/program/UpdateProgramDTO";
 import type { ProgramStatus } from "../enums/program/ProgramStatus";
@@ -6,10 +6,7 @@ import { StreamingPlatform } from "../enums/program/StreamingPlatform";
 import { YouTubeVideoDescription, type IYouTubeVideoDescription } from "../valueObjects/YouTubeVideoDescription";
 import { Talent } from "./Talent";
 
-export class Program<
-    Saved extends EntityState = EntityState,
-    Type extends EntityType = EntityType
-> extends BaseEntity<Saved> {
+export class Program<Saved extends EntityState = EntityState> extends BaseEntity<Saved> {
     videoId: string;
     title: string;
     description: IYouTubeVideoDescription;
@@ -25,10 +22,10 @@ export class Program<
     viewCount: number | null;
     duration: number | null;
     talentId: number | null;
-    talent: EntityTypeReducer<Type, Talent<EntityState, "normal">, null>;
-    colaboTalents: EntityTypeReducer<Type, Talent<EntityState, "normal">[], null>;
+    talent: Talent | null;
+    colaboTalents: Talent[] | null;
 
-    constructor(program: CreateProgramDTO<Saved, Type>) {
+    constructor(program: CreateProgramDTO<Saved>) {
         super(program);
         this.videoId = program.videoId;
         this.title = program.title;
@@ -41,24 +38,16 @@ export class Program<
         this.scheduledEndTime = program.scheduledEndTime;
         this.actualStartTime = program.actualStartTime;
         this.actualEndTime = program.actualEndTime;
-        this.concurrentViewers = program.concurrentViewers ?? null;
-        this.viewCount = program.viewCount ?? null;
-        this.duration = program.duration ?? null;
+        this.concurrentViewers = program.concurrentViewers;
+        this.viewCount = program.viewCount;
+        this.duration = program.duration;
         this.talentId = program.talentId;
-        this.talent = ("talent" in program ? program.talent : null) as EntityTypeReducer<
-            Type,
-            Talent<EntityState, "normal">,
-            null
-        >;
-        this.colaboTalents = ("colaboTalents" in program ? program.colaboTalents : null) as EntityTypeReducer<
-            Type,
-            Talent<EntityState, "normal">[],
-            null
-        >;
+        this.talent = program.talent ?? null;
+        this.colaboTalents = program.colaboTalents ?? null;
     }
 
-    update(data: Partial<UpdateProgramDTO<Type>>): Program<Saved, Type> {
-        const createData: CreateProgramDTO<Saved, Type> = {
+    update(data: Partial<UpdateProgramDTO>): Program<Saved> {
+        const createData: CreateProgramDTO<Saved> = {
             ...this.getCreateData(),
             ...data,
         };
@@ -71,7 +60,7 @@ export class Program<
         return new Program(createData);
     }
 
-    save(data: SaveEntityDTO<Saved>): Program<"saved", Type> {
+    save(data: SaveEntityDTO<Saved>): Program<"saved"> {
         if (!this.isSaved() && !("id" in data && "createdAt" in data)) {
             throw new Error("id and createdAt are required to save the entity");
         }
@@ -79,18 +68,14 @@ export class Program<
         return new Program({
             ...this.getCreateData(),
             ...data,
-        } as CreateProgramDTO<"saved", Type>);
+        } as CreateProgramDTO<"saved">);
     }
 
-    isSaved(): this is Program<"saved", Type> {
+    isSaved(): this is Program<"saved"> {
         return this.id !== null;
     }
 
-    isRelational(): this is Program<Saved, "relation"> {
-        return this.talent !== null;
-    }
-
-    private getCreateData(): CreateProgramDTO<Saved, Type> {
+    private getCreateData(): CreateProgramDTO<Saved> {
         let createData: AnyCreateProgramDTO = {
             videoId: this.videoId,
             title: this.title,
@@ -107,6 +92,8 @@ export class Program<
             viewCount: this.viewCount,
             duration: this.duration,
             talentId: this.talentId,
+            talent: this.talent,
+            colaboTalents: this.colaboTalents,
         };
 
         if (this.isSaved()) {
@@ -118,14 +105,6 @@ export class Program<
             };
         }
 
-        if (this.isRelational()) {
-            createData = {
-                ...createData,
-                talent: this.talent,
-                colaboTalents: this.colaboTalents,
-            };
-        }
-
-        return createData as CreateProgramDTO<Saved, Type>;
+        return createData as CreateProgramDTO<Saved>;
     }
 }

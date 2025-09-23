@@ -1,26 +1,10 @@
-import type { CreateEntityDTO, EntityState, EntityType } from "../../base/Entity";
+import type { CreateEntityDTO, EntityState } from "../../base/Entity";
 import { Talent } from "@/core/entities/Talent";
 
-export type CreateNoramlTalentGroupDTO = {
+export type CreateTalentGroupDTO<Saved extends EntityState = EntityState> = CreateEntityDTO<Saved> & {
     name: string;
     icon: string;
+    talents?: Talent[] | null;
 };
 
-export type CreateRelationTalentGroupDTO = {
-    talents: Talent[];
-};
-
-export type CreateTalentGroupDTO<
-    Saved extends EntityState = EntityState,
-    Type extends EntityType = EntityType
-> = Type extends "normal"
-    ? CreateEntityDTO<Saved> & CreateNoramlTalentGroupDTO
-    : Type extends "relation"
-    ? CreateEntityDTO<Saved> & CreateNoramlTalentGroupDTO & CreateRelationTalentGroupDTO
-    : never;
-
-export type AnyCreateTalentGroupDTO =
-    | CreateTalentGroupDTO<"saved", "normal">
-    | CreateTalentGroupDTO<"unsaved", "normal">
-    | CreateTalentGroupDTO<"saved", "relation">
-    | CreateTalentGroupDTO<"unsaved", "relation">;
+export type AnyCreateTalentGroupDTO = CreateTalentGroupDTO<any>;

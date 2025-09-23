@@ -1,7 +1,17 @@
-import { D1Talent, IHoloyoteiWebAPIProvider } from "@/app/providers/holoyoteiWebAPI";
+import { Program } from "@/core/entities/Program";
 import { Talent } from "@/core/entities/Talent";
+import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
+import { TalentGroup } from "@/core/entities/TalentGroup";
+import { D1Talent, IHoloyoteiWebAPIProvider } from "@/app/providers/holoyoteiWebAPI";
 
-function toD1Talent(talent: Talent<"saved", "relation">): D1Talent {
+export type TalentWithRelations = Talent<"saved"> & {
+    programs: Program<"saved">[];
+    colaboPrograms: Program<"saved">[];
+    ytChannels: YouTubeChannel<"saved">[];
+    talentGroups: TalentGroup<"saved">[];
+};
+
+function toD1Talent(talent: TalentWithRelations): D1Talent {
     const program = talent.programs.find((p) => p.status === 1);
     const colabo = talent.colaboPrograms.find((p) => p.status === 1);
     const status = program ? 2 : colabo ? 1 : 0; // 2: 配信中, 1: 出演中, 0: オフライン
@@ -36,7 +46,7 @@ function talentDiff(t1: D1Talent, t2: D1Talent): boolean {
 }
 
 export async function pushTalentsToRemote(
-    talents: Talent<"saved", "relation">[],
+    talents: TalentWithRelations[],
     api: IHoloyoteiWebAPIProvider
 ): Promise<void> {
     for (const talent of talents) {

@@ -1,7 +1,9 @@
 import { ITalentsRepository } from "@/app/repositories/ITalentsRepository";
 
 export async function syncTalentsInfo(repo: ITalentsRepository) {
-    const list = await repo.findMany({}, "relation");
+    const list = await repo.findMany({
+        ytChannels: true,
+    });
 
     for (const talent of list) {
         if (!talent.ytChannels?.length) continue;

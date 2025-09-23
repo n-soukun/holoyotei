@@ -290,6 +290,7 @@ export async function initHoloData(
                 birthday,
                 debut,
                 youtubeSubscribers: 0,
+                activeScore: null,
                 isGraduated: talent.isGraduated,
                 isGroup: false,
                 talentGroups,

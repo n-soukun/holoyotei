@@ -1,5 +1,6 @@
 import { Program } from "@/core/entities/Program";
 import { D1Program, IHoloyoteiWebAPIProvider } from "@/app/providers/holoyoteiWebAPI";
+import { Talent } from "@/core/entities/Talent";
 
 function toD1Program(program: Program<"saved">): D1Program {
     return {
@@ -32,7 +33,10 @@ function programDiff(p1: D1Program, p2: D1Program): boolean {
     );
 }
 
-export async function pushProgramsToRemote(programs: Program<"saved", "relation">[], api: IHoloyoteiWebAPIProvider) {
+export async function pushProgramsToRemote(
+    programs: (Program<"saved"> & { colaboTalents: Talent<"saved">[] })[],
+    api: IHoloyoteiWebAPIProvider
+) {
     for (const program of programs) {
         const d1Program = toD1Program(program);
         const remoteProgram = await api.programs.get(d1Program.id).catch(() => {

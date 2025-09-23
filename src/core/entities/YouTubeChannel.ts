@@ -1,20 +1,9 @@
-import {
-    AnyCreateEntityDTO,
-    BaseEntity,
-    EntityType,
-    EntityTypeReducer,
-    type EntityState,
-    type IBaseEntity,
-    type SaveEntityDTO,
-} from "../base/Entity";
+import { AnyCreateEntityDTO, BaseEntity, type EntityState, type SaveEntityDTO } from "../base/Entity";
 import type { CreateYTChannelDTO } from "../dtos/ytChannel/CreateYTChannelDTO";
 import { UpdateYTChannelDTO } from "../dtos/ytChannel/UpdateYTChannelDTO";
 import { Talent } from "./Talent";
 
-export class YouTubeChannel<
-    Saved extends EntityState = EntityState,
-    Type extends EntityType = EntityType
-> extends BaseEntity<Saved> {
+export class YouTubeChannel<Saved extends EntityState = EntityState> extends BaseEntity<Saved> {
     channelId: string;
     customUrl: string;
     talentId: number | null;
@@ -24,9 +13,9 @@ export class YouTubeChannel<
     url: string;
     subscriberCount: number;
     callbackUrl: string;
-    talent: EntityTypeReducer<Type, Talent<EntityState, "normal">, null>;
+    talent: Talent | null;
 
-    constructor(channel: CreateYTChannelDTO<Saved, Type>) {
+    constructor(channel: CreateYTChannelDTO<Saved>) {
         super(channel);
         this.channelId = channel.channelId;
         this.customUrl = channel.customUrl;
@@ -37,15 +26,11 @@ export class YouTubeChannel<
         this.url = channel.url;
         this.subscriberCount = channel.subscriberCount;
         this.callbackUrl = channel.callbackUrl;
-        if ("talent" in channel) {
-            this.talent = channel.talent as EntityTypeReducer<Type, Talent<EntityState, "normal">, null>;
-        } else {
-            this.talent = null as EntityTypeReducer<Type, Talent<EntityState, "normal">, null>;
-        }
+        this.talent = channel.talent ?? null;
     }
 
-    update(data: Partial<UpdateYTChannelDTO<Type>>): YouTubeChannel<Saved, Type> {
-        const createData: CreateYTChannelDTO<Saved, Type> = {
+    update(data: Partial<UpdateYTChannelDTO>): YouTubeChannel<Saved> {
+        const createData: CreateYTChannelDTO<Saved> = {
             ...this.getCreateData(),
             ...data,
         };
@@ -53,7 +38,7 @@ export class YouTubeChannel<
         return new YouTubeChannel(createData);
     }
 
-    save(data: SaveEntityDTO<Saved>): YouTubeChannel<"saved", Type> {
+    save(data: SaveEntityDTO<Saved>): YouTubeChannel<"saved"> {
         if (!this.isSaved() && !("id" in data && "createdAt" in data)) {
             throw new Error("id and createdAt are required to save the entity");
         }
@@ -61,18 +46,14 @@ export class YouTubeChannel<
         return new YouTubeChannel({
             ...this.getCreateData(),
             ...data,
-        } as CreateYTChannelDTO<"saved", Type>);
+        } as CreateYTChannelDTO<"saved">);
     }
 
-    isSaved(): this is YouTubeChannel<"saved", Type> {
+    isSaved(): this is YouTubeChannel<"saved"> {
         return this.id !== null;
     }
 
-    isRelational(): this is YouTubeChannel<Saved, "relation"> {
-        return this.talent !== null;
-    }
-
-    private getCreateData(): CreateYTChannelDTO<Saved, Type> {
+    private getCreateData(): CreateYTChannelDTO<Saved> {
         let createData: AnyCreateEntityDTO = {
             channelId: this.channelId,
             customUrl: this.customUrl,
@@ -83,6 +64,7 @@ export class YouTubeChannel<
             url: this.url,
             subscriberCount: this.subscriberCount,
             callbackUrl: this.callbackUrl,
+            talent: this.talent,
         };
 
         if (this.isSaved()) {
@@ -94,13 +76,6 @@ export class YouTubeChannel<
             };
         }
 
-        if (this.talent !== null) {
-            createData = {
-                ...createData,
-                talent: this.talent,
-            };
-        }
-
-        return createData as CreateYTChannelDTO<Saved, Type>;
+        return createData as CreateYTChannelDTO<Saved>;
     }
 }

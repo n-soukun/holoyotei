@@ -3,13 +3,9 @@ import type { IProgramsRepository } from "../../repositories/IProgramsRepository
 
 export type findProgramUniqueOption = { id: number } | { videoId: string };
 
-export interface findProgramOption {
-    includeRelations?: boolean;
-}
+export interface findProgramOption {}
 
-const defaultOption: findProgramOption = {
-    includeRelations: false,
-};
+const defaultOption: findProgramOption = {};
 
 export async function findProgramById(
     uniqueKey: findProgramUniqueOption,
@@ -17,9 +13,9 @@ export async function findProgramById(
     repo: IProgramsRepository
 ): Promise<Program<"saved"> | null> {
     if ("id" in uniqueKey) {
-        return await repo.findById(uniqueKey.id, option.includeRelations ? "relation" : "normal");
+        return await repo.findById(uniqueKey.id);
     } else if ("videoId" in uniqueKey) {
-        return await repo.findByVideoId(uniqueKey.videoId, option.includeRelations ? "relation" : "normal");
+        return await repo.findByVideoId(uniqueKey.videoId);
     } else {
         throw new Error("Invalid unique key");
     }

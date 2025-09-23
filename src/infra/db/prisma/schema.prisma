@@ -60,6 +60,7 @@ model Talent {
   debut              DateTime
   icon               String
   youtubeSubscribers Int      @default(0)
+  activeScore        Int?
   isGraduated        Boolean  @default(false)
   isGroup            Boolean  @default(false)
   createdAt          DateTime @default(now())

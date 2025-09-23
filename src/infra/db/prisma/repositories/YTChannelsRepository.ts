@@ -1,9 +1,14 @@
 import { Prisma, PrismaClient, Talent as PrismaTalent, YouTubeChannel as PrismaYTChannel } from "@prisma/client";
-import { EntityType } from "@/core/base/Entity";
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
-import { IYTChannelsRepository, YTChannelsFindManyOptions } from "@/app/repositories/IYTChannelsRepository";
-import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
+import {
+    IYTChannelsRepository,
+    YTChannelsFindByIdOptions,
+    YTChannelsFindManyOptions,
+} from "@/app/repositories/IYTChannelsRepository";
+import { prismaOutputToTalent, talentsFindManyOptionAdapter, talentToPrismaInput } from "./TalentsRepository";
 import { toOneRelationalRequireQuery, toOneRelationalOptionalQuery } from "../utils";
+
+export type PrismaYTChannelWithRelations = PrismaYTChannel & { talent?: PrismaTalent | null };
 
 export function ytChannelToPrismaInput(ytChannel: YouTubeChannel): Prisma.YouTubeChannelCreateInput {
     return {
@@ -18,7 +23,7 @@ export function ytChannelToPrismaInput(ytChannel: YouTubeChannel): Prisma.YouTub
     };
 }
 
-export function prismaOutputToYTChannel(data: PrismaYTChannel): YouTubeChannel<"saved", EntityType> {
+export function prismaOutputToYTChannel(data: PrismaYTChannelWithRelations): YouTubeChannel<"saved"> {
     return new YouTubeChannel({
         id: data.id,
         createdAt: data.createdAt,
@@ -32,7 +37,14 @@ export function prismaOutputToYTChannel(data: PrismaYTChannel): YouTubeChannel<"
         url: data.url,
         subscriberCount: data.subscriberCount,
         callbackUrl: data.callbackUrl,
+        talent: data.talent ? prismaOutputToTalent(data.talent) : null,
     });
+}
+
+export function ytChannelsRelationOptionsAdapter(option: YTChannelsFindManyOptions) {
+    return {
+        talent: typeof option.talent === "object" ? { ...talentsFindManyOptionAdapter(option.talent) } : option.talent,
+    };
 }
 
 export function ytChannelsFindManyOptionAdapter(option: YTChannelsFindManyOptions) {
@@ -60,67 +72,53 @@ export class YTChannelsRepository implements IYTChannelsRepository {
         this.prisma = prisma;
     }
 
-    async findById<Type extends EntityType = "normal">(
-        id: number,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type> | null> {
+    async findById(id: number, option?: YTChannelsFindByIdOptions): Promise<YouTubeChannel<"saved"> | null> {
         const data = await this.prisma.youTubeChannel.findUnique({
             where: { id },
-            include: {
-                talent: type === "relation",
-            },
+            include: option ? ytChannelsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToYTChannel(data);
     }
 
-    async findByChannelId<Type extends EntityType = "normal">(
+    async findByChannelId(
         channelId: string,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type> | null> {
+        option?: YTChannelsFindByIdOptions
+    ): Promise<YouTubeChannel<"saved"> | null> {
         const data = await this.prisma.youTubeChannel.findUnique({
             where: { channelId },
-            include: {
-                talent: type === "relation",
-            },
+            include: option ? ytChannelsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToYTChannel(data);
     }
 
-    async findMany<Type extends EntityType = "normal">(
-        option: YTChannelsFindManyOptions,
-        type?: Type
-    ): Promise<YouTubeChannel<"saved", Type>[]> {
+    async findMany(option: YTChannelsFindManyOptions): Promise<YouTubeChannel<"saved">[]> {
         const data = await this.prisma.youTubeChannel.findMany({
             ...ytChannelsFindManyOptionAdapter(option),
-            include: {
-                talent: type === "relation",
-            },
+            include: option ? ytChannelsRelationOptionsAdapter(option) : undefined,
         });
 
-        return data.map((ytChannel) => this.prismaToEntity<Type>(ytChannel));
+        return data.map((ytChannel) => prismaOutputToYTChannel(ytChannel));
     }
 
-    async save<Type extends EntityType = "normal">(
-        ytChannel: YouTubeChannel<any, Type>
-    ): Promise<YouTubeChannel<"saved", Type>> {
-        if (ytChannel.id !== null) {
+    async save(ytChannel: YouTubeChannel<"unsaved"> | YouTubeChannel<"saved">): Promise<YouTubeChannel<"saved">> {
+        if (ytChannel.isSaved()) {
             const talentQuery = toOneRelationalOptionalQuery(ytChannel.talent, talentToPrismaInput);
             const newYTChannel = await this.prisma.youTubeChannel.update({
-                where: { id: (ytChannel as YouTubeChannel<"saved", Type>).id },
+                where: { id: ytChannel.id },
                 data: {
                     ...ytChannelToPrismaInput(ytChannel),
                     talent: ytChannel.talent ? talentQuery : undefined,
                 },
                 include: {
-                    talent: ytChannel.isRelational(),
+                    talent: ytChannel.talent ? true : undefined,
                 },
             });
 
-            return this.prismaToEntity<Type>(newYTChannel);
+            return prismaOutputToYTChannel(newYTChannel);
         } else {
             const talentQuery = toOneRelationalRequireQuery(ytChannel.talent, talentToPrismaInput);
             const newYTChannel = await this.prisma.youTubeChannel.create({
@@ -129,11 +127,11 @@ export class YTChannelsRepository implements IYTChannelsRepository {
                     talent: ytChannel.talent ? talentQuery : undefined,
                 },
                 include: {
-                    talent: ytChannel.isRelational(),
+                    talent: ytChannel.talent ? true : undefined,
                 },
             });
 
-            return this.prismaToEntity<Type>(newYTChannel);
+            return prismaOutputToYTChannel(newYTChannel);
         }
     }
 
@@ -141,19 +139,5 @@ export class YTChannelsRepository implements IYTChannelsRepository {
         await this.prisma.youTubeChannel.delete({
             where: { id },
         });
-    }
-
-    private prismaToEntity<Type extends EntityType = "normal">(
-        data: PrismaYTChannel | (PrismaYTChannel & { talent: PrismaTalent })
-    ): YouTubeChannel<"saved", Type> {
-        const ytChannel = prismaOutputToYTChannel(data);
-
-        if ("talent" in data) {
-            return ytChannel.update({
-                talent: prismaOutputToTalent(data.talent),
-            });
-        }
-
-        return ytChannel;
     }
 }

@@ -1,12 +1,10 @@
 import { YTChannelsFindManyOptions } from "@/app/repositories/IYTChannelsRepository";
 import { YouTubeChannel } from "@/core/entities/YouTubeChannel";
-import { YTChannelsRepository } from "@/infra/db/prisma/repositories/YTChannelsRepository";
+import { IYTChannelsRepository } from "@/app/repositories/IYTChannelsRepository";
 
 export interface findManyYTChannelsFilterOption extends YTChannelsFindManyOptions {}
 
-export interface findManyYTChannelsOption {
-    includeRelations?: boolean;
-}
+export interface findManyYTChannelsOption {}
 
 const defaultFilter: findManyYTChannelsFilterOption = {};
 const defaultOption: findManyYTChannelsOption = {};
@@ -14,7 +12,7 @@ const defaultOption: findManyYTChannelsOption = {};
 export function findManyYTChannels(
     filter: findManyYTChannelsFilterOption = defaultFilter,
     option: findManyYTChannelsOption = defaultOption,
-    repo: YTChannelsRepository
+    repo: IYTChannelsRepository
 ): Promise<YouTubeChannel<"saved">[]> {
-    return repo.findMany(filter, option.includeRelations ? "relation" : "normal");
+    return repo.findMany(filter);
 }

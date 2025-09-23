@@ -1,7 +1,7 @@
-import type { CreateEntityDTO, EntityState, EntityType } from "../../base/Entity";
+import type { CreateEntityDTO, EntityState } from "../../base/Entity";
 import { Talent } from "../../entities/Talent";
 
-export type CreateNormalYTChannelDTO = {
+export type CreateYTChannelDTO<Saved extends EntityState = EntityState> = CreateEntityDTO<Saved> & {
     channelId: string;
     customUrl: string;
     talentId: number | null;
@@ -11,23 +11,7 @@ export type CreateNormalYTChannelDTO = {
     url: string;
     subscriberCount: number;
     callbackUrl: string;
+    talent?: Talent | null;
 };
 
-export type CreateRelationYTChannelDTO = {
-    talent: Talent | null;
-};
-
-export type CreateYTChannelDTO<
-    Saved extends EntityState = EntityState,
-    Type extends EntityType = EntityType
-> = Type extends "normal"
-    ? CreateEntityDTO<Saved> & CreateNormalYTChannelDTO
-    : Type extends "relation"
-    ? CreateEntityDTO<Saved> & CreateNormalYTChannelDTO & CreateRelationYTChannelDTO
-    : never;
-
-export type AnyCreateYTChannelDTO =
-    | CreateYTChannelDTO<"saved", "normal">
-    | CreateYTChannelDTO<"unsaved", "normal">
-    | CreateYTChannelDTO<"saved", "relation">
-    | CreateYTChannelDTO<"unsaved", "relation">;
+export type AnyCreateYTChannelDTO = CreateYTChannelDTO<any>;

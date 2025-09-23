@@ -1,9 +1,9 @@
-import type { CreateEntityDTO, EntityState, EntityType } from "../../base/Entity";
+import type { CreateEntityDTO, EntityState } from "../../base/Entity";
 import { Talent } from "../../entities/Talent";
 import type { ProgramStatus } from "../../enums/program/ProgramStatus";
 import { StreamingPlatform } from "../../enums/program/StreamingPlatform";
 
-type CreateNormalProgramDTO = {
+export type CreateProgramDTO<Saved extends EntityState = EntityState> = CreateEntityDTO<Saved> & {
     videoId: string;
     title: string;
     description: string;
@@ -19,24 +19,8 @@ type CreateNormalProgramDTO = {
     viewCount: number | null;
     duration: number | null;
     talentId: number | null;
+    talent?: Talent | null;
+    colaboTalents?: Talent[] | null;
 };
 
-type CreateRelationProgramDTO = {
-    talent: Talent;
-    colaboTalents: Talent[];
-};
-
-export type CreateProgramDTO<
-    Saved extends EntityState = EntityState,
-    Type extends EntityType = EntityType
-> = Type extends "normal"
-    ? CreateEntityDTO<Saved> & CreateNormalProgramDTO
-    : Type extends "relation"
-    ? CreateEntityDTO<Saved> & CreateNormalProgramDTO & CreateRelationProgramDTO
-    : never;
-
-export type AnyCreateProgramDTO =
-    | CreateProgramDTO<"saved", "normal">
-    | CreateProgramDTO<"unsaved", "normal">
-    | CreateProgramDTO<"saved", "relation">
-    | CreateProgramDTO<"unsaved", "relation">;
+export type AnyCreateProgramDTO = CreateProgramDTO<any>;

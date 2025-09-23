@@ -1,9 +1,17 @@
 import { PrismaClient, Talent as PrismaTalent, TalentGroup as PrismaTalentGroup } from "@prisma/client";
-import { EntityType } from "@/core/base/Entity";
 import { toRelationalRequireQuery, toRelationalOptionalQuery } from "../utils";
 import { TalentGroup } from "@/core/entities/TalentGroup";
-import { ITalentGroupsRepository, TalentGroupsFindManyOptions } from "@/app/repositories/ITalentGroupsRepository";
-import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
+import {
+    ITalentGroupsRepository,
+    TalentGroupsFindByIdOptions,
+    TalentGroupsFindManyOptions,
+    TalentGroupsRelationOptions,
+} from "@/app/repositories/ITalentGroupsRepository";
+import { prismaOutputToTalent, talentsFindManyOptionAdapter, talentToPrismaInput } from "./TalentsRepository";
+
+export type PrismaTalentGroupWithRelations = PrismaTalentGroup & {
+    talents?: PrismaTalent[];
+};
 
 export function talentGroupToPrismaInput(talentGroup: TalentGroup) {
     return {
@@ -12,14 +20,22 @@ export function talentGroupToPrismaInput(talentGroup: TalentGroup) {
     };
 }
 
-export function prismaOutputToTalentGroup(data: PrismaTalentGroup): TalentGroup<"saved", EntityType> {
+export function prismaOutputToTalentGroup(data: PrismaTalentGroupWithRelations): TalentGroup<"saved"> {
     return new TalentGroup({
         id: data.id,
         createdAt: data.createdAt,
         updatedAt: data.updatedAt,
         name: data.name,
         icon: data.icon,
+        talents: data.talents ? data.talents.map((talent) => prismaOutputToTalent(talent)) : null,
     });
+}
+
+export function talentGroupsRelationOptionsAdapter(option: TalentGroupsRelationOptions) {
+    return {
+        talents:
+            typeof option.talents === "object" ? { ...talentsFindManyOptionAdapter(option.talents) } : option.talents,
+    };
 }
 
 export function talentGroupsFindManyOptionAdapter(option: TalentGroupsFindManyOptions) {
@@ -37,78 +53,61 @@ export class TalentGroupsRepository implements ITalentGroupsRepository {
         this.prisma = prisma;
     }
 
-    async findById<Type extends EntityType = "normal">(
-        id: number,
-        type?: Type
-    ): Promise<TalentGroup<"saved", Type> | null> {
+    async findById(id: number, option?: TalentGroupsFindByIdOptions): Promise<TalentGroup<"saved"> | null> {
         const data = await this.prisma.talentGroup.findUnique({
             where: { id },
-            include: {
-                talents: type === "relation",
-            },
+            include: option ? talentGroupsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToTalentGroup(data);
     }
 
-    async findMany<Type extends EntityType = "normal">(
-        option: TalentGroupsFindManyOptions,
-        type?: Type
-    ): Promise<TalentGroup<"saved", Type>[]> {
+    async findMany(option: TalentGroupsFindManyOptions): Promise<TalentGroup<"saved">[]> {
         const data = await this.prisma.talentGroup.findMany({
             ...talentGroupsFindManyOptionAdapter(option),
-            include: {
-                talents: type === "relation",
-            },
+            include: option ? talentGroupsRelationOptionsAdapter(option) : undefined,
         });
 
-        return data.map((talent) => this.prismaToEntity<Type>(talent));
+        return data.map((talent) => prismaOutputToTalentGroup(talent));
     }
 
-    async save<Type extends EntityType = "normal">(
-        talentGroup: TalentGroup<any, Type>
-    ): Promise<TalentGroup<"saved", Type>> {
-        const isRelational = talentGroup.isRelational();
-
+    async save(talentGroup: TalentGroup<"unsaved"> | TalentGroup<"saved">): Promise<TalentGroup<"saved">> {
         if (talentGroup.isSaved()) {
-            const savedTalentGroup = talentGroup as TalentGroup<"saved", Type>;
-
             let talentsQuery = undefined;
-            if (isRelational) {
+            if (talentGroup.talents) {
                 const talents = await this.prisma.talent.findMany({
-                    where: { talentGroups: { some: { id: savedTalentGroup.id } } },
+                    where: { talentGroups: { some: { id: talentGroup.id } } },
                 });
                 talentsQuery = toRelationalOptionalQuery(talents, talentGroup.talents, talentToPrismaInput);
             }
 
             const newData = await this.prisma.talentGroup.update({
-                where: { id: savedTalentGroup.id },
+                where: { id: talentGroup.id },
                 data: {
                     ...talentGroupToPrismaInput(talentGroup),
                     talents: talentsQuery,
                 },
                 include: {
-                    talents: isRelational,
+                    talents: talentsQuery ? true : undefined,
                 },
             });
 
-            return this.prismaToEntity<Type>(newData);
+            return prismaOutputToTalentGroup(newData);
         } else {
-            const unsavedTalentGroup = talentGroup as TalentGroup<"unsaved", Type>;
             const newData = await this.prisma.talentGroup.create({
                 data: {
                     ...talentGroupToPrismaInput(talentGroup),
-                    talents: unsavedTalentGroup.talents
-                        ? toRelationalRequireQuery(unsavedTalentGroup.talents, talentToPrismaInput)
+                    talents: talentGroup.talents
+                        ? toRelationalRequireQuery(talentGroup.talents, talentToPrismaInput)
                         : undefined,
                 },
                 include: {
-                    talents: isRelational,
+                    talents: talentGroup.talents ? true : undefined,
                 },
             });
 
-            return this.prismaToEntity<Type>(newData);
+            return prismaOutputToTalentGroup(newData);
         }
     }
 
@@ -116,19 +115,5 @@ export class TalentGroupsRepository implements ITalentGroupsRepository {
         await this.prisma.talent.delete({
             where: { id },
         });
-    }
-
-    private prismaToEntity<Type extends EntityType = "normal">(
-        data: PrismaTalentGroup | (PrismaTalentGroup & { talents: PrismaTalent[] })
-    ): TalentGroup<"saved", Type> {
-        const talentGroup = prismaOutputToTalentGroup(data);
-
-        if ("talents" in data) {
-            return talentGroup.update({
-                talents: data.talents.map((talent) => prismaOutputToTalent(talent)),
-            });
-        }
-
-        return talentGroup;
     }
 }

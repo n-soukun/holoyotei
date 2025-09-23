@@ -1,8 +1,18 @@
-import { EntityType } from "@/core/base/Entity";
 import type { Talent } from "@/core/entities/Talent";
-import { ProgramsFindManyOptions } from "./IProgramsRepository";
+import type { ProgramsFindManyOptions } from "./IProgramsRepository";
+import type { TalentGroupsFindManyOptions } from "./ITalentGroupsRepository";
+import type { YTChannelsFindManyOptions } from "./IYTChannelsRepository";
 
-export interface TalentsFindManyOptions {
+export interface TalentsRelationOptions {
+    ytChannels?: YTChannelsFindManyOptions | boolean;
+    programs?: ProgramsFindManyOptions | boolean;
+    colaboPrograms?: ProgramsFindManyOptions | boolean;
+    talentGroups?: TalentGroupsFindManyOptions | boolean;
+}
+
+export interface TalentsFindByIdOptions extends TalentsRelationOptions {}
+
+export interface TalentsFindManyOptions extends TalentsRelationOptions {
     id?: number | number[];
     cursor?: number;
     take?: number;
@@ -10,7 +20,7 @@ export interface TalentsFindManyOptions {
     isGroup?: boolean;
     isGraduated?: boolean;
     order?: "asc" | "desc";
-    orderBy?: "youtubeSubscribers";
+    orderBy?: "youtubeSubscribers" | "activeScore";
     updatedAt?: {
         gt?: Date;
         gte?: Date;
@@ -18,16 +28,11 @@ export interface TalentsFindManyOptions {
         lte?: Date;
     };
     excludeIds?: number[];
-    programs?: ProgramsFindManyOptions;
-    colaboPrograms?: ProgramsFindManyOptions;
 }
 
 export interface ITalentsRepository {
-    findById<Type extends EntityType = "normal">(id: number, type?: Type): Promise<Talent<"saved", Type> | null>;
-    findMany<Type extends EntityType = "normal">(
-        option: TalentsFindManyOptions,
-        type?: Type
-    ): Promise<Talent<"saved", Type>[]>;
-    save<Type extends EntityType = "normal">(Talent: Talent<any, Type>): Promise<Talent<"saved", Type>>;
+    findById(id: number, option?: TalentsFindByIdOptions): Promise<Talent<"saved"> | null>;
+    findMany(option?: TalentsFindManyOptions): Promise<Talent<"saved">[]>;
+    save(Talent: Talent): Promise<Talent<"saved">>;
     delete(id: number): Promise<void>;
 }

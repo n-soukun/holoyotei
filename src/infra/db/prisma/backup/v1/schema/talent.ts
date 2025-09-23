@@ -1,4 +1,4 @@
-import { arr, t, TypeInfer } from "../../utils";
+import { optional, t, TypeInfer } from "../../utils";
 
 export const BTalentV1Scheme = {
     id: t("number"),
@@ -12,6 +12,7 @@ export const BTalentV1Scheme = {
     isGroup: t("boolean"),
     createdAt: t("date"),
     updatedAt: t("date"),
+    activeScore: optional(t("number")),
 };
 
 export type BTalentV1 = TypeInfer<typeof BTalentV1Scheme>;

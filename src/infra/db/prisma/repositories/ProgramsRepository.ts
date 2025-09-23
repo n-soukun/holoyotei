@@ -1,10 +1,16 @@
 import { Prisma, PrismaClient, Program as PrismaProgram, Talent as PrismaTalent } from "@prisma/client";
-import { IProgramsRepository, ProgramsFindManyOptions } from "@/app/repositories/IProgramsRepository";
+import {
+    IProgramsRepository,
+    ProgramsFindByIdOptions,
+    ProgramsFindManyOptions,
+    ProgramsRelationOptions,
+} from "@/app/repositories/IProgramsRepository";
 import { Program } from "@/core/entities/Program";
-import { EntityType } from "@/core/base/Entity";
 import { StreamingPlatform } from "@/core/enums/program/StreamingPlatform";
-import { prismaOutputToTalent, talentToPrismaInput } from "./TalentsRepository";
+import { prismaOutputToTalent, talentsFindManyOptionAdapter, talentToPrismaInput } from "./TalentsRepository";
 import { toOneRelationalRequireQuery, toRelationalRequireQuery, toRelationalOptionalQuery } from "../utils";
+
+type PrismaProgramWithRelations = PrismaProgram & { talent?: PrismaTalent | null; colaboTalents?: PrismaTalent[] };
 
 export function programToPrismaInput(program: Program): Prisma.ProgramCreateInput {
     return {
@@ -25,7 +31,7 @@ export function programToPrismaInput(program: Program): Prisma.ProgramCreateInpu
     };
 }
 
-export function prismaOutputToProgram(data: PrismaProgram): Program<"saved", EntityType> {
+export function prismaOutputToProgram(data: PrismaProgramWithRelations): Program<"saved"> {
     return new Program({
         id: data.id,
         createdAt: data.createdAt,
@@ -45,7 +51,19 @@ export function prismaOutputToProgram(data: PrismaProgram): Program<"saved", Ent
         viewCount: data.viewCount,
         duration: data.duration,
         talentId: data.talentId,
+        talent: data.talent ? prismaOutputToTalent(data.talent) : null,
+        colaboTalents: data.colaboTalents ? data.colaboTalents.map(prismaOutputToTalent) : null,
     });
+}
+
+export function programsRelationOptionsAdapter(option: ProgramsRelationOptions) {
+    return {
+        talent: option.talent ? true : undefined,
+        colaboTalents:
+            typeof option.colaboTalents === "object"
+                ? { ...talentsFindManyOptionAdapter(option.colaboTalents) }
+                : option.colaboTalents,
+    };
 }
 
 export function programsFindManyOptionAdapter(option: ProgramsFindManyOptions) {
@@ -83,152 +101,83 @@ export class ProgramsRepository implements IProgramsRepository {
         this.prisma = prisma;
     }
 
-    async findById<Type extends EntityType = "normal">(
-        id: number,
-        type?: Type
-    ): Promise<Program<"saved", Type> | null> {
+    async findById(id: number, option?: ProgramsFindByIdOptions): Promise<Program<"saved"> | null> {
         const data = await this.prisma.program.findUnique({
             where: { id },
-            include: {
-                talent: type === "relation",
-                colaboTalents: type === "relation",
-            },
+            include: option ? programsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToProgram(data);
     }
 
-    async findByVideoId<Type extends EntityType = "normal">(
-        videoId: string,
-        type?: Type
-    ): Promise<Program<"saved", Type> | null> {
+    async findByVideoId(videoId: string, option?: ProgramsFindByIdOptions): Promise<Program<"saved"> | null> {
         const data = await this.prisma.program.findUnique({
             where: { videoId: videoId },
-            include: {
-                talent: type === "relation",
-                colaboTalents: type === "relation",
-            },
+            include: option ? programsRelationOptionsAdapter(option) : undefined,
         });
         if (!data) return null;
 
-        return this.prismaToEntity<Type>(data);
+        return prismaOutputToProgram(data);
     }
 
-    async findMany<Type extends EntityType = "normal">(
-        option: ProgramsFindManyOptions,
-        type?: Type
-    ): Promise<Program<"saved", Type>[]> {
+    async findMany(option: ProgramsFindManyOptions): Promise<Program<"saved">[]> {
         const data = await this.prisma.program.findMany({
             ...programsFindManyOptionAdapter(option),
-            include: {
-                talent: type === "relation",
-                colaboTalents: type === "relation",
-            },
+            include: programsRelationOptionsAdapter(option),
         });
-        return data.map((program) => this.prismaToEntity<Type>(program));
+        return data.map((program) => prismaOutputToProgram(program));
     }
 
-    async findLiveAndSoonPrograms<Type extends EntityType = "normal">(type?: Type): Promise<Program<"saved", Type>[]> {
-        // 配信中ともうすぐ配信の番組を取得
-        // 配信中の番組が50件未満の場合、もうすぐ配信の番組を取得して補完する
-
-        // 配信中の(開始時間を過ぎている)番組を取得
-        const data = await this.prisma.program.findMany({
-            where: {
-                scheduledStartTime: {
-                    lte: new Date(),
-                },
-                actualEndTime: {
-                    equals: null,
-                },
-            },
-            include: {
-                talent: type === "relation",
-                colaboTalents: type === "relation",
-            },
-            orderBy: {
-                scheduledStartTime: "asc",
-            },
-        });
-
-        if (data.length < 50) {
-            // 開始時間が近い番組を取得
-            const soonData = await this.prisma.program.findMany({
-                where: {
-                    scheduledStartTime: {
-                        gt: new Date(),
-                    },
-                    actualEndTime: {
-                        equals: null,
-                    },
-                },
-                include: {
-                    talent: type === "relation",
-                    colaboTalents: type === "relation",
-                },
-                orderBy: {
-                    scheduledStartTime: "asc",
-                },
-                take: 50 - data.length,
-            });
-
-            data.push(...soonData);
-        }
-
-        return data.map((program) => this.prismaToEntity<Type>(program));
-    }
-
-    async save<Type extends EntityType = "normal">(program: Program<any, Type>): Promise<Program<"saved", Type>> {
-        const isRelational = program.isRelational();
-
+    async save(program: Program<"unsaved"> | Program<"saved">): Promise<Program<"saved">> {
         if (program.isSaved()) {
-            const savedProgram = program as Program<"saved", Type>;
-
-            let talentQuery = undefined;
             let colaboTalentsQuery = undefined;
-            if (isRelational) {
+            if (program.colaboTalents) {
                 const colaboTalents = await this.prisma.talent.findMany({
-                    where: { colaboPrograms: { some: { id: savedProgram.id } } },
+                    where: { colaboPrograms: { some: { id: program.id } } },
                 });
-
-                talentQuery = program.talent
-                    ? toOneRelationalRequireQuery(program.talent, talentToPrismaInput)
-                    : undefined;
                 colaboTalentsQuery = program.colaboTalents
                     ? toRelationalOptionalQuery(colaboTalents, program.colaboTalents, talentToPrismaInput)
                     : undefined;
             }
+
+            let talentQuery = undefined;
+            if (program.talent) {
+                talentQuery = program.talent
+                    ? toOneRelationalRequireQuery(program.talent, talentToPrismaInput)
+                    : undefined;
+            }
+
             const newData = await this.prisma.program.update({
-                where: { id: savedProgram.id },
+                where: { id: program.id },
                 data: {
                     ...programToPrismaInput(program),
                     talent: talentQuery,
                     colaboTalents: colaboTalentsQuery,
                 },
                 include: {
-                    talent: isRelational,
+                    talent: program.talent ? true : undefined,
+                    colaboTalents: program.colaboTalents ? true : undefined,
                 },
             });
 
-            return this.prismaToEntity<Type>(newData);
+            return prismaOutputToProgram(newData);
         } else {
-            const unsavedProgram = program as Program<"unsaved", Type>;
             const newData = await this.prisma.program.create({
                 data: {
                     ...programToPrismaInput(program),
-                    talent: toOneRelationalRequireQuery(unsavedProgram.talent, talentToPrismaInput),
-                    colaboTalents: unsavedProgram.colaboTalents
-                        ? toRelationalRequireQuery(unsavedProgram.colaboTalents, talentToPrismaInput)
+                    talent: toOneRelationalRequireQuery(program.talent, talentToPrismaInput),
+                    colaboTalents: program.colaboTalents
+                        ? toRelationalRequireQuery(program.colaboTalents, talentToPrismaInput)
                         : undefined,
                 },
                 include: {
-                    talent: isRelational,
-                    colaboTalents: isRelational,
+                    talent: program.talent ? true : undefined,
+                    colaboTalents: program.colaboTalents ? true : undefined,
                 },
             });
-            unsavedProgram.save({ id: newData.id, createdAt: newData.createdAt, updatedAt: newData.updatedAt });
-            return this.prismaToEntity<Type>(newData);
+            program.save({ id: newData.id, createdAt: newData.createdAt, updatedAt: newData.updatedAt });
+            return prismaOutputToProgram(newData);
         }
     }
 
@@ -256,20 +205,5 @@ export class ProgramsRepository implements IProgramsRepository {
                 },
             },
         });
-    }
-
-    private prismaToEntity<Type extends EntityType = "normal">(
-        data: PrismaProgram | (PrismaProgram & { talent: PrismaTalent; colaboTalents: PrismaTalent[] })
-    ): Program<"saved", Type> {
-        const program = prismaOutputToProgram(data);
-
-        if ("talent" in data && "colaboTalents" in data) {
-            return program.update({
-                talent: prismaOutputToTalent(data.talent),
-                colaboTalents: data.colaboTalents.map((talent) => prismaOutputToTalent(talent)),
-            });
-        }
-
-        return program;
     }
 }

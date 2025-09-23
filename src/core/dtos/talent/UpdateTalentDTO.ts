@@ -1,28 +1,19 @@
 import { Program } from "@/core/entities/Program";
-import { EntityType } from "../../base/Entity";
 import { YouTubeChannel } from "../../entities/YouTubeChannel";
 import { TalentGroup } from "@/core/entities/TalentGroup";
 
-export type UpdateNormalTalentDTO = {
+export type UpdateTalentDTO = {
     nameJp: string;
     nameEn: string;
     icon: string;
     birthday: Date;
     debut: Date;
     youtubeSubscribers: number;
+    activeScore: number | null;
     isGraduated: boolean;
     isGroup: boolean;
+    ytChannels: YouTubeChannel[] | null;
+    programs: Program[] | null;
+    colaboPrograms: Program[] | null;
+    talentGroups: TalentGroup[] | null;
 };
-
-export type UpdateRelationTalentDTO = {
-    ytChannels: YouTubeChannel[];
-    programs: Program[];
-    colaboPrograms: Program[];
-    talentGroups: TalentGroup[];
-};
-
-export type UpdateTalentDTO<Type extends EntityType = EntityType> = Type extends "normal"
-    ? UpdateNormalTalentDTO
-    : Type extends "relation"
-    ? UpdateNormalTalentDTO & UpdateRelationTalentDTO
-    : never;
