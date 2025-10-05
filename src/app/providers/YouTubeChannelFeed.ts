@@ -62,7 +62,8 @@ export interface YouTubeVideoFeedData {
     entries: YouTubeVideoFeedEntryData[];
 }
 
-export interface IYouTubeChannelFeed {
+export interface IYouTubeChannelFeedProvider {
+    getChannelFeedXML(channelId: string): Promise<string>;
     getChannelFeedData(xml: string): Promise<YouTubeChannelFeedData>;
     parseForNotice(xml: string): Promise<YouTubeVideoFeedData>;
 }
