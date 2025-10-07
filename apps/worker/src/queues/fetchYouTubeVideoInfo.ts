@@ -32,12 +32,11 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
     "fetchYouTubeVideoInfo",
     async (job) => {
         job.log("[INFO] 動画情報を取得します");
-        const data = job.data;
 
         // YouTubeDataAPIから動画一覧を取得
         const response = await youtubeClient.videos.list({
             part: ["snippet", "statistics", "id", "liveStreamingDetails", "contentDetails"],
-            id: data.videoIdList,
+            id: job.data.videoIdList,
         });
         const videoList = response.data.items;
         if (!videoList) {
@@ -47,22 +46,12 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         job.log(`[INFO] 動画情報を取得しました: ${videoList.length}件`);
 
         // アクセスできない動画を削除
-        const deletedItems = data.videoIdList.filter((videoId) => !videoList.some((item) => item.id === videoId));
-        const programsToDelete = await prisma.program.findMany({
-            where: {
-                videoId: {
-                    in: deletedItems,
-                },
-            },
-            select: {
-                id: true,
-            },
-        });
-        if (programsToDelete.length > 0) {
+        const deletedItems = job.data.videoIdList.filter((videoId) => !videoList.some((item) => item.id === videoId));
+        if (deletedItems.length > 0) {
             await prisma.program.deleteMany({
                 where: {
-                    id: {
-                        in: programsToDelete.map((p) => p.id),
+                    videoId: {
+                        in: deletedItems,
                     },
                 },
             });
@@ -73,42 +62,34 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         if (!LiveStreams || LiveStreams.length === 0) return;
         job.log(`[INFO] ライブ配信を抽出しました: ${LiveStreams.length}件`);
 
-        for (let i = 0; i < LiveStreams.length; i++) {
-            const item = LiveStreams[i];
-            if (!item) continue;
-            const oldProgram = await prisma.program.findUnique({
-                where: {
-                    videoId: item.id!,
-                },
-                include: {
-                    talent: true,
-                    colaboTalents: true,
-                },
-            });
-
-            // タレントの取得
-            const channel = await prisma.youTubeChannel.findUnique({
-                where: { channelId: item.snippet!.channelId! },
-                include: { talent: true },
-            });
+        for (const item of LiveStreams) {
+            // タレントとコラボタレントの取得
+            const colaboTalentsHandle = item.snippet?.description?.match(/@\w+/g) ?? [];
+            const [channel, colaboChannels] = await prisma.$transaction([
+                prisma.youTubeChannel.findUnique({
+                    where: { channelId: item.snippet!.channelId! },
+                    include: { talent: true },
+                }),
+                prisma.youTubeChannel.findMany({
+                    where: {
+                        customUrl: {
+                            in: colaboTalentsHandle.map((s) => s.trim().toLocaleLowerCase()),
+                        },
+                    },
+                    include: { talent: true },
+                }),
+            ]);
             if (!channel || !channel.talent) continue;
+
+            // メインタレントの抽出
             const talent = channel.talent;
             job.log(`[INFO] タレントを取得しました: ${talent.nameJp}`);
 
-            // 関連タレントの取得
-            const colaboTalentsHandle = item.snippet?.description?.match(/@\w+/g) ?? [];
-            const colaboChannels = await prisma.youTubeChannel.findMany({
-                where: {
-                    customUrl: {
-                        in: colaboTalentsHandle.map((s) => s.trim().toLocaleLowerCase()),
-                    },
-                },
-                include: { talent: true },
-            });
+            // コラボタレントの抽出
             const colaboTalents = colaboChannels
                 .map((c) => c.talent)
                 .filter((t) => t !== null)
-                .filter((t) => !t.isGroup && t.id !== talent.id);
+                .filter((t) => !t.isGroup && t.id !== talent.id); // グループは除外、自分自身も除外
             if (colaboTalents.length === 0) {
                 job.log(`[INFO] 関連タレントが見つかりませんでした`);
             } else {
@@ -117,22 +98,26 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 );
             }
 
-            const programStatus = (() => {
-                if (item.liveStreamingDetails?.actualEndTime) {
-                    return 2; // 終了
-                } else if (item.liveStreamingDetails?.actualStartTime) {
-                    return 1; // ライブ中
-                } else {
-                    return 0; // 配信予定
-                }
-            })();
+            // 配信状態の判定
+            let programStatus;
+            if (item.liveStreamingDetails?.actualEndTime) {
+                programStatus = 2; // 終了
+            } else if (item.liveStreamingDetails?.actualStartTime) {
+                programStatus = 1; // ライブ中
+            } else {
+                programStatus = 0; // 配信予定
+            }
 
+            // 動画の長さ
             const duration = item.contentDetails?.duration
                 ? moment.duration(item.contentDetails.duration).asSeconds()
                 : null;
 
+            // 開始予定時刻
             const scheduledStartTime =
-                item.liveStreamingDetails?.scheduledStartTime ?? item.liveStreamingDetails?.actualStartTime;
+                item.liveStreamingDetails?.scheduledStartTime ??
+                item.liveStreamingDetails?.actualStartTime ??
+                new Date();
 
             const createData: Prisma.ProgramCreateInput = {
                 videoId: item.id!,
@@ -142,7 +127,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 thumbnail: item.snippet?.thumbnails?.medium?.url ?? "",
                 status: programStatus,
                 platform: "YouTube",
-                scheduledStartTime: scheduledStartTime ? new Date(scheduledStartTime) : new Date(),
+                scheduledStartTime: new Date(scheduledStartTime),
                 scheduledEndTime: nullableDate(item.liveStreamingDetails?.scheduledEndTime),
                 actualStartTime: nullableDate(item.liveStreamingDetails?.actualStartTime),
                 actualEndTime: nullableDate(item.liveStreamingDetails?.actualEndTime),
@@ -152,45 +137,39 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 talent: {
                     connect: { id: talent.id },
                 },
-                colaboTalents: {
-                    connect: [...colaboTalents],
-                },
             };
 
-            let newProgram;
-            if (!oldProgram) {
-                //---- プログラムの新規作成 ----//
-                newProgram = await prisma.program.create({
-                    data: createData,
-                    include: {
-                        talent: true,
-                    },
-                });
-                job.log(`[INFO] プログラムを作成しました: ${createData.title}`);
-            } else {
-                //---- プログラムの更新 ----//
-                // 切断するコラボタレントを特定
-                const colaboTalentsToDisconnect = oldProgram.colaboTalents.filter((t) => {
-                    return !colaboTalents.some((ct) => ct!.id === t.id);
-                });
-
-                newProgram = await prisma.program.update({
+            // 前のデータを取得してからDBに保存
+            const [oldProgram, newProgram] = await prisma.$transaction([
+                prisma.program.findUnique({
                     where: {
-                        id: oldProgram.id,
+                        videoId: item.id ?? "<unknown>",
                     },
-                    data: {
+                    select: {
+                        status: true,
+                    },
+                }),
+                prisma.program.upsert({
+                    where: {
+                        videoId: item.id ?? "<unknown>",
+                    },
+                    create: {
                         ...createData,
                         colaboTalents: {
                             connect: [...colaboTalents],
-                            disconnect: [...colaboTalentsToDisconnect.map((t) => ({ id: t.id }))],
+                        },
+                    },
+                    update: {
+                        ...createData,
+                        colaboTalents: {
+                            set: [...colaboTalents.map((t) => ({ id: t!.id }))],
                         },
                     },
                     include: {
                         talent: true,
                     },
-                });
-                job.log(`[INFO] プログラムを更新しました: ${createData.title}`);
-            }
+                }),
+            ]);
 
             //-- 通知送信処理 --//
             if (!oldProgram && newProgram.status === 0) {
@@ -199,10 +178,10 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             } else if ((!oldProgram || oldProgram?.status === 0) && newProgram.status === 1) {
                 job.log(`[INFO] 配信開始の通知を送信します: ${newProgram.title}`);
 
-                // 作成時刻が配信予定時刻の15分以内、または配信予定時刻を過ぎている場合はゲリラ配信として扱う
+                // 作成時刻と配信予定時刻の差が15分以内の場合はゲリラ配信として扱う
                 const isGuerrilla =
-                    Math.abs(newProgram.scheduledStartTime.getTime() - newProgram.createdAt.getTime()) >
-                        15 * 60 * 1000 || newProgram.scheduledStartTime.getTime() < new Date().getTime();
+                    Math.abs(newProgram.scheduledStartTime.getTime() - newProgram.createdAt.getTime()) <=
+                    15 * 60 * 1000;
                 if (isGuerrilla) {
                     job.log(`[INFO] ゲリラ配信として扱います: ${newProgram.title}`);
                     await sendNoticeService(NoticeEventName.GuerrillaProgramStart, newProgram, talent);
