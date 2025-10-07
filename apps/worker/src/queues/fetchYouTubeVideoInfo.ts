@@ -199,13 +199,10 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             } else if ((!oldProgram || oldProgram?.status === 0) && newProgram.status === 1) {
                 job.log(`[INFO] 配信開始の通知を送信します: ${newProgram.title}`);
 
-                // 配信開始時刻が現在時刻を過ぎているもしくは15分以内に開始された場合はゲリラ配信として扱う
+                // 作成時刻が配信予定時刻の15分以内、または配信予定時刻を過ぎている場合はゲリラ配信として扱う
                 const isGuerrilla =
-                    newProgram.actualStartTime &&
-                    newProgram.scheduledStartTime &&
-                    (newProgram.actualStartTime > newProgram.scheduledStartTime ||
-                        newProgram.actualStartTime.getTime() - newProgram.scheduledStartTime.getTime() <
-                            15 * 60 * 1000);
+                    Math.abs(newProgram.scheduledStartTime.getTime() - newProgram.createdAt.getTime()) >
+                        15 * 60 * 1000 || newProgram.scheduledStartTime.getTime() < new Date().getTime();
                 if (isGuerrilla) {
                     job.log(`[INFO] ゲリラ配信として扱います: ${newProgram.title}`);
                     await sendNoticeService(NoticeEventName.GuerrillaProgramStart, newProgram, talent);
