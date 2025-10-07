@@ -4,6 +4,7 @@ import { createBullBoard } from "@bull-board/api";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { ExpressAdapter } from "@bull-board/express";
 import { Logger, ILogObj } from "tslog";
+import helmet from "helmet";
 import env from "./env.js";
 import { queues } from "./queues/index.js";
 import { pubsubExpressAdapter } from "@holoyotei/pubsubhubbub/express";
@@ -42,6 +43,8 @@ createBullBoard({
 });
 
 const app = express();
+
+app.use(helmet());
 
 app.use(accessLogger);
 app.use(
