@@ -31,15 +31,16 @@ export const fetchYouTubeChannelInfoQueueEvents = new QueueEvents("fetchYouTubeC
 export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJobData>(
     "fetchYouTubeChannelInfo",
     async (job) => {
+        const part = ["snippet", "brandingSettings", "statistics", "id"];
         let response;
         if (job.data.channelIdList) {
             response = await youtubeClient.channels.list({
-                part: ["snippet", "brandingSettings", "statistics", "id"],
+                part,
                 id: job.data.channelIdList,
             });
         } else if (job.data.customUrl) {
             response = await youtubeClient.channels.list({
-                part: ["snippet", "brandingSettings", "statistics", "id"],
+                part,
                 forHandle: job.data.customUrl,
             });
         } else {
@@ -48,37 +49,27 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
         const channels = response.data.items;
         if (!channels) return [];
 
-        for (let i = 0; i < channels.length; i++) {
-            const item = channels[i];
-            if (!item || !item.id) continue;
-            const channel = await prisma.youTubeChannel.findFirst({
-                where: { channelId: item.id },
-            });
-
+        for (const channel of channels) {
+            if (!channel.id) {
+                job.log("[ERROR] チャンネルIDが存在しません");
+                continue;
+            }
             const createData: Prisma.YouTubeChannelCreateInput = {
-                customUrl: item.snippet?.customUrl ?? "",
-                channelId: item.id!,
-                title: item.snippet?.title ?? "",
-                icon: item.snippet?.thumbnails?.default?.url ?? "",
-                bannerExternalUrl: item.brandingSettings?.image?.bannerExternalUrl ?? "",
-                url: `https://www.youtube.com/channel/${item.id}`,
-                subscriberCount: parseInt(item.statistics?.subscriberCount ?? "0"),
+                customUrl: channel.snippet?.customUrl ?? "",
+                channelId: channel.id,
+                title: channel.snippet?.title ?? "",
+                icon: channel.snippet?.thumbnails?.default?.url ?? "",
+                bannerExternalUrl: channel.brandingSettings?.image?.bannerExternalUrl ?? "",
+                url: `https://www.youtube.com/channel/${channel.id}`,
+                subscriberCount: parseInt(channel.statistics?.subscriberCount ?? "0"),
                 callbackUrl: "",
-                talent: {
-                    connect: (channel ? { id: channel.talentId } : undefined) as Prisma.TalentWhereUniqueInput,
-                },
             };
 
-            if (channel) {
-                await prisma.youTubeChannel.update({
-                    where: { id: channel.id },
-                    data: createData,
-                });
-            } else {
-                await prisma.youTubeChannel.create({
-                    data: createData,
-                });
-            }
+            await prisma.youTubeChannel.upsert({
+                where: { channelId: channel.id },
+                create: createData,
+                update: createData,
+            });
         }
     },
     {
