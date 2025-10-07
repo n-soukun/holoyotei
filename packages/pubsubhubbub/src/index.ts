@@ -136,7 +136,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         if (req.url === undefined) {
             return this.sendError(req, res, 400, "Bad Request");
         }
-        const params = new URL(req.url).searchParams;
+        const params = new URLSearchParams(req.url.split("?")[1]);
         const mode = params.get("hub.mode");
         const topic = params.get("hub.topic");
         const hub = params.get("hub.hub");
@@ -189,7 +189,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         if (!req.headers) {
             return this.sendError(req, res, 400, "Bad Request");
         }
-        const params = new URL(req.url).searchParams;
+        const params = new URLSearchParams(req.url.split("?")[1]);
         let topic = params.get("topic");
         let hub = params.get("hub");
         let bodyLen = 0;
