@@ -56,7 +56,7 @@ app.use(
 );
 app.use("/admin/queues", serverAdapter.getRouter());
 
-app.route("/pubsubhubbub/callback").all(async (req, res) => {
+app.route("/callback/pubsubhubbub").all(async (req, res) => {
     if (!pubsubhubbub) {
         res.status(404).send("Not Found");
         return;
