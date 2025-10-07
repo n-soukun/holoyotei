@@ -196,10 +196,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             if (!oldProgram && newProgram.status === 0) {
                 job.log(`[INFO] 配信予約の通知を送信します: ${newProgram.title}`);
                 await sendNoticeService(NoticeEventName.ProgramCreate, newProgram, talent);
-            } else if (
-                (oldProgram?.status === 0 && newProgram.status !== 1) ||
-                (!oldProgram && newProgram.status === 1)
-            ) {
+            } else if ((!oldProgram || oldProgram?.status === 0) && newProgram.status === 1) {
                 job.log(`[INFO] 配信開始の通知を送信します: ${newProgram.title}`);
 
                 // 配信開始時刻が現在時刻を過ぎているもしくは15分以内に開始された場合はゲリラ配信として扱う
