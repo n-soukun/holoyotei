@@ -1,0 +1,5 @@
+src/generated/client
+src/zod
+dist
+node_modules
+.env

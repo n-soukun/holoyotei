@@ -6,16 +6,19 @@
     "type": "module",
     "exports": {
         ".": {
-            "import": "./dist/index.js",
-            "types": "./dist/index.d.ts"
+            "import": "./dist/src/index.js",
+            "types": "./dist/src/index.d.ts"
         },
         "./zod": {
-            "import": "./dist/zod/index.js",
-            "types": "./dist/zod/index.d.ts"
+            "import": "./dist/src/zod/index.js",
+            "types": "./dist/src/zod/index.d.ts"
         }
     },
     "scripts": {
-        "build": "prisma generate && tsc -p .",
+        "build": "pnpm run build:prisma && pnpm run build:js && pnpm run build:dts",
+        "build:prisma": "prisma generate",
+        "build:js": "swc src -d dist",
+        "build:dts": "tsc -p tsconfig.app.json && tsc --build tsconfig.generated.json && tsc --build tsconfig.zod.json",
         "typecheck": "tsc --noEmit",
         "migrate": "prisma migrate dev",
         "migrate:prod": "prisma migrate deploy",
@@ -31,6 +34,9 @@
         "zod-prisma-types": "^3.3.5"
     },
     "devDependencies": {
+        "@microsoft/api-extractor": "^7.53.1",
+        "@swc/cli": "^0.7.8",
+        "@swc/core": "^1.13.5",
         "@types/node": "^24.6.2",
         "prisma": "catalog:prisma",
         "typescript": "^5.9.3"

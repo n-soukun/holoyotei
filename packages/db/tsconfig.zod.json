@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "outDir": "dist/src/zod",
+        "rootDir": "src/zod",
+        "composite": true
+    },
+    "include": ["src/zod/**/*.ts"],
+    "references": [{ "path": "./tsconfig.generated.json" }]
+}
