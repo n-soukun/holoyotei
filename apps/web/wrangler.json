@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "holoyotei-desktop",
+  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2025-01-29",
+  "pages_build_output_dir": "./build/client",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NODE_VERSION": "20.18.3"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "holoyotei-dev-db",
+      "database_id": "3264d6af-be02-4d35-b515-bf96d23395f6"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "STORE_KV",
+      "id": "c198cf26f4974944b0e0e150f21ac034",
+      "preview_id": "139c110d16dc46ccbb0661b4dcc8008e"
+    }
+  ],
+  "dev": {
+    "host": "localhost",
+    "port": 8787
+  }
+}

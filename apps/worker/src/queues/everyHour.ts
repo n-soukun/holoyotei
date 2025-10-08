@@ -1,0 +1,64 @@
+import { FlowProducer, Queue, Worker } from "bullmq";
+import { connection } from "../lib/ioredis.js";
+import { holoyoteiWebClient } from "../lib/axios.js";
+
+const flowProducer = new FlowProducer({
+    connection,
+});
+
+export const everyHourQueue = new Queue("everyHour", {
+    connection,
+    defaultJobOptions: {
+        removeOnComplete: {
+            age: 60 * 60, // 1時間保持,
+            count: 100, // 最大100件保持
+        },
+        removeOnFail: {
+            age: 60 * 60 * 24, // 24時間保持
+        },
+    },
+});
+
+export const everyHourWorker = new Worker(
+    "everyHour",
+    async (_) => {
+        await flowProducer.add({
+            name: "every-hour-job",
+            queueName: "syncLiveSchedule",
+            data: {
+                step: 1,
+            },
+            opts: {
+                removeOnComplete: {
+                    age: 60 * 60, // 1時間保持,
+                    count: 100, // 最大100件保持
+                },
+                removeOnFail: {
+                    age: 60 * 60 * 24, // 24時間保持
+                },
+            },
+            children: [
+                {
+                    name: "sync-talents-info-every-hour",
+                    queueName: "syncTalentsInfo",
+                    opts: {
+                        removeOnComplete: {
+                            age: 60 * 60, // 1時間保持,
+                            count: 100, // 最大100件保持
+                        },
+                        removeOnFail: {
+                            age: 60 * 60 * 24, // 24時間保持
+                        },
+                    },
+                },
+            ],
+        });
+
+        // おすすめタレントのキャッシュを更新
+        await holoyoteiWebClient.post("/talents/cache");
+    },
+    {
+        connection,
+        autorun: false,
+    }
+);

@@ -7,17 +7,17 @@ services:
             - "6379:6379"
         volumes:
             - redis_data:/data
-    mysql:
-        image: mysql:8.0
+    postgres:
+        image: postgres:15
         environment:
-            MYSQL_ROOT_PASSWORD: rootpassword
-            MYSQL_DATABASE: mydatabase
-            MYSQL_USER: user
-            MYSQL_PASSWORD: password
+            POSTGRES_PASSWORD: rootpassword
+            POSTGRES_DB: mydatabase
+            POSTGRES_USER: user
         ports:
-            - "3306:3306"
+            - "5432:5432"
         volumes:
-            - mysql_data:/var/lib/mysql
+            - postgres_data:/var/lib/postgresql/data
 
 volumes:
     redis_data:
+    postgres_data:
