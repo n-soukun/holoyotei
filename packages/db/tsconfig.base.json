@@ -7,12 +7,12 @@
 
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
-        "module": "nodenext",
+        "module": "commonjs",
         "target": "esnext",
         // For nodejs:
         "lib": ["esnext"],
         "types": ["node"],
-        "moduleResolution": "nodenext",
+        "moduleResolution": "node",
 
         // Other Outputs
         "sourceMap": true,
@@ -28,7 +28,7 @@
         "strict": true,
         "strictNullChecks": true,
         "jsx": "react-jsx",
-        "verbatimModuleSyntax": true,
+        "verbatimModuleSyntax": false,
         "isolatedModules": true,
         "noUncheckedSideEffectImports": true,
         "moduleDetection": "force",

@@ -12,7 +12,8 @@ generator client {
 generator zod {
   provider         = "npx zod-prisma-types"
   output           = "../src/zod"
-  prismaClientPath = "../generated/client/client.js"
+  useMultipleFiles = true
+  prismaClientPath = "../../generated/client/client.js"
 }
 
 datasource db {
