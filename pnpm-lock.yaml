@@ -362,12 +362,6 @@ importers:
         specifier: ^3.3.5
         version: 3.3.5(@prisma/client@6.17.0(prisma@6.17.0(magicast@0.3.5)(typescript@5.9.3))(typescript@5.9.3))(prisma@6.17.0(magicast@0.3.5)(typescript@5.9.3))(zod@4.1.12)
     devDependencies:
-      '@swc/cli':
-        specifier: ^0.7.8
-        version: 0.7.8(@swc/core@1.13.5)(chokidar@4.0.3)
-      '@swc/core':
-        specifier: ^1.13.5
-        version: 1.13.5
       '@types/node':
         specifier: ^24.6.2
         version: 24.7.0

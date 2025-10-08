@@ -15,7 +15,7 @@
         }
     },
     "scripts": {
-        "build": "prisma generate && swc src -d dist",
+        "build": "prisma generate && tsc -p .",
         "typecheck": "tsc --noEmit",
         "migrate": "prisma migrate dev",
         "migrate:prod": "prisma migrate deploy",
@@ -31,8 +31,6 @@
         "zod-prisma-types": "^3.3.5"
     },
     "devDependencies": {
-        "@swc/cli": "^0.7.8",
-        "@swc/core": "^1.13.5",
         "@types/node": "^24.6.2",
         "prisma": "catalog:prisma",
         "typescript": "^5.9.3"
