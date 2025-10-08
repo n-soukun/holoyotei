@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Resolver, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFetcher } from "@remix-run/react";
 import { IoAlertCircle } from "react-icons/io5";
@@ -39,7 +39,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
     const { t } = useTranslation();
     const fetcher = useFetcher();
     const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(formSchema) as unknown as Resolver<z.infer<typeof formSchema>>,
         values: {
             notification_gerira: user.notificationGerira,
             notification_gerira_mode: user.notificationGeriraMode,
