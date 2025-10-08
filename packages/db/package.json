@@ -15,7 +15,8 @@
         }
     },
     "scripts": {
-        "build": "prisma generate && tsc",
+        "build": "prisma generate && swc src -d dist",
+        "typecheck": "tsc --noEmit",
         "migrate": "prisma migrate dev",
         "migrate:prod": "prisma migrate deploy",
         "studio": "prisma studio"
@@ -26,12 +27,14 @@
     "packageManager": "pnpm@10.10.0",
     "dependencies": {
         "@prisma/client": "catalog:prisma",
-        "zod-prisma-types": "^3.3.5",
-        "zod": "catalog:zod"
+        "zod": "catalog:zod",
+        "zod-prisma-types": "^3.3.5"
     },
     "devDependencies": {
+        "@swc/cli": "^0.7.8",
+        "@swc/core": "^1.13.5",
         "@types/node": "^24.6.2",
-        "typescript": "^5.9.3",
-        "prisma": "catalog:prisma"
+        "prisma": "catalog:prisma",
+        "typescript": "^5.9.3"
     }
 }
