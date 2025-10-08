@@ -3,22 +3,21 @@
     "compilerOptions": {
         // File Layout
         "rootDir": "./src",
-        "outDir": "dist/src",
+        "outDir": "dist",
 
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
-        "module": "commonjs",
+        "module": "nodenext",
         "target": "esnext",
         // For nodejs:
         "lib": ["esnext"],
         "types": ["node"],
-        "moduleResolution": "node",
+        "moduleResolution": "nodenext",
 
         // Other Outputs
         "sourceMap": true,
         "declaration": true,
         "declarationMap": true,
-        "emitDeclarationOnly": true,
 
         // Stricter Typechecking Options
         "noUncheckedIndexedAccess": true,
@@ -28,7 +27,7 @@
         "strict": true,
         "strictNullChecks": true,
         "jsx": "react-jsx",
-        "verbatimModuleSyntax": false,
+        "verbatimModuleSyntax": true,
         "isolatedModules": true,
         "noUncheckedSideEffectImports": true,
         "moduleDetection": "force",

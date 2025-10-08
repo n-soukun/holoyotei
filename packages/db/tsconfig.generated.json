@@ -1,9 +1,0 @@
-{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "outDir": "dist/src/generated/client",
-        "rootDir": "src/generated/client",
-        "composite": true
-    },
-    "include": ["src/generated/client/**/*.ts"]
-}
