@@ -538,7 +538,20 @@ export const fetchHololiveMembersWorker = new Worker(
 
             // タレントの順番を保持するためfor文を使用
             for (const talent of talentEntities) {
-                await prisma.talent.create({ data: talent });
+                // タレントを作成
+                const created = await prisma.talent.create({ data: talent });
+
+                // トピックを作成
+                await prisma.webPushTopic.create({
+                    data: {
+                        topic: `/topics/talent_${created.id}`,
+                        talent: {
+                            connect: {
+                                id: created.id,
+                            },
+                        },
+                    },
+                });
             }
             job.log("[INFO] タレントデータを作成しました。");
 

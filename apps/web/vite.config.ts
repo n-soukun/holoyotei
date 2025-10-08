@@ -1,8 +1,7 @@
-import { vitePlugin as remix, cloudflareDevProxyVitePlugin as remixCloudflareDevProxy } from "@remix-run/dev";
+import { vitePlugin as remix } from "@remix-run/dev";
 import { defineConfig } from "vite";
 import { envOnlyMacros } from "vite-env-only";
 import tsconfigPaths from "vite-tsconfig-paths";
-import commonjs from "@rollup/plugin-commonjs";
 
 declare module "@remix-run/node" {
     interface Future {
@@ -11,14 +10,7 @@ declare module "@remix-run/node" {
 }
 
 export default defineConfig({
-    build: {
-        rollupOptions: {
-            plugins: [commonjs()],
-            external: ["@holoyotei/db"],
-        },
-    },
     plugins: [
-        remixCloudflareDevProxy(),
         envOnlyMacros(),
         remix({
             future: {
@@ -31,4 +23,13 @@ export default defineConfig({
         }),
         tsconfigPaths(),
     ],
+    ssr: {
+        noExternal: ["react-i18next", "i18next", "remix-i18next"],
+    },
+    optimizeDeps: {
+        exclude: ["@prisma/client", "cookie-signature"],
+    },
+    server: {
+        port: 8787, // 変更したいポート番号
+    },
 });

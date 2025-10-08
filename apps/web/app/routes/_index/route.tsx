@@ -22,6 +22,7 @@ import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidge
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "./MyoshiList";
 import { TalentList, TalentListSkeleton } from "./TalentList";
 import { TotalLiveViewrsWidget } from "./TotalLiveViewrsWidget";
+import { fa } from "zod/v4/locales";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>["data"];
@@ -185,7 +186,7 @@ async function getMyoshiTalents(userId: string) {
         const program = talent.programs[0];
         const colaboProgram = talent.colaboPrograms[0];
 
-        const isLive = program.status === 1;
+        const isLive = program ? program.status === 1 : false;
 
         return {
             id: talent.id,
@@ -253,6 +254,10 @@ async function getRecommendedTalents(
 
     if (recommendedTalents.length < recommendedTalentsSize) {
         const recomendTalents = await prisma.talent.findMany({
+            where: {
+                isGraduated: false,
+                isGroup: false,
+            },
             orderBy: {
                 youtubeSubscribers: "desc",
             },

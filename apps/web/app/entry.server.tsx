@@ -6,12 +6,12 @@
 
 import type { AppLoadContext, EntryContext } from "@remix-run/node";
 import { RemixServer } from "@remix-run/react";
-import { isbot } from "isbot";
-import { renderToReadableStream } from "react-dom/server";
+import { renderToPipeableStream } from "react-dom/server";
 import { createInstance } from "i18next";
 import i18nServer from "./modules/i18n.server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import * as i18n from "./config/i18n";
+import { PassThrough } from "node:stream";
 
 const ABORT_DELAY = 5000;
 
@@ -31,9 +31,6 @@ export default async function handleRequest(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     loadContext: AppLoadContext
 ) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), ABORT_DELAY);
-
     const url = new URL(request.url);
     const cacheKey = new Request(url.toString(), request);
     const cacheAvailable = typeof caches !== "undefined" && caches.default && loadContext.cloudflare;
@@ -58,39 +55,47 @@ export default async function handleRequest(
 
     await instance.use(initReactI18next).init({ ...i18n, lng, ns });
 
-    const body = await renderToReadableStream(
-        <I18nextProvider i18n={instance}>
-            <RemixServer context={remixContext} url={request.url} abortDelay={ABORT_DELAY} />
-        </I18nextProvider>,
-        {
-            nonce: "secretnoncevalue",
-            signal: controller.signal,
-            onError(error: unknown) {
-                if (!controller.signal.aborted) {
+    return new Promise((resolve, reject) => {
+        let shellRendered = false;
+        const { pipe, abort } = renderToPipeableStream(
+            <I18nextProvider i18n={instance}>
+                <RemixServer context={remixContext} url={request.url} abortDelay={ABORT_DELAY} />
+            </I18nextProvider>,
+            {
+                nonce: "secretnoncevalue",
+                onShellReady() {
+                    shellRendered = true;
+                    const body = new PassThrough();
+                    const stream = body;
+
+                    responseHeaders.set("Content-Type", "text/html");
+                    responseHeaders.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=30");
+
+                    const response = new Response(stream as any, {
+                        headers: responseHeaders,
+                        status: responseStatusCode,
+                    });
+
+                    if (cacheAvailable) {
+                        loadContext.cloudflare.ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+                    }
+
+                    resolve(response);
+                    pipe(body);
+                },
+                onShellError(error: unknown) {
+                    reject(error);
+                },
+                onError(error: unknown) {
+                    responseStatusCode = 500;
                     // Log streaming rendering errors from inside the shell
-                    console.error(error);
-                }
-                responseStatusCode = 500;
-            },
-        }
-    );
+                    if (shellRendered) {
+                        console.error(error);
+                    }
+                },
+            }
+        );
 
-    body.allReady.then(() => clearTimeout(timeoutId));
-
-    if (isbot(request.headers.get("user-agent") || "")) {
-        await body.allReady;
-    }
-
-    responseHeaders.set("Content-Type", "text/html");
-    responseHeaders.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=30");
-    const response = new Response(body, {
-        headers: responseHeaders,
-        status: responseStatusCode,
+        setTimeout(abort, ABORT_DELAY);
     });
-
-    if (cacheAvailable) {
-        loadContext.cloudflare.ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
-    }
-
-    return response;
 }

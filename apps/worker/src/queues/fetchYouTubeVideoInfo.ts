@@ -171,6 +171,20 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 }),
             ]);
 
+            //-- トピックの作成 --//
+            if (!oldProgram) {
+                const topicName = "program-" + newProgram.id;
+                await prisma.webPushTopic.create({
+                    data: {
+                        topic: topicName,
+                        program: {
+                            connect: { id: newProgram.id },
+                        },
+                    },
+                });
+                job.log(`[INFO] トピックを作成しました: ${topicName}`);
+            }
+
             //-- 通知送信処理 --//
             if (!oldProgram && newProgram.status === 0) {
                 job.log(`[INFO] 配信予約の通知を送信します: ${newProgram.title}`);

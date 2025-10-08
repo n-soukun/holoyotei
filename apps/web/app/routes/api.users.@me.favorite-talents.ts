@@ -54,17 +54,24 @@ export async function action({ request }: ActionFunctionArgs) {
                 .map((str) => parseInt(str, 10))
                 .filter((id) => Number.isInteger(id));
 
-            const updatedUser = await prisma.user.update({
-                where: { id: sessionUser.id },
-                data: {
-                    favoriteTalents: {
-                        set: idList.map((id) => ({
-                            userId_talentId: { userId: sessionUser!.id, talentId: id },
-                        })),
+            console.log("favorite talents id list:", idList);
+
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const [_, updatedUser] = await prisma.$transaction([
+                prisma.user.update({
+                    where: { id: sessionUser.id },
+                    data: { favoriteTalents: { deleteMany: {} } },
+                }),
+                prisma.user.update({
+                    where: { id: sessionUser.id },
+                    data: {
+                        favoriteTalents: {
+                            create: idList.map((id, i) => ({ order: i, talentId: id })),
+                        },
                     },
-                },
-                include: { favoriteTalents: true },
-            });
+                    include: { favoriteTalents: true },
+                }),
+            ]);
             return Response.json(updatedUser, { status: 200 });
         }
         default:

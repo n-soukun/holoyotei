@@ -1,19 +1,16 @@
 // app/sessions.ts
-import { createCookieSessionStorage } from "@remix-run/node";
+import { createCookieSessionStorage, SessionData } from "@remix-run/node";
 import type { User } from "@holoyotei/db";
 
-type SessionData = {
+type CookieSessionData = SessionData & {
     user: User;
     strategy: string;
-};
-
-type SessionFlashData = {
     error: string;
 };
 
 const isProduction = process.env.NODE_ENV === "production";
 
-export const sessionStorage = createCookieSessionStorage<SessionData, SessionFlashData>({
+export const sessionStorage = createCookieSessionStorage<CookieSessionData>({
     // a Cookie from `createCookie` or the CookieOptions to create one
     cookie: {
         name: "__session",

@@ -9,12 +9,20 @@ import { IoAlertCircle } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";
 
-import { Button } from "~/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "~/components/ui/select";
-import { Switch } from "~/components/ui/switch";
-import { useBeforeUnload } from "~/hooks/useBeforeUnload";
-import { useNavigationBlocker } from "~/hooks/useNavigationBlocker";
+import { Button } from "../../components/ui/button";
+import {
+    Form,
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "../../components/ui/form";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../../components/ui/select";
+import { Switch } from "../../components/ui/switch";
+import { useBeforeUnload } from "../../hooks/useBeforeUnload";
+import { useNavigationBlocker } from "../../hooks/useNavigationBlocker";
 
 const formSchema = z.object({
     notification_gerira: z.boolean(),
@@ -91,7 +99,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
     }
 
     useBeforeUnload(form.formState.isDirty);
-    useNavigationBlocker(form.formState.isDirty);
+    useNavigationBlocker(form.formState.isDirty, "You have unsaved changes, are you sure you want to leave?");
 
     return (
         <Form {...form}>

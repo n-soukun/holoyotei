@@ -3,10 +3,10 @@ import { useLoaderData } from "@remix-run/react";
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";
 
-import { sessionStorage } from "~/modules/sessions.server";
+import { sessionStorage } from "../../modules/sessions.server";
 import { NotificationSettingForm } from "./form";
-import { getErrorResponse } from "~/utils/errorResponses";
-import i18n from "~/modules/i18n.server";
+import { getErrorResponse } from "../../utils/errorResponses";
+import i18n from "../../modules/i18n.server";
 import { prisma } from "../../lib/prisma";
 
 export const meta: MetaFunction = ({ data: _data }) => {

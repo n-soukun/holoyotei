@@ -4,12 +4,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { FaHeart, FaPlus, FaCheck } from "react-icons/fa";
 import type { Talent } from "@holoyotei/db";
 
-import { useFormattedDate } from "~/hooks/useFormattedDate";
-import { SectionTitle } from "~/components/SectionTitle";
-import { SortableList } from "~/components/SortableList";
-import { AddTalentPopover } from "~/components/AddTalentPopover";
+import { useFormattedDate } from "../../hooks/useFormattedDate";
+import { SectionTitle } from "../../components/SectionTitle";
+import { SortableList } from "../../components/SortableList";
+import { AddTalentPopover } from "../../components/AddTalentPopover";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
-import { useAuthFetcher } from "~/hooks/useAuthFetcher";
+import { useAuthFetcher } from "../../hooks/useAuthFetcher";
 
 export interface MyoshiListProps {
     className?: string;
@@ -80,8 +80,8 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
     };
 
     const handleAddTalent = async (talentId: number) => {
-        const talent = await fetch(`/api/talents/${talentId}`).then((res) => res.json<Talent>());
-        setMyoshi((old) => [...old, talent]);
+        const talent = await fetch(`/api/talents/${talentId}`).then((res) => res.json());
+        setMyoshi((old) => [...old, talent as Talent]);
     };
 
     const handleDeleteTalent = (talentId: number) => {
