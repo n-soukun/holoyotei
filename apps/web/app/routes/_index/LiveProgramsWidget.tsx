@@ -1,0 +1,65 @@
+import { useTranslation } from "react-i18next";
+import { IoPlay } from "react-icons/io5";
+
+import { SectionTitle } from "../../components/SectionTitle";
+import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
+import type { Program, Talent } from "@holoyotei/db";
+
+export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
+    programs: (Program & { talent: Talent | null })[];
+}
+
+export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgramsWidgetProps) => {
+    const { t, i18n } = useTranslation();
+    return (
+        <div className={className} {...props}>
+            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400">
+                {t("feed.live")}
+            </SectionTitle>
+            {programs.length > 0 ? (
+                <div className=" mt-3 grid grid-cols-3 gap-3">
+                    {programs.map((program, i) => (
+                        <VideoItem
+                            key={i}
+                            className="mb-3"
+                            size="tall"
+                            url={program.url}
+                            title={program.title}
+                            thumbnail={program.thumbnail}
+                            talentName={
+                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                            }
+                            talentIcon={program.talent?.icon ?? ""}
+                            scheduledStartTime={new Date(program.scheduledStartTime)}
+                            actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
+                            actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
+                            viewers={program.concurrentViewers || program.viewCount || 0}
+                            duration={program.duration ?? undefined}
+                            topicId={program.topicId}
+                        />
+                    ))}
+                </div>
+            ) : (
+                <div className=" mt-4 p-4 flex border border-slate-200 bg-slate-50">
+                    <div className=" m-auto text-slate-500 text-sm font-bold">配信中の番組はありません</div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export const LiveProgramsWidgetSkeleton = ({ className }: { className?: string }) => {
+    const { t } = useTranslation();
+    return (
+        <div className={className}>
+            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400">
+                {t("feed.live")}
+            </SectionTitle>
+            <div className=" mt-3 grid grid-cols-3 gap-3">
+                {[...Array(6)].map((_, i) => (
+                    <TallVideoItemSkeleton key={i} />
+                ))}
+            </div>
+        </div>
+    );
+};

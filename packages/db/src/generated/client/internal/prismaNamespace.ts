@@ -87,12 +87,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 6.16.3
- * Query Engine version: bb420e667c1820a8c05a38023385f6cc7ef8e83a
+ * Prisma Client JS version: 6.17.0
+ * Query Engine version: c0aafc03b8ef6cdced8654b9a817999e02457d6a
  */
 export const prismaVersion: PrismaVersion = {
-  client: "6.16.3",
-  engine: "bb420e667c1820a8c05a38023385f6cc7ef8e83a"
+  client: "6.17.0",
+  engine: "c0aafc03b8ef6cdced8654b9a817999e02457d6a"
 }
 
 /**
@@ -391,7 +391,11 @@ export const ModelName = {
   Program: 'Program',
   YouTubeChannel: 'YouTubeChannel',
   Talent: 'Talent',
-  TalentGroup: 'TalentGroup'
+  TalentGroup: 'TalentGroup',
+  User: 'User',
+  WebPushSubscription: 'WebPushSubscription',
+  WebPushTopic: 'WebPushTopic',
+  FavoriteTalentsOnUsers: 'FavoriteTalentsOnUsers'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -407,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "program" | "youTubeChannel" | "talent" | "talentGroup"
+    modelProps: "program" | "youTubeChannel" | "talent" | "talentGroup" | "user" | "webPushSubscription" | "webPushTopic" | "favoriteTalentsOnUsers"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -707,6 +711,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    User: {
+      payload: Prisma.$UserPayload<ExtArgs>
+      fields: Prisma.UserFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        findFirst: {
+          args: Prisma.UserFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        findMany: {
+          args: Prisma.UserFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>[]
+        }
+        create: {
+          args: Prisma.UserCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        createMany: {
+          args: Prisma.UserCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>[]
+        }
+        delete: {
+          args: Prisma.UserDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        update: {
+          args: Prisma.UserUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
+        }
+        aggregate: {
+          args: Prisma.UserAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUser>
+        }
+        groupBy: {
+          args: Prisma.UserGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    WebPushSubscription: {
+      payload: Prisma.$WebPushSubscriptionPayload<ExtArgs>
+      fields: Prisma.WebPushSubscriptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebPushSubscriptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebPushSubscriptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        findFirst: {
+          args: Prisma.WebPushSubscriptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebPushSubscriptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        findMany: {
+          args: Prisma.WebPushSubscriptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>[]
+        }
+        create: {
+          args: Prisma.WebPushSubscriptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        createMany: {
+          args: Prisma.WebPushSubscriptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebPushSubscriptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>[]
+        }
+        delete: {
+          args: Prisma.WebPushSubscriptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        update: {
+          args: Prisma.WebPushSubscriptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebPushSubscriptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebPushSubscriptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebPushSubscriptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebPushSubscriptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushSubscriptionPayload>
+        }
+        aggregate: {
+          args: Prisma.WebPushSubscriptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebPushSubscription>
+        }
+        groupBy: {
+          args: Prisma.WebPushSubscriptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebPushSubscriptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebPushSubscriptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebPushSubscriptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WebPushTopic: {
+      payload: Prisma.$WebPushTopicPayload<ExtArgs>
+      fields: Prisma.WebPushTopicFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebPushTopicFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebPushTopicFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        findFirst: {
+          args: Prisma.WebPushTopicFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebPushTopicFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        findMany: {
+          args: Prisma.WebPushTopicFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>[]
+        }
+        create: {
+          args: Prisma.WebPushTopicCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        createMany: {
+          args: Prisma.WebPushTopicCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebPushTopicCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>[]
+        }
+        delete: {
+          args: Prisma.WebPushTopicDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        update: {
+          args: Prisma.WebPushTopicUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebPushTopicDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebPushTopicUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebPushTopicUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebPushTopicUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebPushTopicPayload>
+        }
+        aggregate: {
+          args: Prisma.WebPushTopicAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebPushTopic>
+        }
+        groupBy: {
+          args: Prisma.WebPushTopicGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebPushTopicGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebPushTopicCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebPushTopicCountAggregateOutputType> | number
+        }
+      }
+    }
+    FavoriteTalentsOnUsers: {
+      payload: Prisma.$FavoriteTalentsOnUsersPayload<ExtArgs>
+      fields: Prisma.FavoriteTalentsOnUsersFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FavoriteTalentsOnUsersFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FavoriteTalentsOnUsersFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        findFirst: {
+          args: Prisma.FavoriteTalentsOnUsersFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FavoriteTalentsOnUsersFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        findMany: {
+          args: Prisma.FavoriteTalentsOnUsersFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>[]
+        }
+        create: {
+          args: Prisma.FavoriteTalentsOnUsersCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        createMany: {
+          args: Prisma.FavoriteTalentsOnUsersCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FavoriteTalentsOnUsersCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>[]
+        }
+        delete: {
+          args: Prisma.FavoriteTalentsOnUsersDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        update: {
+          args: Prisma.FavoriteTalentsOnUsersUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        deleteMany: {
+          args: Prisma.FavoriteTalentsOnUsersDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FavoriteTalentsOnUsersUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FavoriteTalentsOnUsersUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>[]
+        }
+        upsert: {
+          args: Prisma.FavoriteTalentsOnUsersUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoriteTalentsOnUsersPayload>
+        }
+        aggregate: {
+          args: Prisma.FavoriteTalentsOnUsersAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFavoriteTalentsOnUsers>
+        }
+        groupBy: {
+          args: Prisma.FavoriteTalentsOnUsersGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FavoriteTalentsOnUsersGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FavoriteTalentsOnUsersCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FavoriteTalentsOnUsersCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -764,7 +1064,8 @@ export const ProgramScalarFieldEnum = {
   duration: 'duration',
   talentId: 'talentId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  topicId: 'topicId'
 } as const
 
 export type ProgramScalarFieldEnum = (typeof ProgramScalarFieldEnum)[keyof typeof ProgramScalarFieldEnum]
@@ -799,7 +1100,8 @@ export const TalentScalarFieldEnum = {
   isGraduated: 'isGraduated',
   isGroup: 'isGroup',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  topicId: 'topicId'
 } as const
 
 export type TalentScalarFieldEnum = (typeof TalentScalarFieldEnum)[keyof typeof TalentScalarFieldEnum]
@@ -814,6 +1116,56 @@ export const TalentGroupScalarFieldEnum = {
 } as const
 
 export type TalentGroupScalarFieldEnum = (typeof TalentGroupScalarFieldEnum)[keyof typeof TalentGroupScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  name: 'name',
+  icon: 'icon',
+  locale: 'locale',
+  theme: 'theme',
+  notificationGerira: 'notificationGerira',
+  notificationGeriraMode: 'notificationGeriraMode',
+  notificationMyoshiStartProgram: 'notificationMyoshiStartProgram',
+  notificationMyoshiCreateProgram: 'notificationMyoshiCreateProgram',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const WebPushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebPushSubscriptionScalarFieldEnum = (typeof WebPushSubscriptionScalarFieldEnum)[keyof typeof WebPushSubscriptionScalarFieldEnum]
+
+
+export const WebPushTopicScalarFieldEnum = {
+  id: 'id',
+  topic: 'topic',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebPushTopicScalarFieldEnum = (typeof WebPushTopicScalarFieldEnum)[keyof typeof WebPushTopicScalarFieldEnum]
+
+
+export const FavoriteTalentsOnUsersScalarFieldEnum = {
+  userId: 'userId',
+  talentId: 'talentId',
+  order: 'order'
+} as const
+
+export type FavoriteTalentsOnUsersScalarFieldEnum = (typeof FavoriteTalentsOnUsersScalarFieldEnum)[keyof typeof FavoriteTalentsOnUsersScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -999,6 +1351,10 @@ export type GlobalOmitConfig = {
   youTubeChannel?: Prisma.YouTubeChannelOmit
   talent?: Prisma.TalentOmit
   talentGroup?: Prisma.TalentGroupOmit
+  user?: Prisma.UserOmit
+  webPushSubscription?: Prisma.WebPushSubscriptionOmit
+  webPushTopic?: Prisma.WebPushTopicOmit
+  favoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersOmit
 }
 
 /* Types for Logging */

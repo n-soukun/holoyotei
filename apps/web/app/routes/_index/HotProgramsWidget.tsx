@@ -1,0 +1,43 @@
+import clsx from "clsx";
+import { useTranslation } from "react-i18next";
+import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
+import type { Program, Talent } from "@holoyotei/db";
+
+export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
+    programs: (Program & { talent: Talent | null })[];
+}
+
+export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
+    const { i18n } = useTranslation();
+    return (
+        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4", className)} {...props}>
+            {programs.slice(0, 3).map((program, i) => (
+                <VideoItem
+                    key={i}
+                    size="wide"
+                    url={program.url}
+                    title={program.title}
+                    thumbnail={program.thumbnail}
+                    talentName={i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""}
+                    talentIcon={program.talent?.icon ?? ""}
+                    scheduledStartTime={new Date(program.scheduledStartTime)}
+                    actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
+                    actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
+                    viewers={program.concurrentViewers || program.viewCount || 0}
+                    duration={program.duration ?? undefined}
+                    topicId={program.topicId}
+                />
+            ))}
+        </div>
+    );
+};
+
+export const HotProgramsWidgetSkeleton = ({ className }: { className?: string }) => {
+    return (
+        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4", className)}>
+            {[1, 2, 3].map((i) => (
+                <WideVideoItemSkeleton key={i} lineClamp="2" />
+            ))}
+        </div>
+    );
+};

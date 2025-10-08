@@ -36,3 +36,23 @@ export type Talent = Prisma.TalentModel
  * 
  */
 export type TalentGroup = Prisma.TalentGroupModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model WebPushSubscription
+ * 
+ */
+export type WebPushSubscription = Prisma.WebPushSubscriptionModel
+/**
+ * Model WebPushTopic
+ * 
+ */
+export type WebPushTopic = Prisma.WebPushTopicModel
+/**
+ * Model FavoriteTalentsOnUsers
+ * 
+ */
+export type FavoriteTalentsOnUsers = Prisma.FavoriteTalentsOnUsersModel

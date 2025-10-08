@@ -62,6 +62,7 @@ export type ProgramMinAggregateOutputType = {
   talentId: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  topicId: string | null
 }
 
 export type ProgramMaxAggregateOutputType = {
@@ -83,6 +84,7 @@ export type ProgramMaxAggregateOutputType = {
   talentId: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  topicId: string | null
 }
 
 export type ProgramCountAggregateOutputType = {
@@ -104,6 +106,7 @@ export type ProgramCountAggregateOutputType = {
   talentId: number
   createdAt: number
   updatedAt: number
+  topicId: number
   _all: number
 }
 
@@ -145,6 +148,7 @@ export type ProgramMinAggregateInputType = {
   talentId?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
 }
 
 export type ProgramMaxAggregateInputType = {
@@ -166,6 +170,7 @@ export type ProgramMaxAggregateInputType = {
   talentId?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
 }
 
 export type ProgramCountAggregateInputType = {
@@ -187,6 +192,7 @@ export type ProgramCountAggregateInputType = {
   talentId?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
   _all?: true
 }
 
@@ -295,6 +301,7 @@ export type ProgramGroupByOutputType = {
   talentId: number | null
   createdAt: Date
   updatedAt: Date
+  topicId: string | null
   _count: ProgramCountAggregateOutputType | null
   _avg: ProgramAvgAggregateOutputType | null
   _sum: ProgramSumAggregateOutputType | null
@@ -339,6 +346,8 @@ export type ProgramWhereInput = {
   talentId?: Prisma.IntNullableFilter<"Program"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Program"> | string | null
+  topic?: Prisma.XOR<Prisma.WebPushTopicNullableScalarRelationFilter, Prisma.WebPushTopicWhereInput> | null
   talent?: Prisma.XOR<Prisma.TalentNullableScalarRelationFilter, Prisma.TalentWhereInput> | null
   colaboTalents?: Prisma.TalentListRelationFilter
 }
@@ -362,6 +371,8 @@ export type ProgramOrderByWithRelationInput = {
   talentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  topic?: Prisma.WebPushTopicOrderByWithRelationInput
   talent?: Prisma.TalentOrderByWithRelationInput
   colaboTalents?: Prisma.TalentOrderByRelationAggregateInput
 }
@@ -388,6 +399,8 @@ export type ProgramWhereUniqueInput = Prisma.AtLeast<{
   talentId?: Prisma.IntNullableFilter<"Program"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Program"> | string | null
+  topic?: Prisma.XOR<Prisma.WebPushTopicNullableScalarRelationFilter, Prisma.WebPushTopicWhereInput> | null
   talent?: Prisma.XOR<Prisma.TalentNullableScalarRelationFilter, Prisma.TalentWhereInput> | null
   colaboTalents?: Prisma.TalentListRelationFilter
 }, "id" | "videoId">
@@ -411,6 +424,7 @@ export type ProgramOrderByWithAggregationInput = {
   talentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProgramCountOrderByAggregateInput
   _avg?: Prisma.ProgramAvgOrderByAggregateInput
   _max?: Prisma.ProgramMaxOrderByAggregateInput
@@ -440,6 +454,7 @@ export type ProgramScalarWhereWithAggregatesInput = {
   talentId?: Prisma.IntNullableWithAggregatesFilter<"Program"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Program"> | Date | string
+  topicId?: Prisma.StringNullableWithAggregatesFilter<"Program"> | string | null
 }
 
 export type ProgramCreateInput = {
@@ -459,6 +474,7 @@ export type ProgramCreateInput = {
   duration?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutProgramInput
   talent?: Prisma.TalentCreateNestedOneWithoutProgramsInput
   colaboTalents?: Prisma.TalentCreateNestedManyWithoutColaboProgramsInput
 }
@@ -482,6 +498,7 @@ export type ProgramUncheckedCreateInput = {
   talentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   colaboTalents?: Prisma.TalentUncheckedCreateNestedManyWithoutColaboProgramsInput
 }
 
@@ -502,6 +519,7 @@ export type ProgramUpdateInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutProgramNestedInput
   talent?: Prisma.TalentUpdateOneWithoutProgramsNestedInput
   colaboTalents?: Prisma.TalentUpdateManyWithoutColaboProgramsNestedInput
 }
@@ -525,6 +543,7 @@ export type ProgramUncheckedUpdateInput = {
   talentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colaboTalents?: Prisma.TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput
 }
 
@@ -547,6 +566,7 @@ export type ProgramCreateManyInput = {
   talentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
 }
 
 export type ProgramUpdateManyMutationInput = {
@@ -587,6 +607,7 @@ export type ProgramUncheckedUpdateManyInput = {
   talentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramCountOrderByAggregateInput = {
@@ -608,6 +629,7 @@ export type ProgramCountOrderByAggregateInput = {
   talentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type ProgramAvgOrderByAggregateInput = {
@@ -638,6 +660,7 @@ export type ProgramMaxOrderByAggregateInput = {
   talentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type ProgramMinOrderByAggregateInput = {
@@ -659,6 +682,7 @@ export type ProgramMinOrderByAggregateInput = {
   talentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type ProgramSumOrderByAggregateInput = {
@@ -706,6 +730,10 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type ProgramCreateNestedManyWithoutTalentInput = {
@@ -788,6 +816,48 @@ export type ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput = {
   deleteMany?: Prisma.ProgramScalarWhereInput | Prisma.ProgramScalarWhereInput[]
 }
 
+export type ProgramCreateNestedManyWithoutTopicInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput> | Prisma.ProgramCreateWithoutTopicInput[] | Prisma.ProgramUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutTopicInput | Prisma.ProgramCreateOrConnectWithoutTopicInput[]
+  createMany?: Prisma.ProgramCreateManyTopicInputEnvelope
+  connect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+}
+
+export type ProgramUncheckedCreateNestedManyWithoutTopicInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput> | Prisma.ProgramCreateWithoutTopicInput[] | Prisma.ProgramUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutTopicInput | Prisma.ProgramCreateOrConnectWithoutTopicInput[]
+  createMany?: Prisma.ProgramCreateManyTopicInputEnvelope
+  connect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+}
+
+export type ProgramUpdateManyWithoutTopicNestedInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput> | Prisma.ProgramCreateWithoutTopicInput[] | Prisma.ProgramUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutTopicInput | Prisma.ProgramCreateOrConnectWithoutTopicInput[]
+  upsert?: Prisma.ProgramUpsertWithWhereUniqueWithoutTopicInput | Prisma.ProgramUpsertWithWhereUniqueWithoutTopicInput[]
+  createMany?: Prisma.ProgramCreateManyTopicInputEnvelope
+  set?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  disconnect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  delete?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  connect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  update?: Prisma.ProgramUpdateWithWhereUniqueWithoutTopicInput | Prisma.ProgramUpdateWithWhereUniqueWithoutTopicInput[]
+  updateMany?: Prisma.ProgramUpdateManyWithWhereWithoutTopicInput | Prisma.ProgramUpdateManyWithWhereWithoutTopicInput[]
+  deleteMany?: Prisma.ProgramScalarWhereInput | Prisma.ProgramScalarWhereInput[]
+}
+
+export type ProgramUncheckedUpdateManyWithoutTopicNestedInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput> | Prisma.ProgramCreateWithoutTopicInput[] | Prisma.ProgramUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutTopicInput | Prisma.ProgramCreateOrConnectWithoutTopicInput[]
+  upsert?: Prisma.ProgramUpsertWithWhereUniqueWithoutTopicInput | Prisma.ProgramUpsertWithWhereUniqueWithoutTopicInput[]
+  createMany?: Prisma.ProgramCreateManyTopicInputEnvelope
+  set?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  disconnect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  delete?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  connect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
+  update?: Prisma.ProgramUpdateWithWhereUniqueWithoutTopicInput | Prisma.ProgramUpdateWithWhereUniqueWithoutTopicInput[]
+  updateMany?: Prisma.ProgramUpdateManyWithWhereWithoutTopicInput | Prisma.ProgramUpdateManyWithWhereWithoutTopicInput[]
+  deleteMany?: Prisma.ProgramScalarWhereInput | Prisma.ProgramScalarWhereInput[]
+}
+
 export type ProgramCreateWithoutTalentInput = {
   videoId: string
   title: string
@@ -805,6 +875,7 @@ export type ProgramCreateWithoutTalentInput = {
   duration?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutProgramInput
   colaboTalents?: Prisma.TalentCreateNestedManyWithoutColaboProgramsInput
 }
 
@@ -826,6 +897,7 @@ export type ProgramUncheckedCreateWithoutTalentInput = {
   duration?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   colaboTalents?: Prisma.TalentUncheckedCreateNestedManyWithoutColaboProgramsInput
 }
 
@@ -856,6 +928,7 @@ export type ProgramCreateWithoutColaboTalentsInput = {
   duration?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutProgramInput
   talent?: Prisma.TalentCreateNestedOneWithoutProgramsInput
 }
 
@@ -878,6 +951,7 @@ export type ProgramUncheckedCreateWithoutColaboTalentsInput = {
   talentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
 }
 
 export type ProgramCreateOrConnectWithoutColaboTalentsInput = {
@@ -923,6 +997,7 @@ export type ProgramScalarWhereInput = {
   talentId?: Prisma.IntNullableFilter<"Program"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Program"> | string | null
 }
 
 export type ProgramUpsertWithWhereUniqueWithoutColaboTalentsInput = {
@@ -939,6 +1014,75 @@ export type ProgramUpdateWithWhereUniqueWithoutColaboTalentsInput = {
 export type ProgramUpdateManyWithWhereWithoutColaboTalentsInput = {
   where: Prisma.ProgramScalarWhereInput
   data: Prisma.XOR<Prisma.ProgramUpdateManyMutationInput, Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsInput>
+}
+
+export type ProgramCreateWithoutTopicInput = {
+  videoId: string
+  title: string
+  description: string
+  url: string
+  thumbnail: string
+  status: number
+  platform: string
+  scheduledStartTime: Date | string
+  scheduledEndTime?: Date | string | null
+  actualStartTime?: Date | string | null
+  actualEndTime?: Date | string | null
+  concurrentViewers?: number | null
+  viewCount?: number | null
+  duration?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  talent?: Prisma.TalentCreateNestedOneWithoutProgramsInput
+  colaboTalents?: Prisma.TalentCreateNestedManyWithoutColaboProgramsInput
+}
+
+export type ProgramUncheckedCreateWithoutTopicInput = {
+  id?: number
+  videoId: string
+  title: string
+  description: string
+  url: string
+  thumbnail: string
+  status: number
+  platform: string
+  scheduledStartTime: Date | string
+  scheduledEndTime?: Date | string | null
+  actualStartTime?: Date | string | null
+  actualEndTime?: Date | string | null
+  concurrentViewers?: number | null
+  viewCount?: number | null
+  duration?: number | null
+  talentId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  colaboTalents?: Prisma.TalentUncheckedCreateNestedManyWithoutColaboProgramsInput
+}
+
+export type ProgramCreateOrConnectWithoutTopicInput = {
+  where: Prisma.ProgramWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput>
+}
+
+export type ProgramCreateManyTopicInputEnvelope = {
+  data: Prisma.ProgramCreateManyTopicInput | Prisma.ProgramCreateManyTopicInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProgramUpsertWithWhereUniqueWithoutTopicInput = {
+  where: Prisma.ProgramWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProgramUpdateWithoutTopicInput, Prisma.ProgramUncheckedUpdateWithoutTopicInput>
+  create: Prisma.XOR<Prisma.ProgramCreateWithoutTopicInput, Prisma.ProgramUncheckedCreateWithoutTopicInput>
+}
+
+export type ProgramUpdateWithWhereUniqueWithoutTopicInput = {
+  where: Prisma.ProgramWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProgramUpdateWithoutTopicInput, Prisma.ProgramUncheckedUpdateWithoutTopicInput>
+}
+
+export type ProgramUpdateManyWithWhereWithoutTopicInput = {
+  where: Prisma.ProgramScalarWhereInput
+  data: Prisma.XOR<Prisma.ProgramUpdateManyMutationInput, Prisma.ProgramUncheckedUpdateManyWithoutTopicInput>
 }
 
 export type ProgramCreateManyTalentInput = {
@@ -959,6 +1103,7 @@ export type ProgramCreateManyTalentInput = {
   duration?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
 }
 
 export type ProgramUpdateWithoutTalentInput = {
@@ -978,6 +1123,7 @@ export type ProgramUpdateWithoutTalentInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutProgramNestedInput
   colaboTalents?: Prisma.TalentUpdateManyWithoutColaboProgramsNestedInput
 }
 
@@ -999,6 +1145,7 @@ export type ProgramUncheckedUpdateWithoutTalentInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colaboTalents?: Prisma.TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput
 }
 
@@ -1020,6 +1167,7 @@ export type ProgramUncheckedUpdateManyWithoutTalentInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramUpdateWithoutColaboTalentsInput = {
@@ -1039,6 +1187,7 @@ export type ProgramUpdateWithoutColaboTalentsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutProgramNestedInput
   talent?: Prisma.TalentUpdateOneWithoutProgramsNestedInput
 }
 
@@ -1061,9 +1210,96 @@ export type ProgramUncheckedUpdateWithoutColaboTalentsInput = {
   talentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramUncheckedUpdateManyWithoutColaboTalentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  videoId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.IntFieldUpdateOperationsInput | number
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledStartTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduledEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualStartTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  concurrentViewers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  talentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ProgramCreateManyTopicInput = {
+  id?: number
+  videoId: string
+  title: string
+  description: string
+  url: string
+  thumbnail: string
+  status: number
+  platform: string
+  scheduledStartTime: Date | string
+  scheduledEndTime?: Date | string | null
+  actualStartTime?: Date | string | null
+  actualEndTime?: Date | string | null
+  concurrentViewers?: number | null
+  viewCount?: number | null
+  duration?: number | null
+  talentId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProgramUpdateWithoutTopicInput = {
+  videoId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.IntFieldUpdateOperationsInput | number
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledStartTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduledEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualStartTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  concurrentViewers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  talent?: Prisma.TalentUpdateOneWithoutProgramsNestedInput
+  colaboTalents?: Prisma.TalentUpdateManyWithoutColaboProgramsNestedInput
+}
+
+export type ProgramUncheckedUpdateWithoutTopicInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  videoId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.IntFieldUpdateOperationsInput | number
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledStartTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduledEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualStartTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actualEndTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  concurrentViewers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  talentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  colaboTalents?: Prisma.TalentUncheckedUpdateManyWithoutColaboProgramsNestedInput
+}
+
+export type ProgramUncheckedUpdateManyWithoutTopicInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   videoId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1134,6 +1370,8 @@ export type ProgramSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   talentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
   colaboTalents?: boolean | Prisma.Program$colaboTalentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramCountOutputTypeDefaultArgs<ExtArgs>
@@ -1158,6 +1396,8 @@ export type ProgramSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   talentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
 }, ExtArgs["result"]["program"]>
 
@@ -1180,6 +1420,8 @@ export type ProgramSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   talentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
 }, ExtArgs["result"]["program"]>
 
@@ -1202,24 +1444,29 @@ export type ProgramSelectScalar = {
   talentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
 }
 
-export type ProgramOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "videoId" | "title" | "description" | "url" | "thumbnail" | "status" | "platform" | "scheduledStartTime" | "scheduledEndTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount" | "duration" | "talentId" | "createdAt" | "updatedAt", ExtArgs["result"]["program"]>
+export type ProgramOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "videoId" | "title" | "description" | "url" | "thumbnail" | "status" | "platform" | "scheduledStartTime" | "scheduledEndTime" | "actualStartTime" | "actualEndTime" | "concurrentViewers" | "viewCount" | "duration" | "talentId" | "createdAt" | "updatedAt" | "topicId", ExtArgs["result"]["program"]>
 export type ProgramInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
   colaboTalents?: boolean | Prisma.Program$colaboTalentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProgramIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
 }
 export type ProgramIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Program$topicArgs<ExtArgs>
   talent?: boolean | Prisma.Program$talentArgs<ExtArgs>
 }
 
 export type $ProgramPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Program"
   objects: {
+    topic: Prisma.$WebPushTopicPayload<ExtArgs> | null
     talent: Prisma.$TalentPayload<ExtArgs> | null
     colaboTalents: Prisma.$TalentPayload<ExtArgs>[]
   }
@@ -1242,6 +1489,7 @@ export type $ProgramPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     talentId: number | null
     createdAt: Date
     updatedAt: Date
+    topicId: string | null
   }, ExtArgs["result"]["program"]>
   composites: {}
 }
@@ -1636,6 +1884,7 @@ readonly fields: ProgramFieldRefs;
  */
 export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  topic<T extends Prisma.Program$topicArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Program$topicArgs<ExtArgs>>): Prisma.Prisma__WebPushTopicClient<runtime.Types.Result.GetResult<Prisma.$WebPushTopicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   talent<T extends Prisma.Program$talentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Program$talentArgs<ExtArgs>>): Prisma.Prisma__TalentClient<runtime.Types.Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   colaboTalents<T extends Prisma.Program$colaboTalentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Program$colaboTalentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1685,6 +1934,7 @@ export interface ProgramFieldRefs {
   readonly talentId: Prisma.FieldRef<"Program", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Program", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Program", 'DateTime'>
+  readonly topicId: Prisma.FieldRef<"Program", 'String'>
 }
     
 
@@ -2078,6 +2328,25 @@ export type ProgramDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Programs to delete.
    */
   limit?: number
+}
+
+/**
+ * Program.topic
+ */
+export type Program$topicArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebPushTopic
+   */
+  select?: Prisma.WebPushTopicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebPushTopic
+   */
+  omit?: Prisma.WebPushTopicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebPushTopicInclude<ExtArgs> | null
+  where?: Prisma.WebPushTopicWhereInput
 }
 
 /**

@@ -21,7 +21,7 @@
 
         // Stricter Typechecking Options
         "noUncheckedIndexedAccess": true,
-        "exactOptionalPropertyTypes": true,
+        "exactOptionalPropertyTypes": false,
 
         // Style Options
         // "noImplicitReturns": true,
@@ -33,6 +33,7 @@
 
         // Recommended Options
         "strict": true,
+        "strictNullChecks": true,
         "jsx": "react-jsx",
         "verbatimModuleSyntax": true,
         "isolatedModules": true,

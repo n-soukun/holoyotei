@@ -47,6 +47,7 @@ export type TalentMinAggregateOutputType = {
   isGroup: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  topicId: string | null
 }
 
 export type TalentMaxAggregateOutputType = {
@@ -61,6 +62,7 @@ export type TalentMaxAggregateOutputType = {
   isGroup: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  topicId: string | null
 }
 
 export type TalentCountAggregateOutputType = {
@@ -75,6 +77,7 @@ export type TalentCountAggregateOutputType = {
   isGroup: number
   createdAt: number
   updatedAt: number
+  topicId: number
   _all: number
 }
 
@@ -101,6 +104,7 @@ export type TalentMinAggregateInputType = {
   isGroup?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
 }
 
 export type TalentMaxAggregateInputType = {
@@ -115,6 +119,7 @@ export type TalentMaxAggregateInputType = {
   isGroup?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
 }
 
 export type TalentCountAggregateInputType = {
@@ -129,6 +134,7 @@ export type TalentCountAggregateInputType = {
   isGroup?: true
   createdAt?: true
   updatedAt?: true
+  topicId?: true
   _all?: true
 }
 
@@ -230,6 +236,7 @@ export type TalentGroupByOutputType = {
   isGroup: boolean
   createdAt: Date
   updatedAt: Date
+  topicId: string | null
   _count: TalentCountAggregateOutputType | null
   _avg: TalentAvgAggregateOutputType | null
   _sum: TalentSumAggregateOutputType | null
@@ -267,10 +274,13 @@ export type TalentWhereInput = {
   isGroup?: Prisma.BoolFilter<"Talent"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Talent"> | string | null
+  topic?: Prisma.XOR<Prisma.WebPushTopicNullableScalarRelationFilter, Prisma.WebPushTopicWhereInput> | null
   ytChannels?: Prisma.YouTubeChannelListRelationFilter
   programs?: Prisma.ProgramListRelationFilter
   colaboPrograms?: Prisma.ProgramListRelationFilter
   talentGroups?: Prisma.TalentGroupListRelationFilter
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersListRelationFilter
 }
 
 export type TalentOrderByWithRelationInput = {
@@ -285,10 +295,13 @@ export type TalentOrderByWithRelationInput = {
   isGroup?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  topic?: Prisma.WebPushTopicOrderByWithRelationInput
   ytChannels?: Prisma.YouTubeChannelOrderByRelationAggregateInput
   programs?: Prisma.ProgramOrderByRelationAggregateInput
   colaboPrograms?: Prisma.ProgramOrderByRelationAggregateInput
   talentGroups?: Prisma.TalentGroupOrderByRelationAggregateInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersOrderByRelationAggregateInput
 }
 
 export type TalentWhereUniqueInput = Prisma.AtLeast<{
@@ -306,10 +319,13 @@ export type TalentWhereUniqueInput = Prisma.AtLeast<{
   isGroup?: Prisma.BoolFilter<"Talent"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Talent"> | string | null
+  topic?: Prisma.XOR<Prisma.WebPushTopicNullableScalarRelationFilter, Prisma.WebPushTopicWhereInput> | null
   ytChannels?: Prisma.YouTubeChannelListRelationFilter
   programs?: Prisma.ProgramListRelationFilter
   colaboPrograms?: Prisma.ProgramListRelationFilter
   talentGroups?: Prisma.TalentGroupListRelationFilter
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersListRelationFilter
 }, "id" | "nameJp" | "nameEn">
 
 export type TalentOrderByWithAggregationInput = {
@@ -324,6 +340,7 @@ export type TalentOrderByWithAggregationInput = {
   isGroup?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TalentCountOrderByAggregateInput
   _avg?: Prisma.TalentAvgOrderByAggregateInput
   _max?: Prisma.TalentMaxOrderByAggregateInput
@@ -346,6 +363,7 @@ export type TalentScalarWhereWithAggregatesInput = {
   isGroup?: Prisma.BoolWithAggregatesFilter<"Talent"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Talent"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Talent"> | Date | string
+  topicId?: Prisma.StringNullableWithAggregatesFilter<"Talent"> | string | null
 }
 
 export type TalentCreateInput = {
@@ -359,10 +377,12 @@ export type TalentCreateInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
   ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUncheckedCreateInput = {
@@ -377,10 +397,12 @@ export type TalentUncheckedCreateInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUpdateInput = {
@@ -394,10 +416,12 @@ export type TalentUpdateInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
   ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateInput = {
@@ -412,10 +436,12 @@ export type TalentUncheckedUpdateInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentCreateManyInput = {
@@ -430,6 +456,7 @@ export type TalentCreateManyInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
 }
 
 export type TalentUpdateManyMutationInput = {
@@ -457,6 +484,7 @@ export type TalentUncheckedUpdateManyInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TalentNullableScalarRelationFilter = {
@@ -486,6 +514,7 @@ export type TalentCountOrderByAggregateInput = {
   isGroup?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type TalentAvgOrderByAggregateInput = {
@@ -505,6 +534,7 @@ export type TalentMaxOrderByAggregateInput = {
   isGroup?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type TalentMinOrderByAggregateInput = {
@@ -519,11 +549,17 @@ export type TalentMinOrderByAggregateInput = {
   isGroup?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  topicId?: Prisma.SortOrder
 }
 
 export type TalentSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   youtubeSubscribers?: Prisma.SortOrder
+}
+
+export type TalentScalarRelationFilter = {
+  is?: Prisma.TalentWhereInput
+  isNot?: Prisma.TalentWhereInput
 }
 
 export type TalentCreateNestedOneWithoutProgramsInput = {
@@ -638,6 +674,62 @@ export type TalentUncheckedUpdateManyWithoutTalentGroupsNestedInput = {
   deleteMany?: Prisma.TalentScalarWhereInput | Prisma.TalentScalarWhereInput[]
 }
 
+export type TalentCreateNestedManyWithoutTopicInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput> | Prisma.TalentCreateWithoutTopicInput[] | Prisma.TalentUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutTopicInput | Prisma.TalentCreateOrConnectWithoutTopicInput[]
+  createMany?: Prisma.TalentCreateManyTopicInputEnvelope
+  connect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+}
+
+export type TalentUncheckedCreateNestedManyWithoutTopicInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput> | Prisma.TalentCreateWithoutTopicInput[] | Prisma.TalentUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutTopicInput | Prisma.TalentCreateOrConnectWithoutTopicInput[]
+  createMany?: Prisma.TalentCreateManyTopicInputEnvelope
+  connect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+}
+
+export type TalentUpdateManyWithoutTopicNestedInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput> | Prisma.TalentCreateWithoutTopicInput[] | Prisma.TalentUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutTopicInput | Prisma.TalentCreateOrConnectWithoutTopicInput[]
+  upsert?: Prisma.TalentUpsertWithWhereUniqueWithoutTopicInput | Prisma.TalentUpsertWithWhereUniqueWithoutTopicInput[]
+  createMany?: Prisma.TalentCreateManyTopicInputEnvelope
+  set?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  disconnect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  delete?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  connect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  update?: Prisma.TalentUpdateWithWhereUniqueWithoutTopicInput | Prisma.TalentUpdateWithWhereUniqueWithoutTopicInput[]
+  updateMany?: Prisma.TalentUpdateManyWithWhereWithoutTopicInput | Prisma.TalentUpdateManyWithWhereWithoutTopicInput[]
+  deleteMany?: Prisma.TalentScalarWhereInput | Prisma.TalentScalarWhereInput[]
+}
+
+export type TalentUncheckedUpdateManyWithoutTopicNestedInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput> | Prisma.TalentCreateWithoutTopicInput[] | Prisma.TalentUncheckedCreateWithoutTopicInput[]
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutTopicInput | Prisma.TalentCreateOrConnectWithoutTopicInput[]
+  upsert?: Prisma.TalentUpsertWithWhereUniqueWithoutTopicInput | Prisma.TalentUpsertWithWhereUniqueWithoutTopicInput[]
+  createMany?: Prisma.TalentCreateManyTopicInputEnvelope
+  set?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  disconnect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  delete?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  connect?: Prisma.TalentWhereUniqueInput | Prisma.TalentWhereUniqueInput[]
+  update?: Prisma.TalentUpdateWithWhereUniqueWithoutTopicInput | Prisma.TalentUpdateWithWhereUniqueWithoutTopicInput[]
+  updateMany?: Prisma.TalentUpdateManyWithWhereWithoutTopicInput | Prisma.TalentUpdateManyWithWhereWithoutTopicInput[]
+  deleteMany?: Prisma.TalentScalarWhereInput | Prisma.TalentScalarWhereInput[]
+}
+
+export type TalentCreateNestedOneWithoutFavoriteTalentsOnUsersInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedCreateWithoutFavoriteTalentsOnUsersInput>
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutFavoriteTalentsOnUsersInput
+  connect?: Prisma.TalentWhereUniqueInput
+}
+
+export type TalentUpdateOneRequiredWithoutFavoriteTalentsOnUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.TalentCreateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedCreateWithoutFavoriteTalentsOnUsersInput>
+  connectOrCreate?: Prisma.TalentCreateOrConnectWithoutFavoriteTalentsOnUsersInput
+  upsert?: Prisma.TalentUpsertWithoutFavoriteTalentsOnUsersInput
+  connect?: Prisma.TalentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TalentUpdateToOneWithWhereWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUpdateWithoutFavoriteTalentsOnUsersInput>, Prisma.TalentUncheckedUpdateWithoutFavoriteTalentsOnUsersInput>
+}
+
 export type TalentCreateWithoutProgramsInput = {
   nameJp: string
   nameEn: string
@@ -649,9 +741,11 @@ export type TalentCreateWithoutProgramsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
   ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUncheckedCreateWithoutProgramsInput = {
@@ -666,9 +760,11 @@ export type TalentUncheckedCreateWithoutProgramsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
 }
 
 export type TalentCreateOrConnectWithoutProgramsInput = {
@@ -687,9 +783,11 @@ export type TalentCreateWithoutColaboProgramsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
   ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
   talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUncheckedCreateWithoutColaboProgramsInput = {
@@ -704,9 +802,11 @@ export type TalentUncheckedCreateWithoutColaboProgramsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
   talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
 }
 
 export type TalentCreateOrConnectWithoutColaboProgramsInput = {
@@ -736,9 +836,11 @@ export type TalentUpdateWithoutProgramsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
   ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateWithoutProgramsInput = {
@@ -753,9 +855,11 @@ export type TalentUncheckedUpdateWithoutProgramsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUpsertWithWhereUniqueWithoutColaboProgramsInput = {
@@ -789,6 +893,7 @@ export type TalentScalarWhereInput = {
   isGroup?: Prisma.BoolFilter<"Talent"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Talent"> | Date | string
+  topicId?: Prisma.StringNullableFilter<"Talent"> | string | null
 }
 
 export type TalentCreateWithoutYtChannelsInput = {
@@ -802,9 +907,11 @@ export type TalentCreateWithoutYtChannelsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
   programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUncheckedCreateWithoutYtChannelsInput = {
@@ -819,9 +926,11 @@ export type TalentUncheckedCreateWithoutYtChannelsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
   talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
 }
 
 export type TalentCreateOrConnectWithoutYtChannelsInput = {
@@ -851,9 +960,11 @@ export type TalentUpdateWithoutYtChannelsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateWithoutYtChannelsInput = {
@@ -868,9 +979,11 @@ export type TalentUncheckedUpdateWithoutYtChannelsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
   talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentCreateWithoutTalentGroupsInput = {
@@ -884,9 +997,11 @@ export type TalentCreateWithoutTalentGroupsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
   ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
 }
 
 export type TalentUncheckedCreateWithoutTalentGroupsInput = {
@@ -901,9 +1016,11 @@ export type TalentUncheckedCreateWithoutTalentGroupsInput = {
   isGroup?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  topicId?: string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
   colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
 }
 
 export type TalentCreateOrConnectWithoutTalentGroupsInput = {
@@ -927,6 +1044,159 @@ export type TalentUpdateManyWithWhereWithoutTalentGroupsInput = {
   data: Prisma.XOR<Prisma.TalentUpdateManyMutationInput, Prisma.TalentUncheckedUpdateManyWithoutTalentGroupsInput>
 }
 
+export type TalentCreateWithoutTopicInput = {
+  nameJp: string
+  nameEn: string
+  birthday: Date | string
+  debut: Date | string
+  icon: string
+  youtubeSubscribers?: number
+  isGraduated?: boolean
+  isGroup?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
+  programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
+  colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
+  talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersCreateNestedManyWithoutTalentInput
+}
+
+export type TalentUncheckedCreateWithoutTopicInput = {
+  id?: number
+  nameJp: string
+  nameEn: string
+  birthday: Date | string
+  debut: Date | string
+  icon: string
+  youtubeSubscribers?: number
+  isGraduated?: boolean
+  isGroup?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
+  programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
+  colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
+  talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedCreateNestedManyWithoutTalentInput
+}
+
+export type TalentCreateOrConnectWithoutTopicInput = {
+  where: Prisma.TalentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput>
+}
+
+export type TalentCreateManyTopicInputEnvelope = {
+  data: Prisma.TalentCreateManyTopicInput | Prisma.TalentCreateManyTopicInput[]
+  skipDuplicates?: boolean
+}
+
+export type TalentUpsertWithWhereUniqueWithoutTopicInput = {
+  where: Prisma.TalentWhereUniqueInput
+  update: Prisma.XOR<Prisma.TalentUpdateWithoutTopicInput, Prisma.TalentUncheckedUpdateWithoutTopicInput>
+  create: Prisma.XOR<Prisma.TalentCreateWithoutTopicInput, Prisma.TalentUncheckedCreateWithoutTopicInput>
+}
+
+export type TalentUpdateWithWhereUniqueWithoutTopicInput = {
+  where: Prisma.TalentWhereUniqueInput
+  data: Prisma.XOR<Prisma.TalentUpdateWithoutTopicInput, Prisma.TalentUncheckedUpdateWithoutTopicInput>
+}
+
+export type TalentUpdateManyWithWhereWithoutTopicInput = {
+  where: Prisma.TalentScalarWhereInput
+  data: Prisma.XOR<Prisma.TalentUpdateManyMutationInput, Prisma.TalentUncheckedUpdateManyWithoutTopicInput>
+}
+
+export type TalentCreateWithoutFavoriteTalentsOnUsersInput = {
+  nameJp: string
+  nameEn: string
+  birthday: Date | string
+  debut: Date | string
+  icon: string
+  youtubeSubscribers?: number
+  isGraduated?: boolean
+  isGroup?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  topic?: Prisma.WebPushTopicCreateNestedOneWithoutTalentInput
+  ytChannels?: Prisma.YouTubeChannelCreateNestedManyWithoutTalentInput
+  programs?: Prisma.ProgramCreateNestedManyWithoutTalentInput
+  colaboPrograms?: Prisma.ProgramCreateNestedManyWithoutColaboTalentsInput
+  talentGroups?: Prisma.TalentGroupCreateNestedManyWithoutTalentsInput
+}
+
+export type TalentUncheckedCreateWithoutFavoriteTalentsOnUsersInput = {
+  id?: number
+  nameJp: string
+  nameEn: string
+  birthday: Date | string
+  debut: Date | string
+  icon: string
+  youtubeSubscribers?: number
+  isGraduated?: boolean
+  isGroup?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  topicId?: string | null
+  ytChannels?: Prisma.YouTubeChannelUncheckedCreateNestedManyWithoutTalentInput
+  programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutTalentInput
+  colaboPrograms?: Prisma.ProgramUncheckedCreateNestedManyWithoutColaboTalentsInput
+  talentGroups?: Prisma.TalentGroupUncheckedCreateNestedManyWithoutTalentsInput
+}
+
+export type TalentCreateOrConnectWithoutFavoriteTalentsOnUsersInput = {
+  where: Prisma.TalentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TalentCreateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedCreateWithoutFavoriteTalentsOnUsersInput>
+}
+
+export type TalentUpsertWithoutFavoriteTalentsOnUsersInput = {
+  update: Prisma.XOR<Prisma.TalentUpdateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedUpdateWithoutFavoriteTalentsOnUsersInput>
+  create: Prisma.XOR<Prisma.TalentCreateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedCreateWithoutFavoriteTalentsOnUsersInput>
+  where?: Prisma.TalentWhereInput
+}
+
+export type TalentUpdateToOneWithWhereWithoutFavoriteTalentsOnUsersInput = {
+  where?: Prisma.TalentWhereInput
+  data: Prisma.XOR<Prisma.TalentUpdateWithoutFavoriteTalentsOnUsersInput, Prisma.TalentUncheckedUpdateWithoutFavoriteTalentsOnUsersInput>
+}
+
+export type TalentUpdateWithoutFavoriteTalentsOnUsersInput = {
+  nameJp?: Prisma.StringFieldUpdateOperationsInput | string
+  nameEn?: Prisma.StringFieldUpdateOperationsInput | string
+  birthday?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debut?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  youtubeSubscribers?: Prisma.IntFieldUpdateOperationsInput | number
+  isGraduated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
+  ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
+  programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
+  colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
+  talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+}
+
+export type TalentUncheckedUpdateWithoutFavoriteTalentsOnUsersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nameJp?: Prisma.StringFieldUpdateOperationsInput | string
+  nameEn?: Prisma.StringFieldUpdateOperationsInput | string
+  birthday?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debut?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  youtubeSubscribers?: Prisma.IntFieldUpdateOperationsInput | number
+  isGraduated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
+  programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
+  colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
+  talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+}
+
 export type TalentUpdateWithoutColaboProgramsInput = {
   nameJp?: Prisma.StringFieldUpdateOperationsInput | string
   nameEn?: Prisma.StringFieldUpdateOperationsInput | string
@@ -938,9 +1208,11 @@ export type TalentUpdateWithoutColaboProgramsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
   ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
   talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateWithoutColaboProgramsInput = {
@@ -955,9 +1227,11 @@ export type TalentUncheckedUpdateWithoutColaboProgramsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
   talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateManyWithoutColaboProgramsInput = {
@@ -972,6 +1246,7 @@ export type TalentUncheckedUpdateManyWithoutColaboProgramsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TalentUpdateWithoutTalentGroupsInput = {
@@ -985,9 +1260,11 @@ export type TalentUpdateWithoutTalentGroupsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topic?: Prisma.WebPushTopicUpdateOneWithoutTalentNestedInput
   ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateWithoutTalentGroupsInput = {
@@ -1002,12 +1279,80 @@ export type TalentUncheckedUpdateWithoutTalentGroupsInput = {
   isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
   colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
 }
 
 export type TalentUncheckedUpdateManyWithoutTalentGroupsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nameJp?: Prisma.StringFieldUpdateOperationsInput | string
+  nameEn?: Prisma.StringFieldUpdateOperationsInput | string
+  birthday?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debut?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  youtubeSubscribers?: Prisma.IntFieldUpdateOperationsInput | number
+  isGraduated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  topicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TalentCreateManyTopicInput = {
+  id?: number
+  nameJp: string
+  nameEn: string
+  birthday: Date | string
+  debut: Date | string
+  icon: string
+  youtubeSubscribers?: number
+  isGraduated?: boolean
+  isGroup?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TalentUpdateWithoutTopicInput = {
+  nameJp?: Prisma.StringFieldUpdateOperationsInput | string
+  nameEn?: Prisma.StringFieldUpdateOperationsInput | string
+  birthday?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debut?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  youtubeSubscribers?: Prisma.IntFieldUpdateOperationsInput | number
+  isGraduated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ytChannels?: Prisma.YouTubeChannelUpdateManyWithoutTalentNestedInput
+  programs?: Prisma.ProgramUpdateManyWithoutTalentNestedInput
+  colaboPrograms?: Prisma.ProgramUpdateManyWithoutColaboTalentsNestedInput
+  talentGroups?: Prisma.TalentGroupUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUpdateManyWithoutTalentNestedInput
+}
+
+export type TalentUncheckedUpdateWithoutTopicInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nameJp?: Prisma.StringFieldUpdateOperationsInput | string
+  nameEn?: Prisma.StringFieldUpdateOperationsInput | string
+  birthday?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debut?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  youtubeSubscribers?: Prisma.IntFieldUpdateOperationsInput | number
+  isGraduated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isGroup?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ytChannels?: Prisma.YouTubeChannelUncheckedUpdateManyWithoutTalentNestedInput
+  programs?: Prisma.ProgramUncheckedUpdateManyWithoutTalentNestedInput
+  colaboPrograms?: Prisma.ProgramUncheckedUpdateManyWithoutColaboTalentsNestedInput
+  talentGroups?: Prisma.TalentGroupUncheckedUpdateManyWithoutTalentsNestedInput
+  FavoriteTalentsOnUsers?: Prisma.FavoriteTalentsOnUsersUncheckedUpdateManyWithoutTalentNestedInput
+}
+
+export type TalentUncheckedUpdateManyWithoutTopicInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nameJp?: Prisma.StringFieldUpdateOperationsInput | string
   nameEn?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1031,6 +1376,7 @@ export type TalentCountOutputType = {
   programs: number
   colaboPrograms: number
   talentGroups: number
+  FavoriteTalentsOnUsers: number
 }
 
 export type TalentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1038,6 +1384,7 @@ export type TalentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   programs?: boolean | TalentCountOutputTypeCountProgramsArgs
   colaboPrograms?: boolean | TalentCountOutputTypeCountColaboProgramsArgs
   talentGroups?: boolean | TalentCountOutputTypeCountTalentGroupsArgs
+  FavoriteTalentsOnUsers?: boolean | TalentCountOutputTypeCountFavoriteTalentsOnUsersArgs
 }
 
 /**
@@ -1078,6 +1425,13 @@ export type TalentCountOutputTypeCountTalentGroupsArgs<ExtArgs extends runtime.T
   where?: Prisma.TalentGroupWhereInput
 }
 
+/**
+ * TalentCountOutputType without action
+ */
+export type TalentCountOutputTypeCountFavoriteTalentsOnUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FavoriteTalentsOnUsersWhereInput
+}
+
 
 export type TalentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1091,10 +1445,13 @@ export type TalentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   isGroup?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
   ytChannels?: boolean | Prisma.Talent$ytChannelsArgs<ExtArgs>
   programs?: boolean | Prisma.Talent$programsArgs<ExtArgs>
   colaboPrograms?: boolean | Prisma.Talent$colaboProgramsArgs<ExtArgs>
   talentGroups?: boolean | Prisma.Talent$talentGroupsArgs<ExtArgs>
+  FavoriteTalentsOnUsers?: boolean | Prisma.Talent$FavoriteTalentsOnUsersArgs<ExtArgs>
   _count?: boolean | Prisma.TalentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["talent"]>
 
@@ -1110,6 +1467,8 @@ export type TalentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   isGroup?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
 }, ExtArgs["result"]["talent"]>
 
 export type TalentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1124,6 +1483,8 @@ export type TalentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   isGroup?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
 }, ExtArgs["result"]["talent"]>
 
 export type TalentSelectScalar = {
@@ -1138,26 +1499,35 @@ export type TalentSelectScalar = {
   isGroup?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  topicId?: boolean
 }
 
-export type TalentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nameJp" | "nameEn" | "birthday" | "debut" | "icon" | "youtubeSubscribers" | "isGraduated" | "isGroup" | "createdAt" | "updatedAt", ExtArgs["result"]["talent"]>
+export type TalentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nameJp" | "nameEn" | "birthday" | "debut" | "icon" | "youtubeSubscribers" | "isGraduated" | "isGroup" | "createdAt" | "updatedAt" | "topicId", ExtArgs["result"]["talent"]>
 export type TalentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
   ytChannels?: boolean | Prisma.Talent$ytChannelsArgs<ExtArgs>
   programs?: boolean | Prisma.Talent$programsArgs<ExtArgs>
   colaboPrograms?: boolean | Prisma.Talent$colaboProgramsArgs<ExtArgs>
   talentGroups?: boolean | Prisma.Talent$talentGroupsArgs<ExtArgs>
+  FavoriteTalentsOnUsers?: boolean | Prisma.Talent$FavoriteTalentsOnUsersArgs<ExtArgs>
   _count?: boolean | Prisma.TalentCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type TalentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type TalentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type TalentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
+}
+export type TalentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  topic?: boolean | Prisma.Talent$topicArgs<ExtArgs>
+}
 
 export type $TalentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Talent"
   objects: {
+    topic: Prisma.$WebPushTopicPayload<ExtArgs> | null
     ytChannels: Prisma.$YouTubeChannelPayload<ExtArgs>[]
     programs: Prisma.$ProgramPayload<ExtArgs>[]
     colaboPrograms: Prisma.$ProgramPayload<ExtArgs>[]
     talentGroups: Prisma.$TalentGroupPayload<ExtArgs>[]
+    FavoriteTalentsOnUsers: Prisma.$FavoriteTalentsOnUsersPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1171,6 +1541,7 @@ export type $TalentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     isGroup: boolean
     createdAt: Date
     updatedAt: Date
+    topicId: string | null
   }, ExtArgs["result"]["talent"]>
   composites: {}
 }
@@ -1565,10 +1936,12 @@ readonly fields: TalentFieldRefs;
  */
 export interface Prisma__TalentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  topic<T extends Prisma.Talent$topicArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$topicArgs<ExtArgs>>): Prisma.Prisma__WebPushTopicClient<runtime.Types.Result.GetResult<Prisma.$WebPushTopicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ytChannels<T extends Prisma.Talent$ytChannelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$ytChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$YouTubeChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   programs<T extends Prisma.Talent$programsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$programsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   colaboPrograms<T extends Prisma.Talent$colaboProgramsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$colaboProgramsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   talentGroups<T extends Prisma.Talent$talentGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$talentGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalentGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  FavoriteTalentsOnUsers<T extends Prisma.Talent$FavoriteTalentsOnUsersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Talent$FavoriteTalentsOnUsersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FavoriteTalentsOnUsersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1609,6 +1982,7 @@ export interface TalentFieldRefs {
   readonly isGroup: Prisma.FieldRef<"Talent", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Talent", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Talent", 'DateTime'>
+  readonly topicId: Prisma.FieldRef<"Talent", 'String'>
 }
     
 
@@ -1858,6 +2232,10 @@ export type TalentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.TalentCreateManyInput | Prisma.TalentCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TalentIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1928,6 +2306,10 @@ export type TalentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Talents to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TalentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1994,6 +2376,25 @@ export type TalentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Talents to delete.
    */
   limit?: number
+}
+
+/**
+ * Talent.topic
+ */
+export type Talent$topicArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebPushTopic
+   */
+  select?: Prisma.WebPushTopicSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebPushTopic
+   */
+  omit?: Prisma.WebPushTopicOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebPushTopicInclude<ExtArgs> | null
+  where?: Prisma.WebPushTopicWhereInput
 }
 
 /**
@@ -2090,6 +2491,30 @@ export type Talent$talentGroupsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.TalentGroupScalarFieldEnum | Prisma.TalentGroupScalarFieldEnum[]
+}
+
+/**
+ * Talent.FavoriteTalentsOnUsers
+ */
+export type Talent$FavoriteTalentsOnUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FavoriteTalentsOnUsers
+   */
+  select?: Prisma.FavoriteTalentsOnUsersSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FavoriteTalentsOnUsers
+   */
+  omit?: Prisma.FavoriteTalentsOnUsersOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FavoriteTalentsOnUsersInclude<ExtArgs> | null
+  where?: Prisma.FavoriteTalentsOnUsersWhereInput
+  orderBy?: Prisma.FavoriteTalentsOnUsersOrderByWithRelationInput | Prisma.FavoriteTalentsOnUsersOrderByWithRelationInput[]
+  cursor?: Prisma.FavoriteTalentsOnUsersWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FavoriteTalentsOnUsersScalarFieldEnum | Prisma.FavoriteTalentsOnUsersScalarFieldEnum[]
 }
 
 /**

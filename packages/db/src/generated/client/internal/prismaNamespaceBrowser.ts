@@ -51,7 +51,11 @@ export const ModelName = {
   Program: 'Program',
   YouTubeChannel: 'YouTubeChannel',
   Talent: 'Talent',
-  TalentGroup: 'TalentGroup'
+  TalentGroup: 'TalentGroup',
+  User: 'User',
+  WebPushSubscription: 'WebPushSubscription',
+  WebPushTopic: 'WebPushTopic',
+  FavoriteTalentsOnUsers: 'FavoriteTalentsOnUsers'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -88,7 +92,8 @@ export const ProgramScalarFieldEnum = {
   duration: 'duration',
   talentId: 'talentId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  topicId: 'topicId'
 } as const
 
 export type ProgramScalarFieldEnum = (typeof ProgramScalarFieldEnum)[keyof typeof ProgramScalarFieldEnum]
@@ -123,7 +128,8 @@ export const TalentScalarFieldEnum = {
   isGraduated: 'isGraduated',
   isGroup: 'isGroup',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  topicId: 'topicId'
 } as const
 
 export type TalentScalarFieldEnum = (typeof TalentScalarFieldEnum)[keyof typeof TalentScalarFieldEnum]
@@ -138,6 +144,56 @@ export const TalentGroupScalarFieldEnum = {
 } as const
 
 export type TalentGroupScalarFieldEnum = (typeof TalentGroupScalarFieldEnum)[keyof typeof TalentGroupScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  name: 'name',
+  icon: 'icon',
+  locale: 'locale',
+  theme: 'theme',
+  notificationGerira: 'notificationGerira',
+  notificationGeriraMode: 'notificationGeriraMode',
+  notificationMyoshiStartProgram: 'notificationMyoshiStartProgram',
+  notificationMyoshiCreateProgram: 'notificationMyoshiCreateProgram',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const WebPushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebPushSubscriptionScalarFieldEnum = (typeof WebPushSubscriptionScalarFieldEnum)[keyof typeof WebPushSubscriptionScalarFieldEnum]
+
+
+export const WebPushTopicScalarFieldEnum = {
+  id: 'id',
+  topic: 'topic',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebPushTopicScalarFieldEnum = (typeof WebPushTopicScalarFieldEnum)[keyof typeof WebPushTopicScalarFieldEnum]
+
+
+export const FavoriteTalentsOnUsersScalarFieldEnum = {
+  userId: 'userId',
+  talentId: 'talentId',
+  order: 'order'
+} as const
+
+export type FavoriteTalentsOnUsersScalarFieldEnum = (typeof FavoriteTalentsOnUsersScalarFieldEnum)[keyof typeof FavoriteTalentsOnUsersScalarFieldEnum]
 
 
 export const SortOrder = {

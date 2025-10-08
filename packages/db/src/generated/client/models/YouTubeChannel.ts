@@ -523,10 +523,6 @@ export type YouTubeChannelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type YouTubeChannelCreateNestedManyWithoutTalentInput = {
   create?: Prisma.XOR<Prisma.YouTubeChannelCreateWithoutTalentInput, Prisma.YouTubeChannelUncheckedCreateWithoutTalentInput> | Prisma.YouTubeChannelCreateWithoutTalentInput[] | Prisma.YouTubeChannelUncheckedCreateWithoutTalentInput[]
   connectOrCreate?: Prisma.YouTubeChannelCreateOrConnectWithoutTalentInput | Prisma.YouTubeChannelCreateOrConnectWithoutTalentInput[]
