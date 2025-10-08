@@ -1,9 +1,8 @@
 import webpush, { WebPushError } from "web-push";
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { v4 as uuidv4 } from "uuid";
-import { holoyoteiWebClient } from "../lib/axios.js";
 import { connection } from "../lib/ioredis.js";
-import env from "../env.js";
+import { prisma } from "../lib/prisma.js";
 
 export interface SubscriptionData {
     endpoint: string;
@@ -59,24 +58,64 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
     async (job) => {
         const notificationId = uuidv4();
 
+        const isGuerrilla = job.data.isGuerrilla;
+        const eventName = job.data.eventName;
+        const topicList = job.data.topicIdList;
+        const programTopics = topicList.filter((t) => t.startsWith("program-"));
+        const talentTopics = topicList.filter((t) => t.startsWith("talent-"));
+
         // 通知を送信する処理
-        const response = await holoyoteiWebClient.get<SubscriptionsResponse>("/web-push-subscriptions", {
-            params: {
-                topic: job.data.topicIdList.join(","),
-                guerrilla: job.data.isGuerrilla,
-                event: job.data.eventName,
+        const subscriptions = await prisma.webPushSubscription.findMany({
+            where: {
+                OR: [
+                    {
+                        user: {
+                            topics: {
+                                some: {
+                                    topic: { in: programTopics },
+                                },
+                            },
+                        },
+                    },
+                    {
+                        user: {
+                            topics: {
+                                some: {
+                                    topic: { in: talentTopics },
+                                },
+                            },
+                            notificationMyoshiStartProgram: eventName === "start" ? true : undefined,
+                            notificationMyoshiCreateProgram: eventName === "create" ? true : undefined,
+                        },
+                    },
+                    {
+                        user: isGuerrilla ? { notificationGerira: true, notificationGeriraMode: "all" } : undefined,
+                    },
+                    {
+                        user: isGuerrilla
+                            ? {
+                                  notificationGerira: true,
+                                  notificationGeriraMode: "myoshi",
+                                  topics: { some: { topic: { in: talentTopics } } },
+                              }
+                            : undefined,
+                    },
+                ],
+            },
+            select: {
+                endpoint: true,
+                p256dh: true,
+                auth: true,
+                user: {
+                    select: {
+                        locale: true,
+                    },
+                },
             },
         });
 
-        webpush.setVapidDetails("mailto:example@holoyotei.net", env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
-
-        if (response.data.subscriptions.length === 0) {
-            job.log("No subscriptions");
-            return;
-        }
-
         await Promise.all(
-            response.data.subscriptions.map(async (subscription) => {
+            subscriptions.map(async (subscription) => {
                 const pushSubscription = {
                     endpoint: subscription.endpoint,
                     keys: {
@@ -89,8 +128,8 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
 
                 const payload = {
                     id: notificationId,
-                    title: job.data.message.title[lang] ?? job.data.message.title.ja,
-                    body: job.data.message.body[lang] ?? job.data.message.body.ja,
+                    title: lang === "ja" ? job.data.message.title.ja : job.data.message.title.en,
+                    body: lang === "ja" ? job.data.message.body.ja : job.data.message.body.en,
                     icon: job.data.message.icon,
                     url: job.data.message.url,
                     timestamp: Date.now(),
@@ -104,10 +143,7 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
                         if (error.statusCode === 410 || error.statusCode === 404) {
                             job.log(`Subscription is no longer valid: ${subscription.endpoint}`);
                             // 410 (Gone) は購読が無効になった場合
-                            const data = {
-                                endpoint: subscription.endpoint,
-                            };
-                            return holoyoteiWebClient.delete("/web-push-subscriptions", { data });
+                            return prisma.webPushSubscription.delete({ where: { endpoint: subscription.endpoint } });
                         }
                         job.log(`Error: ${error.message}, Status Code: ${error.statusCode}`);
                     }

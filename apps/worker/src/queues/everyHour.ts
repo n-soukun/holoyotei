@@ -1,6 +1,5 @@
 import { FlowProducer, Queue, Worker } from "bullmq";
 import { connection } from "../lib/ioredis.js";
-import { holoyoteiWebClient } from "../lib/axios.js";
 
 const flowProducer = new FlowProducer({
     connection,
@@ -53,9 +52,6 @@ export const everyHourWorker = new Worker(
                 },
             ],
         });
-
-        // おすすめタレントのキャッシュを更新
-        await holoyoteiWebClient.post("/talents/cache");
     },
     {
         connection,
