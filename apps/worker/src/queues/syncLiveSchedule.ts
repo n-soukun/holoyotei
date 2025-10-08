@@ -2,6 +2,7 @@ import { Queue, QueueEvents, Worker, FlowProducer } from "bullmq";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
 import { fetchYouTubeChannelFeedJobResult } from "./fetchYouTubeChannelFeed.js";
+import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo.js";
 
 const flowProducer = new FlowProducer();
 
@@ -52,39 +53,9 @@ export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
 
             job.log(`Find ${videoIds.length} videos`);
 
-            // YouTube Video Info を取得
-            await flowProducer.add({
-                name: "get-youtube-video-info",
-                queueName: "syncD1Data",
-                data: {
-                    mode: "full",
-                },
-                opts: {
-                    removeOnComplete: {
-                        age: 60 * 60, // 1時間保持,
-                        count: 100, // 最大100件保持
-                    },
-                    removeOnFail: {
-                        age: 60 * 60 * 24, // 24時間保持
-                    },
-                },
-                children: videoIdsChunks.map((videoIdsChunk, i) => ({
-                    name: `chunk-${i}`,
-                    queueName: "fetchYouTubeVideoInfo",
-                    data: {
-                        videoIdList: videoIdsChunk,
-                    },
-                    opts: {
-                        removeOnComplete: {
-                            age: 60 * 60, // 1時間保持,
-                            count: 100, // 最大100件保持
-                        },
-                        removeOnFail: {
-                            age: 60 * 60 * 24, // 24時間保持
-                        },
-                    },
-                })),
-            });
+            for (const videoIdsChunk of videoIdsChunks) {
+                await fetchYouTubeVideoInfoQueue.add("manual-chunk", { videoIdList: videoIdsChunk });
+            }
 
             job.log("Step2 Done");
         } else {

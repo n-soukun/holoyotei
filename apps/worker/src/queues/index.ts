@@ -11,7 +11,6 @@ import { subscribeYouTubeChannelFeedQueue, subscribeYouTubeChannelFeedWorker } f
 import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./syncLiveSchedule.js";
 import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./syncLiveState.js";
 import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./syncTalentsInfo.js";
-import { syncD1DataQueue, syncD1DataWorker } from "./syncD1Data.js";
 import { updateSubscribesQueue, updateSubscribesWorker } from "./updateSubscribes.js";
 
 export const queues: Queue[] = [
@@ -24,7 +23,6 @@ export const queues: Queue[] = [
     syncLiveStateQueue,
     syncTalentsInfoQueue,
     updateSubscribesQueue,
-    syncD1DataQueue,
     everyHourQueue,
     everyMinutesQueue,
     sendNotificationsQueue,
@@ -40,7 +38,6 @@ export const workers: Worker[] = [
     syncTalentsInfoWorker,
     subscribeYouTubeChannelFeedWorker,
     updateSubscribesWorker,
-    syncD1DataWorker,
     everyHourWorker,
     everyMinutesWorker,
     sendNotificationsWorker,
