@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import { Program, Talent } from "@holoyotei/db";
+import type { Program, Talent } from "@holoyotei/db";
 
 export type ProgramWithTalent = Program & { talent: Talent | null };
 
