@@ -7,6 +7,7 @@ import { LoaderData as TalentLoaderData } from "../routes/api.talents.$id";
 import clsx from "clsx";
 import { DateText } from "./DateText";
 import { useTranslation } from "react-i18next";
+import { FadeInImage } from "./FadeinImage";
 
 export interface TalentHoverCardProps {
     className?: string;
@@ -56,7 +57,12 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                         <div className=" relative">
                             <div className=" h-16 bg-gray-200">
                                 {data.banner && (
-                                    <img src={data.banner} alt="Banner image" className="w-full h-full object-cover" />
+                                    <FadeInImage
+                                        src={data.banner}
+                                        alt="Banner image"
+                                        className="w-full h-full object-cover"
+                                    />
+                                    // <img src={data.banner} alt="Banner image" className="w-full h-full object-cover" />
                                 )}
                             </div>
                             <div className=" absolute left-4 top-8 w-16 h-16 rounded-full border-4 border-white">

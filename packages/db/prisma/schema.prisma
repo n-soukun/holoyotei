@@ -71,6 +71,7 @@ model Talent {
   birthday           DateTime // 年は2016年に固定
   debut              DateTime
   icon               String
+  banner             String?
   youtubeSubscribers Int      @default(0)
   isGraduated        Boolean  @default(false)
   isGroup            Boolean  @default(false)
