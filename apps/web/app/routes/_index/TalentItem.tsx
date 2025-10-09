@@ -40,8 +40,10 @@ export interface TalentItemProps {
 export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted }: TalentItemProps) => {
     const setPlaying = useSetAtom(holoTvPlayingAtom);
     const ref = useRef<HTMLDivElement>(null);
+    const anchorRef = useRef<HTMLAnchorElement>(null);
 
     const [hover, setHover] = useState(false);
+    const [isFocusVidible, setIsFocusVisible] = useState(false);
 
     useEffect(() => {
         const node = ref.current;
@@ -57,14 +59,30 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
             node.addEventListener("mouseenter", handleMouseEnter);
             node.addEventListener("mouseleave", handleMouseLeave);
 
+            if (anchorRef) {
+                const anchorNode = anchorRef.current;
+                if (anchorNode) {
+                    anchorNode.addEventListener("focus", () => {
+                        if (anchorNode.matches(":focus-visible")) {
+                            setIsFocusVisible(true);
+                        }
+                    });
+                    anchorNode.addEventListener("blur", () => {
+                        setIsFocusVisible(false);
+                    });
+                }
+            }
+
             return () => {
                 node.removeEventListener("mouseenter", handleMouseEnter);
                 node.removeEventListener("mouseleave", handleMouseLeave);
             };
         }
-    }, [hover]);
+    }, [hover, isFocusVidible]);
 
-    const handleClick = () => {
+    const handleClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (isEditing) return;
         setPlaying(false);
     };
 
@@ -74,69 +92,71 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
         }
     };
 
-    const content = (
-        <div
-            ref={ref}
-            className={clsx(
-                "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,_box-shadow] duration-200 hover:bg-white/90",
-                status === "live"
-                    ? " hover:shadow-md hover:shadow-red-100"
-                    : status === "online"
-                    ? " hover:shadow-md hover:shadow-green-100"
-                    : " hover:shadow-md hover:shadow-sky-100"
-            )}
+    return (
+        <a
+            className="block group focus:outline-none"
+            ref={anchorRef}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={handleClick}
         >
-            {isEditing && (
-                <div className="mr-1.5 text-gray-500">
-                    <RxDragHandleDots2 />
-                </div>
-            )}
-            <TalentHoverCard talentId={id} className="flex-shrink-0">
-                <div className="relative">
-                    <img className="w-9 h-9 rounded-full overflow-hidden" src={icon} alt="talent icon" />
-                    {status === "live" && (
-                        <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
-                    )}
-                    {status === "online" && (
-                        <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
-                    )}
-                </div>
-            </TalentHoverCard>
-            <div className=" flex-grow ml-3 min-w-0 flex flex-col">
-                <div
-                    className={clsx(
-                        " text-gray-800 text-base/5 font-medium",
-                        isEditing ? "text-sm line-clamp-2" : "line-clamp-1"
-                    )}
-                >
-                    {name}
-                </div>
-                {!isEditing && (
-                    <>
-                        {message && hover ? (
-                            <ScrollableText className="text-gray-600 text-xs/5">{message}</ScrollableText>
-                        ) : (
-                            <div className="text-gray-600 text-xs/5 line-clamp-1">{message}</div>
+            <div
+                ref={ref}
+                className={clsx(
+                    "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,_box-shadow] duration-200 ",
+                    "hover:bg-white/90 group-focus-visible:bg-white/90",
+                    status === "live"
+                        ? " hover:shadow-md hover:shadow-red-100 group-focus-visible:shadow-md group-focus-visible:shadow-red-100 "
+                        : status === "online"
+                        ? " hover:shadow-md hover:shadow-green-100 group-focus-visible:shadow-md group-focus-visible:shadow-green-100 "
+                        : " hover:shadow-md hover:shadow-sky-100 group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 "
+                )}
+            >
+                {isEditing && (
+                    <div className="mr-1.5 text-gray-500">
+                        <RxDragHandleDots2 />
+                    </div>
+                )}
+                <TalentHoverCard talentId={id} className="flex-shrink-0">
+                    <div className="relative">
+                        <img className="w-9 h-9 rounded-full overflow-hidden" src={icon} alt="talent icon" />
+                        {status === "live" && (
+                            <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
                         )}
-                    </>
+                        {status === "online" && (
+                            <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
+                        )}
+                    </div>
+                </TalentHoverCard>
+                <div className=" flex-grow ml-3 min-w-0 flex flex-col">
+                    <div
+                        className={clsx(
+                            " text-gray-800 text-base/5 font-medium",
+                            isEditing ? "text-sm line-clamp-2" : "line-clamp-1"
+                        )}
+                    >
+                        {name}
+                    </div>
+                    {!isEditing && (
+                        <>
+                            {message && (hover || isFocusVidible) ? (
+                                <ScrollableText className="text-gray-600 text-xs/5">{message}</ScrollableText>
+                            ) : (
+                                <div className="text-gray-600 text-xs/5 line-clamp-1">{message}</div>
+                            )}
+                        </>
+                    )}
+                </div>
+                {isEditing && (
+                    <button
+                        className=" ml-1.5 p-2 text-xs text-gray-400 hover:text-red-500 hover:bg-red-100 rounded-lg transition-colors duration-100 "
+                        onClick={handleDelete}
+                    >
+                        <FaTrash />
+                    </button>
                 )}
             </div>
-            {isEditing && (
-                <button
-                    className=" ml-1.5 p-2 text-xs text-gray-400 hover:text-red-500 hover:bg-red-100 rounded-lg transition-colors duration-100 "
-                    onClick={handleDelete}
-                >
-                    <FaTrash />
-                </button>
-            )}
-        </div>
-    );
-
-    return isEditing ? (
-        <>{content}</>
-    ) : (
-        <a className="block" href={url} target="_blank" rel="noreferrer" onClick={handleClick}>
-            {content}
         </a>
     );
 };

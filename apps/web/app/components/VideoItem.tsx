@@ -118,6 +118,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
                 reqStatus === "error" && "bg-red-500 hover:bg-red-500"
             )}
             onClick={handleClick}
+            tabIndex={-1}
         >
             {reqStatus === "error" ? (
                 <IoAlertCircle />
@@ -317,8 +318,13 @@ const VideoDropdown = (props: VideoDropdownProps) => {
     };
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger>
-                <button className=" p-2 rounded-full transition-colors hover:bg-gray-200">
+            <DropdownMenuTrigger asChild>
+                <button
+                    className={clsx(
+                        " p-2 rounded-full transition-colors hover:bg-gray-200 focus-visible:bg-gray-200",
+                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+                    )}
+                >
                     <IoEllipsisVertical />
                 </button>
             </DropdownMenuTrigger>
@@ -448,7 +454,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
     const formatNum = useFormattedNumber();
 
     return (
-        <div className={`flex flex-col gap-2 ${props.className ?? ""}`}>
+        <div className={clsx("flex flex-col gap-2", props.className ?? "")}>
             <Thumbnail
                 src={props.thumbnail}
                 url={props.url}
@@ -536,7 +542,13 @@ export const VideoItem = (props: VideoItemProps) => {
         setPlaying(false);
     };
     return (
-        <a className=" block" href={props.url} target="_blank" rel="noreferrer" onClick={handleClick}>
+        <a
+            href={props.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={handleClick}
+            className={clsx("block rounded-lg", "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300")}
+        >
             {props.size === "wide" ? <WideVideoItem {...props} /> : <TallVideoItem {...props} />}
         </a>
     );

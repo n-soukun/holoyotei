@@ -16,7 +16,10 @@ export const Header = ({ className, ...props }: HeaderProps) => {
                     {t("catchphrase")}
                 </div>
                 {/* 36:11 */}
-                <Link to={"/"}>
+                <Link
+                    to={"/"}
+                    className=" focus:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-300 rounded"
+                >
                     <img src={Logo} alt="logo" width="256px" height="78.222px" />
                 </Link>
             </div>
