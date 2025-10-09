@@ -7,7 +7,7 @@ import { LoaderData as TalentLoaderData } from "../routes/api.talents.$id";
 import clsx from "clsx";
 import { DateText } from "./DateText";
 import { useTranslation } from "react-i18next";
-import { FadeInImage } from "./FadeinImage";
+import { FadeInImage } from "./FadeInImage";
 
 export interface TalentHoverCardProps {
     className?: string;
