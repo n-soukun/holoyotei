@@ -54,19 +54,26 @@ export async function action({ request }: ActionFunctionArgs) {
                 .map((str) => parseInt(str, 10))
                 .filter((id) => Number.isInteger(id));
 
-            console.log("favorite talents id list:", idList);
+            // 既存のトピック情報を取得
+            // プログラムのトピックは維持して、タレントのトピックは更新する
+            const newTalentTopics = idList.map((id) => `talent-${id}`);
 
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const [_, updatedUser] = await prisma.$transaction([
                 prisma.user.update({
                     where: { id: sessionUser.id },
-                    data: { favoriteTalents: { deleteMany: {} } },
+                    data: {
+                        favoriteTalents: { deleteMany: {} },
+                    },
                 }),
                 prisma.user.update({
                     where: { id: sessionUser.id },
                     data: {
                         favoriteTalents: {
                             create: idList.map((id, i) => ({ order: i, talentId: id })),
+                        },
+                        topics: {
+                            set: newTalentTopics.map((topic) => ({ topic })),
                         },
                     },
                     include: { favoriteTalents: true },

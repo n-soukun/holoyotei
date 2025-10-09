@@ -544,7 +544,7 @@ export const fetchHololiveMembersWorker = new Worker(
                 // トピックを作成
                 await prisma.webPushTopic.create({
                     data: {
-                        topic: `/topics/talent_${created.id}`,
+                        topic: `talent-${created.id}`,
                         talent: {
                             connect: {
                                 id: created.id,

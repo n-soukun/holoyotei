@@ -1,6 +1,7 @@
-import webpush, { WebPushError } from "web-push";
+import { WebPushError } from "web-push";
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { v4 as uuidv4 } from "uuid";
+import webpush from "../lib/webpush.js";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -113,6 +114,8 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
                 },
             },
         });
+
+        job.log(`Found ${subscriptions.length} subscriptions to notify.`);
 
         await Promise.all(
             subscriptions.map(async (subscription) => {
