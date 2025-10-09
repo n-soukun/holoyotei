@@ -5,6 +5,14 @@ import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
 
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
 import { holoTvAtom, holoTvPlayingAtom } from "~/atoms/holotv.atom";
@@ -13,7 +21,14 @@ import { useFormattedNumber } from "~/hooks/useFormattedNumber";
 import { useEffect, useRef, useState, MouseEventHandler } from "react";
 import { useHover } from "~/hooks/useHover";
 import { useWebPushSubscriber } from "~/hooks/useWebPushSubscriber";
-import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
+import {
+    IoAlertCircle,
+    IoEllipsisVertical,
+    IoNotifications,
+    IoNotificationsOutline,
+    IoInformationCircleOutline,
+    IoArrowRedoCircleOutline,
+} from "react-icons/io5";
 import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
@@ -277,6 +292,61 @@ export const Thumbnail = (props: ThumbnailProps) => {
     );
 };
 
+interface VideoDropdownProps {
+    url: string;
+    topicId?: string | null;
+    notifyShow: boolean;
+}
+
+const VideoDropdown = (props: VideoDropdownProps) => {
+    const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
+
+    const handleClickNewTab: MouseEventHandler = (e) => {
+        e.stopPropagation();
+        // 新しいタブで開く
+        window.open(props.url, "_blank", "noopener,noreferrer");
+    };
+
+    const handleClickNotify: MouseEventHandler = (e) => {
+        e.stopPropagation();
+        if (status.subscription === "subscribed") {
+            setSubscription("unsubscribe");
+        } else {
+            setSubscription("subscribe");
+        }
+    };
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <button className=" p-2 rounded-full transition-colors hover:bg-gray-200">
+                    <IoEllipsisVertical />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNewTab}>
+                    <IoArrowRedoCircleOutline />
+                    新しいタブで開く
+                </DropdownMenuItem>
+                {props.notifyShow && props.topicId && (
+                    <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNotify}>
+                        {status.subscription === "subscribed" ? (
+                            <>
+                                <IoNotifications />
+                                通知をキャンセル
+                            </>
+                        ) : (
+                            <>
+                                <IoNotificationsOutline />
+                                通知を受け取る
+                            </>
+                        )}
+                    </DropdownMenuItem>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+};
+
 export const WideVideoItem = (props: BaseVideoItemProps) => {
     const isLive = props.actualStartTime !== null && !props.actualEndTime;
     const isScheduled = !props.actualStartTime;
@@ -395,37 +465,43 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
             />
             <div className=" flex flex-col gap-2">
                 <div className=" text-base/5 font-bold line-clamp-2">{props.title}</div>
-                <div className="flex gap-2">
-                    <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
-                        <div className="w-8 h-8 rounded-full overflow-hidden">
-                            <img src={props.talentIcon} alt={props.talentName} />
-                        </div>
-                    </TalentHoverCard>
-                    <div className="text-gray-700 text-xs/4">
-                        <div>{props.talentName}</div>
-                        <div className=" text-xs/4">
-                            {isLive ? (
-                                props.viewers && props.viewers > 0 ? (
-                                    t("video_info.watching_now", {
-                                        value: formatNum(props.viewers),
+                <div className="flex items-center justify-between gap-2">
+                    <div className="flex gap-2">
+                        <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
+                            <div className="w-8 h-8 rounded-full overflow-hidden">
+                                <img src={props.talentIcon} alt={props.talentName} />
+                            </div>
+                        </TalentHoverCard>
+                        <div className="text-gray-700 text-xs/4">
+                            <div>{props.talentName}</div>
+                            <div className=" text-xs/4">
+                                {isLive ? (
+                                    props.viewers && props.viewers > 0 ? (
+                                        t("video_info.watching_now", {
+                                            value: formatNum(props.viewers),
+                                        })
+                                    ) : (
+                                        t("video_info.started_at", {
+                                            value: getFormattedDate(props.actualStartTime!, "relative"),
+                                        })
+                                    )
+                                ) : isScheduled ? (
+                                    t("video_info.scheduled_at", {
+                                        full_date: getFormattedDate(props.scheduledStartTime, "short"),
                                     })
                                 ) : (
-                                    t("video_info.started_at", {
-                                        value: getFormattedDate(props.actualStartTime!, "relative"),
-                                    })
-                                )
-                            ) : isScheduled ? (
-                                t("video_info.scheduled_at", {
-                                    full_date: getFormattedDate(props.scheduledStartTime, "full"),
-                                })
-                            ) : (
-                                <>
-                                    <DateText date={props.actualEndTime ?? props.scheduledStartTime} type="relative" />
-                                    に配信済み
-                                </>
-                            )}
+                                    <>
+                                        <DateText
+                                            date={props.actualEndTime ?? props.scheduledStartTime}
+                                            type="relative"
+                                        />
+                                        に配信済み
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </div>
+                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
                 </div>
             </div>
         </div>
