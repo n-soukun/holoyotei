@@ -11,6 +11,7 @@ import { DateText } from "../../components/DateText";
 import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
 import { useHover } from "../../hooks/useHover";
 import { MiniSpinner } from "../../components/MiniSpinner";
+import { TalentHoverCard } from "~/components/TalentHoverCard";
 
 type ProgramWithTalent = Program & { talent: Talent | null };
 
@@ -99,22 +100,50 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
         return () => clearInterval(interval);
     }, [now, program.scheduledStartTime, revalidator]);
 
+    const handleClickChannel: MouseEventHandler = (e) => {
+        if (program.talent?.youtubeChannelUrl) {
+            e.stopPropagation();
+            e.preventDefault();
+            window.open(program.talent.youtubeChannelUrl, "_blank", "noreferrer");
+        }
+    };
+
     return (
         <div
             className={clsx(" relative w-full h-full bg-gray-200 flex items-center justify-center", className)}
             {...props}
         >
-            <img
-                src={`http://img.youtube.com/vi/${program.url.split("=")[1] ?? ""}/maxresdefault.jpg`}
-                alt="thumbnail"
-                className="w-full h-full object-cover"
-            />
+            <a href={program.url} target="_blank" rel="noopener noreferrer">
+                <img
+                    src={`http://img.youtube.com/vi/${program.url.split("=")[1] ?? ""}/maxresdefault.jpg`}
+                    alt="thumbnail"
+                    className="w-full h-full object-cover"
+                />
+            </a>
             <div className=" absolute bottom-0 left-0 w-full p-4 bg-black/75">
-                <div className=" text-white font-bold line-clamp-1">{program.title}</div>
+                <a
+                    className=" text-white font-bold line-clamp-1"
+                    href={program.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {program.title}
+                </a>
                 <div className=" mt-2 flex text-white ">
-                    <div className=" flex-grow flex items-center space-x-2">
-                        <img src={program.talent?.icon} alt="talents icon" className=" w-9 h-9 rounded-full" />
-                        <div className=" text-sm">{program.talent?.nameJp}</div>
+                    <div className="flex-grow">
+                        <div className=" w-fit flex items-center space-x-2">
+                            <TalentHoverCard talentId={program.talent?.id || 0}>
+                                <img
+                                    src={program.talent?.icon}
+                                    alt="talents icon"
+                                    className=" w-9 h-9 rounded-full"
+                                    onClick={handleClickChannel}
+                                />
+                            </TalentHoverCard>
+                            <div className=" text-sm" onClick={handleClickChannel}>
+                                {program.talent?.nameJp}
+                            </div>
+                        </div>
                     </div>
                     <div className=" flex items-center space-x-4">
                         <div>

@@ -38,6 +38,7 @@ export interface BaseVideoItemProps {
     talentId: number;
     talentName: string;
     talentIcon: string;
+    youtubeChannelUrl?: string | null;
     scheduledStartTime: Date;
     actualStartTime: Date | null;
     actualEndTime: Date | null;
@@ -364,6 +365,14 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
     const formatNum = useFormattedNumber();
     const lineClamp = props.lineClamp === "1" ? "line-clamp-1" : "line-clamp-2";
 
+    const handleChannelClick: MouseEventHandler = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (props.youtubeChannelUrl) {
+            window.open(props.youtubeChannelUrl, "_blank", "noopener,noreferrer");
+        }
+    };
+
     return (
         <div className={`flex gap-3 w-full h-full ${props.className ?? ""}`}>
             <Thumbnail
@@ -383,13 +392,18 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2 w-full">
-                <div className="flex items-center gap-3">
-                    <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
-                        <div className=" w-8 h-8 rounded-full overflow-hidden">
-                            <img src={props.talentIcon} alt={props.talentName} />
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
+                            <div className=" w-8 h-8 rounded-full overflow-hidden" onClick={handleChannelClick}>
+                                <img src={props.talentIcon} alt={props.talentName} />
+                            </div>
+                        </TalentHoverCard>
+                        <div className=" text-sm/[19px]" onClick={handleChannelClick}>
+                            {props.talentName}
                         </div>
-                    </TalentHoverCard>
-                    <div className=" text-sm/[19px]">{props.talentName}</div>
+                    </div>
+                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
                 </div>
                 <div className={`text-base/5 font-bold ${lineClamp}`}>{props.title}</div>
                 <div className="flex text-xs/[14px] text-gray-700">
@@ -455,6 +469,14 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
     const getFormattedDate = useFormattedDate();
     const formatNum = useFormattedNumber();
 
+    const handleChannelClick: MouseEventHandler = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (props.youtubeChannelUrl) {
+            window.open(props.youtubeChannelUrl, "_blank", "noopener,noreferrer");
+        }
+    };
+
     return (
         <div className={clsx("flex flex-col gap-2", props.className ?? "")}>
             <Thumbnail
@@ -476,12 +498,12 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex gap-2">
                         <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
-                            <div className="w-8 h-8 rounded-full overflow-hidden">
+                            <div className="w-8 h-8 rounded-full overflow-hidden" onClick={handleChannelClick}>
                                 <img src={props.talentIcon} alt={props.talentName} />
                             </div>
                         </TalentHoverCard>
                         <div className="text-gray-700 text-xs/4">
-                            <div>{props.talentName}</div>
+                            <div onClick={handleChannelClick}>{props.talentName}</div>
                             <div className=" text-xs/4">
                                 {isLive ? (
                                     props.viewers && props.viewers > 0 ? (

@@ -3,7 +3,7 @@ import { Logger, ILogObj } from "tslog";
 import { startServer, stopServer } from "./server.js";
 import { startWorkers, shutdownWorkers } from "./worker.js";
 
-const log: Logger<ILogObj> = new Logger();
+export const log: Logger<ILogObj> = new Logger();
 
 process.on("uncaughtException", (err) => {
     log.error("Uncaught Exception:", err);

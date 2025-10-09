@@ -38,6 +38,7 @@ export const syncTalentsInfoWorker = new Worker(
                 id: true,
                 ytChannels: {
                     select: {
+                        url: true,
                         icon: true,
                         bannerExternalUrl: true,
                         subscriberCount: true,
@@ -58,6 +59,7 @@ export const syncTalentsInfoWorker = new Worker(
                 data: {
                     icon: mainChannel.icon,
                     banner: mainChannel.bannerExternalUrl,
+                    youtubeChannelUrl: mainChannel.url,
                     youtubeSubscribers: mainChannel.subscriberCount,
                 },
             });
