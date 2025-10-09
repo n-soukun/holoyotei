@@ -114,4 +114,7 @@ export default {
         },
         save_alert: "There are unsaved changes.",
     },
+    screen_reader: {
+        talent_icon: "{{name}}'s icon",
+    },
 };

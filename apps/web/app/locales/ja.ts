@@ -112,4 +112,7 @@ export default {
         },
         save_alert: "保存していない変更があります。",
     },
+    screen_reader: {
+        talent_icon: "{{name}}のアイコン",
+    },
 };

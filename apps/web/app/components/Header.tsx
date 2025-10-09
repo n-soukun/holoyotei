@@ -20,7 +20,7 @@ export const Header = ({ className, ...props }: HeaderProps) => {
                     to={"/"}
                     className=" focus:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-300 rounded"
                 >
-                    <img src={Logo} alt="logo" width="256px" height="78.222px" />
+                    <img src={Logo} alt="holoyotei" width="256px" height="78.222px" />
                 </Link>
             </div>
             <div className=" flex-grow ml-4 flex items-center justify-center">

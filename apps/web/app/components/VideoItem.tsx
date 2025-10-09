@@ -250,7 +250,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
                 >
                     {props.isPlaying ? (
                         <>
-                            <span className="text-white text-sm/[14px] mr-1">
+                            <span className="text-white text-sm/[14px] mr-1" aria-hidden="true">
                                 {props.isPlaying === "playing" ? (
                                     <Spinner.Audio
                                         height="14"
@@ -274,7 +274,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
                         </>
                     ) : props.isLive ? (
                         <>
-                            <span className="text-sm/[14px] mr-1">
+                            <span className="text-sm/[14px] mr-1" aria-hidden={true}>
                                 <MdLiveTv />
                             </span>
                             <span className="text-xs/[14px]">{t("video_info.live")}</span>
@@ -282,9 +282,11 @@ export const Thumbnail = (props: ThumbnailProps) => {
                     ) : props.isScheduled ? (
                         <span className="text-xs/[14px]">{t("video_info.upcoming")}</span>
                     ) : props.duration ? (
-                        <span className="text-xs/[14px]">
-                            <TimeText sec={props.duration} />
-                        </span>
+                        <>
+                            <span className="text-xs/[14px]">
+                                <TimeText sec={props.duration} />
+                            </span>
+                        </>
                     ) : null}
                 </div>
                 {props.isScheduled && props.topicId && <NoticeButton topicId={props.topicId} show={hover} />}

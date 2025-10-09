@@ -7,6 +7,7 @@ import { RxDragHandleDots2 } from "react-icons/rx";
 import { holoTvPlayingAtom } from "../../atoms/holotv.atom";
 import { ScrollableText } from "../../components/ScrollableText";
 import { TalentHoverCard } from "../../components/TalentHoverCard";
+import { useTranslation } from "react-i18next";
 
 export interface TalentData {
     id: number;
@@ -41,6 +42,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
     const setPlaying = useSetAtom(holoTvPlayingAtom);
     const ref = useRef<HTMLDivElement>(null);
     const anchorRef = useRef<HTMLAnchorElement>(null);
+    const { t } = useTranslation();
 
     const [hover, setHover] = useState(false);
     const [isFocusVidible, setIsFocusVisible] = useState(false);
@@ -120,7 +122,11 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                 )}
                 <TalentHoverCard talentId={id} className="flex-shrink-0">
                     <div className="relative">
-                        <img className="w-9 h-9 rounded-full overflow-hidden" src={icon} alt="talent icon" />
+                        <img
+                            className="w-9 h-9 rounded-full overflow-hidden"
+                            src={icon}
+                            alt={t("screen_reader.talent_icon", { name })}
+                        />
                         {status === "live" && (
                             <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
                         )}
