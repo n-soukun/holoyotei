@@ -76,12 +76,13 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     if (talent.programs[0]?.status === 1 || talent.colaboPrograms[0]?.status === 1) {
         status = 2; //配信中
         url = talent.programs[0]?.url ?? url;
-    } else if (talent.programs[0]?.status === 0 || talent.colaboPrograms[0]?.status === 0) {
+    } else if (talent.programs[0]?.status === 0 || talent.colaboPrograms[0]?.status === 1) {
         status = 1; //出演中
         url = talent.programs[0]?.url ?? url;
     }
 
     return Response.json({
+        id: talentId,
         name: locale === "ja" ? talent.nameJp : talent.nameEn,
         nameJp: talent.nameJp,
         nameEn: talent.nameEn,
@@ -137,6 +138,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export type LoaderData = {
+    id: number;
     name: string;
     nameJp: string;
     nameEn: string;
