@@ -2,15 +2,15 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { MouseEventHandler, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import ReactPlayer from "react-player";
+import { useRevalidator } from "@remix-run/react";
 
-import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "~/atoms/holotv.atom";
+import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "../../atoms/holotv.atom";
 import type { Program, Talent } from "@holoyotei/db";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
-import { DateText } from "~/components/DateText";
-import { useWebPushSubscriber } from "~/hooks/useWebPushSubscriber";
-import { useHover } from "~/hooks/useHover";
-import { MiniSpinner } from "~/components/MiniSpinner";
-import { useRevalidator } from "@remix-run/react";
+import { DateText } from "../../components/DateText";
+import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
+import { useHover } from "../../hooks/useHover";
+import { MiniSpinner } from "../../components/MiniSpinner";
 
 type ProgramWithTalent = Program & { talent: Talent | null };
 

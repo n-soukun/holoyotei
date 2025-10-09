@@ -132,6 +132,7 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                                         component: (
                                             <TalentItem
                                                 key={talent.id}
+                                                id={talent.id}
                                                 name={isJP ? talent.nameJp : talent.nameEn}
                                                 icon={talent.icon}
                                                 message={""}
@@ -178,6 +179,7 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                         talents.map((talent, i) => (
                             <TalentItem
                                 key={i}
+                                id={talent.id}
                                 name={isJP ? talent.nameJp : talent.nameEn}
                                 icon={talent.icon}
                                 message={

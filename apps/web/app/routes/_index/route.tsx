@@ -6,11 +6,11 @@ import { defer } from "@remix-run/node";
 import { Program } from "@holoyotei/db";
 import { prisma } from "../../lib/prisma";
 
-import { sessionStorage } from "~/modules/sessions.server";
-import i18n from "~/modules/i18n.server";
+import { sessionStorage } from "../../modules/sessions.server";
+import i18n from "../../modules/i18n.server";
 
-import { topicAtom } from "~/atoms/topic.atom";
-import { useFocusReturns } from "~/hooks/useFocusReturns";
+import { topicAtom } from "../../atoms/topic.atom";
+import { useFocusReturns } from "../../hooks/useFocusReturns";
 
 import type { TalentData } from "./TalentItem";
 import { LiveProgramsWidget, LiveProgramsWidgetSkeleton } from "./LiveProgramsWidget";
@@ -22,7 +22,6 @@ import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidge
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "./MyoshiList";
 import { TalentList, TalentListSkeleton } from "./TalentList";
 import { TotalLiveViewrsWidget } from "./TotalLiveViewrsWidget";
-import { fa } from "zod/v4/locales";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>["data"];
@@ -307,7 +306,7 @@ async function calcTotalLiveViewers(livePrograms: ReturnType<typeof getLiveProgr
     return (await livePrograms).reduce((acc, cur) => acc + (cur.concurrentViewers ?? 0), 0);
 }
 
-export const loader = async ({ request, context }: LoaderFunctionArgs) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
     const t = await i18n.getFixedT(request);
     const title = t("title");
     const description = t("description");

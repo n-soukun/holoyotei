@@ -16,11 +16,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
         },
     });
 
-    return Response.json({
+    return {
         talents,
         size: talents.length,
-    });
+    };
 }
+
+export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export async function action({ request }: ActionFunctionArgs) {
     const authResult = bearerAuth(request);

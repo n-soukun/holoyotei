@@ -6,6 +6,7 @@ import { RxDragHandleDots2 } from "react-icons/rx";
 
 import { holoTvPlayingAtom } from "../../atoms/holotv.atom";
 import { ScrollableText } from "../../components/ScrollableText";
+import { TalentHoverCard } from "../../components/TalentHoverCard";
 
 export interface TalentData {
     id: number;
@@ -26,6 +27,7 @@ export interface TalentData {
 export type TalentStatus = "live" | "online" | "offline";
 
 export interface TalentItemProps {
+    id: number;
     name: string;
     message?: string;
     icon: string;
@@ -35,7 +37,7 @@ export interface TalentItemProps {
     onDeleted?: () => void;
 }
 
-export const TalentItem = ({ name, message, icon, status, url, isEditing, onDeleted }: TalentItemProps) => {
+export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted }: TalentItemProps) => {
     const setPlaying = useSetAtom(holoTvPlayingAtom);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -89,15 +91,17 @@ export const TalentItem = ({ name, message, icon, status, url, isEditing, onDele
                     <RxDragHandleDots2 />
                 </div>
             )}
-            <div className="relative flex-shrink-0">
-                <img className="w-9 h-9 rounded-full overflow-hidden" src={icon} alt="talent icon" />
-                {status === "live" && (
-                    <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
-                )}
-                {status === "online" && (
-                    <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
-                )}
-            </div>
+            <TalentHoverCard talentId={id} className="flex-shrink-0">
+                <div className="relative">
+                    <img className="w-9 h-9 rounded-full overflow-hidden" src={icon} alt="talent icon" />
+                    {status === "live" && (
+                        <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
+                    )}
+                    {status === "online" && (
+                        <div className="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
+                    )}
+                </div>
+            </TalentHoverCard>
             <div className=" flex-grow ml-3 min-w-0 flex flex-col">
                 <div
                     className={clsx(

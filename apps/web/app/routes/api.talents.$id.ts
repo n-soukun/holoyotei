@@ -1,22 +1,96 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { isNotFound } from "@holoyotei/db";
 import { TalentUpdateInputSchema } from "@holoyotei/db/zod";
+import i18nServer from "../modules/i18n.server";
 import { bearerAuth } from "../middlewares/bearerAuth";
 import { prisma } from "../lib/prisma";
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
     const talentId = parseInt(params.id || "", 10);
     if (Number.isNaN(talentId)) {
         return new Response("Bad Request", { status: 400 });
     }
 
-    const talent = await prisma.talent.findUnique({ where: { id: talentId } });
+    const locale = await i18nServer.getLocale(request);
+
+    const talent = await prisma.talent.findUnique({
+        where: {
+            id: talentId,
+        },
+        select: {
+            nameEn: true,
+            nameJp: true,
+            icon: true,
+            programs: {
+                where: {
+                    status: { in: [0, 1] },
+                },
+                orderBy: {
+                    scheduledStartTime: "asc",
+                },
+                take: 1,
+                select: {
+                    title: true,
+                    thumbnail: true,
+                    scheduledStartTime: true,
+                    actualStartTime: true,
+                    actualEndTime: true,
+                    url: true,
+                    topicId: true,
+                    status: true,
+                },
+            },
+            colaboPrograms: {
+                where: {
+                    status: { in: [0, 1] },
+                },
+                orderBy: {
+                    scheduledStartTime: "asc",
+                },
+                take: 1,
+                select: {
+                    title: true,
+                    thumbnail: true,
+                    scheduledStartTime: true,
+                    actualStartTime: true,
+                    actualEndTime: true,
+                    url: true,
+                    topicId: true,
+                    status: true,
+                },
+            },
+            ytChannels: {
+                select: { id: true, url: true },
+                orderBy: { subscriberCount: "desc" },
+                take: 1,
+            },
+        },
+    });
 
     if (!talent) {
         return new Response("Not Found", { status: 404 });
     }
 
-    return Response.json(talent);
+    let url = talent.ytChannels[0]?.url ?? "";
+    let status = 0; //オフライン
+    if (talent.programs[0]?.status === 1 || talent.colaboPrograms[0]?.status === 1) {
+        status = 2; //配信中
+        url = talent.programs[0]?.url ?? url;
+    } else if (talent.programs[0]?.status === 0 || talent.colaboPrograms[0]?.status === 0) {
+        status = 1; //出演中
+        url = talent.programs[0]?.url ?? url;
+    }
+
+    return Response.json({
+        name: locale === "ja" ? talent.nameJp : talent.nameEn,
+        nameJp: talent.nameJp,
+        nameEn: talent.nameEn,
+        icon: talent.icon,
+        banner: null,
+        status,
+        url,
+        latestProgram: talent.programs[0] ?? talent.colaboPrograms[0] ?? null,
+    });
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -61,3 +135,22 @@ export async function action({ request, params }: ActionFunctionArgs) {
         }
     }
 }
+
+export type LoaderData = {
+    name: string;
+    nameJp: string;
+    nameEn: string;
+    icon: string;
+    banner?: string | null;
+    status: number; // 0: オフライン, 1: 出演中, 2: 配信中
+    url: string;
+    latestProgram: {
+        title: string;
+        thumbnail: string;
+        scheduledStartTime: string;
+        actualStartTime: string | null;
+        actualEndTime: string | null;
+        url: string;
+        topicId: string | null;
+    } | null;
+};

@@ -28,6 +28,7 @@ export const TalentList = ({ className, talents }: TalentListProps) => {
                     {talents.map((talent) => (
                         <TalentItem
                             key={talent.id}
+                            id={talent.id}
                             name={isJP ? talent.nameJp : talent.nameEn}
                             icon={talent.icon}
                             message={
