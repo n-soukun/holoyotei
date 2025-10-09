@@ -27,6 +27,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                         url={program.url}
                         title={program.title}
                         thumbnail={program.thumbnail}
+                        talentId={program.talent?.id || 0}
                         talentName={
                             i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                         }

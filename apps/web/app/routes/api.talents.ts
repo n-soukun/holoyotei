@@ -1,6 +1,7 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { bearerAuth } from "../middlewares/bearerAuth";
 import { TalentCreateInputSchema } from "@holoyotei/db/zod";
+import i18nServer from "../modules/i18n.server";
 import { prisma } from "../lib/prisma";
 import { strToBoolean } from "../utils/zod";
 
@@ -9,11 +10,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const isGroup = strToBoolean.safeParse(params.get("isGroup")).data;
     const isGraduated = strToBoolean.safeParse(params.get("isGraduated")).data;
 
+    const locale = await i18nServer.getLocale(request);
+
     const talents = await prisma.talent.findMany({
         where: {
             isGroup: isGroup,
             isGraduated: isGraduated,
         },
+        orderBy: locale === "ja" ? { nameJp: "asc" } : { nameEn: "asc" }, // 日本語名順 or 英語名順
     });
 
     return {

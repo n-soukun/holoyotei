@@ -15,10 +15,12 @@ import { useHover } from "~/hooks/useHover";
 import { useWebPushSubscriber } from "~/hooks/useWebPushSubscriber";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
 import { MiniSpinner } from "./MiniSpinner";
+import { TalentHoverCard } from "./TalentHoverCard";
 
 export interface BaseVideoItemProps {
     title: string;
     thumbnail: string;
+    talentId: number;
     talentName: string;
     talentIcon: string;
     scheduledStartTime: Date;
@@ -304,9 +306,11 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
             />
             <div className=" flex flex-col gap-2 w-full">
                 <div className="flex items-center gap-3">
-                    <div className=" w-8 h-8 rounded-full overflow-hidden">
-                        <img src={props.talentIcon} alt={props.talentName} />
-                    </div>
+                    <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
+                        <div className=" w-8 h-8 rounded-full overflow-hidden">
+                            <img src={props.talentIcon} alt={props.talentName} />
+                        </div>
+                    </TalentHoverCard>
                     <div className=" text-sm/[19px]">{props.talentName}</div>
                 </div>
                 <div className={`text-base/5 font-bold ${lineClamp}`}>{props.title}</div>
@@ -392,9 +396,11 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
             <div className=" flex flex-col gap-2">
                 <div className=" text-base/5 font-bold line-clamp-2">{props.title}</div>
                 <div className="flex gap-2">
-                    <div className=" flex-shrink-0 w-8 h-8 rounded-full overflow-hidden">
-                        <img src={props.talentIcon} alt={props.talentName} />
-                    </div>
+                    <TalentHoverCard className="flex-shrink-0" talentId={props.talentId}>
+                        <div className="w-8 h-8 rounded-full overflow-hidden">
+                            <img src={props.talentIcon} alt={props.talentName} />
+                        </div>
+                    </TalentHoverCard>
                     <div className="text-gray-700 text-xs/4">
                         <div>{props.talentName}</div>
                         <div className=" text-xs/4">

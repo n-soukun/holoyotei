@@ -73,11 +73,11 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
 
     let url = talent.ytChannels[0]?.url ?? "";
     let status = 0; //オフライン
-    if (talent.programs[0]?.status === 1 || talent.colaboPrograms[0]?.status === 1) {
+    if (talent.programs[0]?.status === 1) {
         status = 2; //配信中
         url = talent.programs[0]?.url ?? url;
-    } else if (talent.programs[0]?.status === 0 || talent.colaboPrograms[0]?.status === 1) {
-        status = 1; //出演中
+    } else if (talent.colaboPrograms[0]?.status === 1) {
+        status = 1; //出演中１
         url = talent.programs[0]?.url ?? url;
     }
 
