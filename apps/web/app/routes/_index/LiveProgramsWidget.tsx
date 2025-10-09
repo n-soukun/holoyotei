@@ -31,6 +31,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                                 i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                             }
                             talentIcon={program.talent?.icon ?? ""}
+                            youtubeChannelUrl={program.talent?.youtubeChannelUrl}
                             scheduledStartTime={new Date(program.scheduledStartTime)}
                             actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
                             actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
@@ -41,8 +42,8 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                     ))}
                 </div>
             ) : (
-                <div className=" mt-4 p-4 flex border border-slate-200 bg-slate-50">
-                    <div className=" m-auto text-slate-500 text-sm font-bold">配信中の番組はありません</div>
+                <div className=" mt-4 p-4 flex border border-slate-200 bg-slate-50 rounded-lg">
+                    <div className=" m-auto text-slate-500 text-sm font-bold">{t("no_live")}</div>
                 </div>
             )}
         </div>

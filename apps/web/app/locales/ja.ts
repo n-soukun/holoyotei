@@ -5,6 +5,7 @@ export default {
     catchphrase: "非公式番組表",
     notification: "通知",
     notification_empty: "通知はありません",
+    no_live: "現在配信中の番組はありません",
     error: {
         word: "エラー",
     },

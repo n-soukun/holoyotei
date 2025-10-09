@@ -5,6 +5,7 @@
     "main": "index.js",
     "scripts": {
         "build:packages": "pnpm db build && pnpm pubsubhubbub build",
+        "web": "pnpm --filter @holoyotei/web",
         "worker": "pnpm --filter @holoyotei/worker",
         "db": "pnpm --filter @holoyotei/db",
         "pubsubhubbub": "pnpm --filter @holoyotei/pubsubhubbub"

@@ -18,7 +18,7 @@ export const Header = ({ className, ...props }: HeaderProps) => {
                 {/* 36:11 */}
                 <Link
                     to={"/"}
-                    className=" focus:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-300 rounded"
+                    className=" focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded"
                 >
                     <img src={Logo} alt="holoyotei" width="256px" height="78.222px" />
                 </Link>

@@ -21,6 +21,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                     talentId={program.talent?.id || 0}
                     talentName={i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""}
                     talentIcon={program.talent?.icon ?? ""}
+                    youtubeChannelUrl={program.talent?.youtubeChannelUrl}
                     scheduledStartTime={new Date(program.scheduledStartTime)}
                     actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
                     actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}

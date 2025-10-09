@@ -6,6 +6,7 @@ export default {
     catchphrase: "Unofficial programs schedule",
     notification: "Notification",
     notification_empty: "No notifications",
+    no_live: "There are no programs currently being streamed",
     error: {
         word: "Error",
     },
