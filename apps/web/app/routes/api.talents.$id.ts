@@ -21,6 +21,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
             nameEn: true,
             nameJp: true,
             icon: true,
+            banner: true,
             programs: {
                 where: {
                     status: { in: [0, 1] },
@@ -87,7 +88,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
         nameJp: talent.nameJp,
         nameEn: talent.nameEn,
         icon: talent.icon,
-        banner: null,
+        banner: talent.banner,
         status,
         url,
         latestProgram: talent.programs[0] ?? talent.colaboPrograms[0] ?? null,
