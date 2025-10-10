@@ -213,7 +213,7 @@ export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidg
 export const HoloTVWidgetSkeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
         <div className={clsx("aspect-video rounded-2xl overflow-hidden", className)} {...props}>
-            <div className=" w-full h-full bg-gray-200"></div>
+            <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800"></div>
         </div>
     );
 };

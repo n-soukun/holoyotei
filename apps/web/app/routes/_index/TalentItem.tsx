@@ -193,10 +193,10 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
 export const TalentItemSkeleton = () => {
     return (
         <div className=" flex items-center p-1.5 h-[52px]">
-            <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300"></div>
+            <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
             <div className=" grow ml-3 min-w-0 flex flex-col">
-                <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300"></div>
-                <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300"></div>
+                <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300 dark:bg-zinc-700"></div>
+                <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300 dark:bg-zinc-700"></div>
             </div>
         </div>
     );

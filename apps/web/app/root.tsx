@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { json, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from "@remix-run/react";
+import { json, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError } from "@remix-run/react";
 import i18nServer, { cookie as localeCookie } from "./modules/i18n.server";
 import { useChangeLanguage } from "remix-i18next/react";
 import { prisma } from "./lib/prisma";
+import LogoBlack from "./assets/holoyotei_alpha_black.png";
 
 import styles from "./tailwind.css?url";
 import { sessionStorage } from "./modules/sessions.server";
@@ -117,6 +118,36 @@ function App() {
                 </main>
                 <Toaster />
                 <ScrollRestoration />
+                <Scripts />
+            </body>
+        </html>
+    );
+}
+
+export function ErrorBoundary() {
+    const error = useRouteError();
+    console.error(error);
+    return (
+        <html lang="en">
+            <head>
+                <title>Oh no!</title>
+                <Meta />
+                <Links />
+            </head>
+            <body>
+                <div className=" flex flex-col h-screen items-center justify-center">
+                    <img src={LogoBlack} alt="HoloYotei Logo" width="256px" height="78px" />
+                    <div className=" mt-4 bg-gray-100 rounded-xl overflow-hidden">
+                        <div className=" p-1 bg-red-400 text-white text-xl font-bold text-center">Error</div>
+                        <div className=" p-4 text-gray-800 text-center">
+                            予期しないエラーが発生しました。しばらくしてからもう一度お試しください。
+                            <br />
+                            An unexpected error has occurred. Please try again later.
+                            <hr className="my-4" />
+                            <div className=" text-sm text-gray-600">{(error as Error).message}</div>
+                        </div>
+                    </div>
+                </div>
                 <Scripts />
             </body>
         </html>

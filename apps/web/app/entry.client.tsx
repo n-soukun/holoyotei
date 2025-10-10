@@ -15,45 +15,45 @@ import { getInitialNamespaces } from "remix-i18next/client";
 import { defaultNS, fallbackLng, supportedLngs } from "./config/i18n";
 
 async function main() {
-  // eslint-disable-next-line import/no-named-as-default-member
-  await i18next
-    .use(initReactI18next) // Tell i18next to use the react-i18next plugin
-    .use(Fetch) // Setup a client-side language detector
-    .use(I18nextBrowserLanguageDetector) // Setup your backend
-    .init({
-      defaultNS,
-      fallbackLng,
-      supportedLngs,
-      ns: getInitialNamespaces(),
-      detection: {
-        // Here only enable htmlTag detection, we'll detect the language only
-        // server-side with remix-i18next, by using the `<html lang>` attribute
-        // we can communicate to the client the language detected server-side
-        order: ["htmlTag"],
-        // Because we only use htmlTag, there's no reason to cache the language
-        // on the browser, so we disable it
-        caches: [],
-      },
-      backend: {
-        // We will configure the backend to fetch the translations from the
-        // resource route /api/locales and pass the lng and ns as search params
-        loadPath: "/api/locales?lng={{lng}}&ns={{ns}}",
-      },
-      interpolation: {
-        escapeValue: false, // エスケープ処理を無効化
-      },
-    });
+    // eslint-disable-next-line import/no-named-as-default-member
+    await i18next
+        .use(initReactI18next) // Tell i18next to use the react-i18next plugin
+        .use(Fetch) // Setup a client-side language detector
+        .use(I18nextBrowserLanguageDetector) // Setup your backend
+        .init({
+            defaultNS,
+            fallbackLng,
+            supportedLngs,
+            ns: getInitialNamespaces(),
+            detection: {
+                // Here only enable htmlTag detection, we'll detect the language only
+                // server-side with remix-i18next, by using the `<html lang>` attribute
+                // we can communicate to the client the language detected server-side
+                order: ["htmlTag"],
+                // Because we only use htmlTag, there's no reason to cache the language
+                // on the browser, so we disable it
+                caches: [],
+            },
+            backend: {
+                // We will configure the backend to fetch the translations from the
+                // resource route /api/locales and pass the lng and ns as search params
+                loadPath: "/api/locales?lng={{lng}}&ns={{ns}}",
+            },
+            interpolation: {
+                escapeValue: false, // エスケープ処理を無効化
+            },
+        });
 
-  startTransition(() => {
-    hydrateRoot(
-      document,
-      <I18nextProvider i18n={i18next}>
-        <StrictMode>
-          <RemixBrowser />
-        </StrictMode>
-      </I18nextProvider>
-    );
-  });
+    startTransition(() => {
+        hydrateRoot(
+            document,
+            <I18nextProvider i18n={i18next}>
+                <StrictMode>
+                    <RemixBrowser />
+                </StrictMode>
+            </I18nextProvider>
+        );
+    });
 }
 
 main().catch((error) => console.error(error));
