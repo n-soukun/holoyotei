@@ -14,7 +14,7 @@ export const Footer = ({ className, ...props }: FooterProps) => {
             </div>
             <div className=" mt-4 text-center">
                 <p className=" text-sm">{t("footer.projectName")}</p>
-                <p className=" mt-1 text-xs text-gray-600 dark:text-gray-400">{t("footer.description")}</p>
+                <p className=" mt-1 text-xs text-gray-600 dark:text-zinc-400">{t("footer.description")}</p>
                 <p className="mt-1">
                     <a
                         className=" text-xs text-blue-500 hover:underline"
@@ -26,7 +26,7 @@ export const Footer = ({ className, ...props }: FooterProps) => {
                     </a>
                 </p>
                 <p className="mt-2">
-                    <small className="text-xs text-gray-600 dark:text-gray-400">&copy; 2025 holoyotei</small>
+                    <small className="text-xs text-gray-600 dark:text-zinc-400">&copy; 2025 holoyotei</small>
                 </p>
             </div>
         </div>

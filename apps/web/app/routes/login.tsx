@@ -23,7 +23,7 @@ export default function Login() {
                     <div className=" text-wrap bg-red-200 text-red-500 text-sm p-2 rounded mt-8">{data.error}</div>
                 )}
                 <Form action="/auth/auth0" method="post" className="mt-8">
-                    <button className=" w-full px-4 py-2 rounded-md bg-gradient-to-r from-sky-500 to-blue-600 font-semibold text-white hover:brightness-110 transition duration-200">
+                    <button className=" w-full px-4 py-2 rounded-md bg-linear-to-r from-sky-500 to-blue-600 font-semibold text-white hover:brightness-110 transition duration-200">
                         ログイン
                     </button>
                 </Form>

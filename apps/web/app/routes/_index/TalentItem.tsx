@@ -96,7 +96,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
 
     return (
         <a
-            className="block group focus:outline-none"
+            className="block group focus:outline-hidden"
             ref={anchorRef}
             href={url}
             target="_blank"
@@ -106,9 +106,9 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
             <div
                 ref={ref}
                 className={clsx(
-                    "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,_box-shadow] duration-200 ",
+                    "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,box-shadow] duration-200 ",
                     "hover:bg-white/90 group-focus-visible:bg-white/90",
-                    "dark:hover:bg-gray-800/90 dark:group-focus-visible:bg-gray-800/90",
+                    "dark:hover:bg-zinc-800/90 dark:group-focus-visible:bg-gray-800/90",
                     status === "live"
                         ? [
                               "hover:shadow-md hover:shadow-red-100 dark:hover:shadow-red-900 ",
@@ -130,7 +130,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                         <RxDragHandleDots2 />
                     </div>
                 )}
-                <TalentHoverCard talentId={id} className="flex-shrink-0">
+                <TalentHoverCard talentId={id} className="shrink-0">
                     <div className="relative">
                         <img
                             className="w-9 h-9 rounded-full overflow-hidden"
@@ -142,7 +142,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                                 className={clsx(
                                     "absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full",
                                     "bg-red-500 border-2 border-white",
-                                    "dark:border-gray-900"
+                                    "dark:border-zinc-900"
                                 )}
                             ></div>
                         )}
@@ -151,16 +151,16 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                                 className={clsx(
                                     "absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full",
                                     "bg-green-500 border-2 border-white",
-                                    "dark:border-gray-900"
+                                    "dark:border-zinc-900"
                                 )}
                             ></div>
                         )}
                     </div>
                 </TalentHoverCard>
-                <div className=" flex-grow ml-3 min-w-0 flex flex-col">
+                <div className=" grow ml-3 min-w-0 flex flex-col">
                     <div
                         className={clsx(
-                            " text-gray-800 dark:text-gray-200 text-base/5 font-medium",
+                            " text-gray-800 dark:text-zinc-200 text-base/5 font-medium",
                             isEditing ? "text-sm line-clamp-2" : "line-clamp-1"
                         )}
                     >
@@ -169,11 +169,11 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                     {!isEditing && (
                         <>
                             {message && (hover || isFocusVidible) ? (
-                                <ScrollableText className="text-gray-600 dark:text-gray-400 text-xs/5">
+                                <ScrollableText className="text-gray-600 dark:text-zinc-400 text-xs/5">
                                     {message}
                                 </ScrollableText>
                             ) : (
-                                <div className="text-gray-600 dark:text-gray-400 text-xs/5 line-clamp-1">{message}</div>
+                                <div className="text-gray-600 dark:text-zinc-400 text-xs/5 line-clamp-1">{message}</div>
                             )}
                         </>
                     )}
@@ -194,8 +194,8 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
 export const TalentItemSkeleton = () => {
     return (
         <div className=" flex items-center p-1.5 h-[52px]">
-            <div className="flex-shrink-0 w-9 h-9 rounded-full bg-gray-300"></div>
-            <div className=" flex-grow ml-3 min-w-0 flex flex-col">
+            <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300"></div>
+            <div className=" grow ml-3 min-w-0 flex flex-col">
                 <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300"></div>
                 <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300"></div>
             </div>

@@ -100,7 +100,7 @@ export const AccountMenu = () => {
                         <button
                             className={clsx(
                                 " p-[10px] rounded-full transition-colors duration-200",
-                                "bg-gray-100 dark:bg-gray-900",
+                                "bg-gray-100 dark:bg-zinc-900",
                                 "hover:text-orange-500 focus-visible:text-orange-500"
                             )}
                         >
@@ -111,9 +111,9 @@ export const AccountMenu = () => {
                 </DropdownMenu>
                 <button
                     className={clsx(
-                        "flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-900 rounded-full",
-                        " font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-500 focus:text-blue-500 transition-colors duration-200",
-                        "hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-800"
+                        "flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-zinc-900 rounded-full",
+                        " font-semibold text-gray-700 dark:text-zinc-300 hover:text-blue-500 focus:text-blue-500 transition-colors duration-200",
+                        "hover:bg-gray-100 dark:hover:bg-zinc-800 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-800"
                     )}
                     onClick={handleLogin}
                 >
@@ -130,7 +130,7 @@ export const AccountMenu = () => {
         <div className="flex items-center gap-2">
             <NotificationPopover />
             <DropdownMenu>
-                <DropdownMenuTrigger className="ml-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded-full">
+                <DropdownMenuTrigger className="ml-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded-full">
                     <Avatar className=" w-9 h-9">
                         <AvatarImage src={user.icon ?? ""} />
                         <AvatarFallback>{user.name.slice(0, 1).toUpperCase()}</AvatarFallback>

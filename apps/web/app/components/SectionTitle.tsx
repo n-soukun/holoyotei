@@ -9,14 +9,14 @@ export const SectionTitle = ({ icon, bgGradient, className, children, ...props }
     return (
         <div
             className={clsx(
-                " flex items-center bg-gradient-to-r rounded-lg text-white overflow-hidden",
+                " flex items-center bg-linear-to-r rounded-lg text-white overflow-hidden",
                 className,
                 bgGradient ? bgGradient : "from-orange-400 to-amber-500"
             )}
             {...props}
         >
             <div className=" bg-white/25 p-2 text-white/95">{icon}</div>
-            <div className=" flex-grow mx-2 p-1 text-base font-bold tracking-wide">{children}</div>
+            <div className=" grow mx-2 p-1 text-base font-bold tracking-wide">{children}</div>
         </div>
     );
     // return (
@@ -26,7 +26,7 @@ export const SectionTitle = ({ icon, bgGradient, className, children, ...props }
     //   >
     //     <div
     //       className={clsx(
-    //         " flex px-4 py-2 text-xl bg-gradient-to-r text-white font-['Mochiy_Pop_P_One'] tracking-wide shadow-md",
+    //         " flex px-4 py-2 text-xl bg-linear-to-r text-white font-['Mochiy_Pop_P_One'] tracking-wide shadow-md",
     //         bgGradient
     //       )}
     //     >

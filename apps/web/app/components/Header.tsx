@@ -18,7 +18,7 @@ export const Header = ({ className, theme, ...props }: HeaderProps) => {
                 <div
                     className={clsx(
                         "mb-1 mx-auto text-center text-xs text-gray-600  font-bold tracking-wider",
-                        "dark:text-gray-400"
+                        "dark:text-zinc-400"
                     )}
                 >
                     {t("catchphrase")}
@@ -26,7 +26,7 @@ export const Header = ({ className, theme, ...props }: HeaderProps) => {
                 {/* 36:11 */}
                 <Link
                     to={"/"}
-                    className=" focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded"
+                    className=" focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded"
                 >
                     {theme === "light" ? (
                         <img src={LogoBlack} alt="holoyotei" width="256px" height="78px" />
@@ -35,7 +35,7 @@ export const Header = ({ className, theme, ...props }: HeaderProps) => {
                     )}
                 </Link>
             </div>
-            <div className=" flex-grow ml-4 flex items-center justify-center">
+            <div className=" grow ml-4 flex items-center justify-center">
                 <div className=" m-auto w-[728px] h-[90px] bg-slate-100">
                     <AdmaxAD admaxId="b90492cd6be3f07112d2ee1b8a322cee" width={728} height={90} type="banner" />
                 </div>

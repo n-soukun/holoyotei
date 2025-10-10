@@ -77,7 +77,7 @@ export const AddTalentPopover = ({ className = "", children, onSelected, onClose
                             {talents.map((talent, i) => (
                                 <button
                                     key={i}
-                                    className=" w-full flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-lg"
+                                    className=" w-full flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-zinc-900 rounded-lg"
                                     onClick={() => handleClickTalent(talent.id)}
                                 >
                                     <img

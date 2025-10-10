@@ -130,7 +130,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                     {program.title}
                 </a>
                 <div className=" mt-2 flex text-white ">
-                    <div className="flex-grow">
+                    <div className="grow">
                         <div className=" w-fit flex items-center space-x-2">
                             <TalentHoverCard talentId={program.talent?.id || 0}>
                                 <img

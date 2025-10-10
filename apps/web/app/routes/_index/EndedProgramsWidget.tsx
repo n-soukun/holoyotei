@@ -13,7 +13,7 @@ export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivEl
 export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     return (
-        <div className={clsx("p-3.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-900", className)} {...props}>
+        <div className={clsx("p-3.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-zinc-900", className)} {...props}>
             <SectionTitle
                 icon={<MdVideoLibrary />}
                 bgGradient="from-orange-500 to-amber-400 dark:from-orange-600 dark:to-amber-500"
@@ -52,7 +52,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
 export const EndedProgramsWidgetSkeleton = ({ className }: { className?: string }) => {
     const { t } = useTranslation();
     return (
-        <div className={clsx("p-3.5 bg-gray-100 dark:bg-gray-900 rounded-lg overflow-hidden", className)}>
+        <div className={clsx("p-3.5 bg-gray-100 dark:bg-zinc-900 rounded-lg overflow-hidden", className)}>
             <SectionTitle
                 icon={<MdVideoLibrary />}
                 bgGradient="from-orange-500 to-amber-400 dark:from-orange-600 dark:to-amber-500"

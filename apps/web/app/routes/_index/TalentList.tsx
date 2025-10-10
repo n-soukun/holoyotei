@@ -17,7 +17,7 @@ export const TalentList = ({ className, talents }: TalentListProps) => {
     const formateDate = useFormattedDate();
 
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-gray-900", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5">
                 <SectionTitle
                     icon={<FaStar />}
@@ -55,7 +55,7 @@ export const TalentList = ({ className, talents }: TalentListProps) => {
 
 export const TalentListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-gray-900", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5">
                 <SectionTitle
                     icon={<FaStar />}

@@ -38,9 +38,9 @@ export const NotificationPopover = ({ className = "", onClose }: NotificationPop
                 <button
                     className={clsx(
                         " relative p-1.5 rounded-full text-gray-700  transition-colors duration-200",
-                        "hover:bg-orange-100 hover:text-orange-500 focus:outline-none focus-visible:bg-orange-100 focus-visible:text-orange-500",
-                        "dark:text-gray-300",
-                        "dark:hover:bg-orange-900 dark:hover:text-orange-500 dark:focus:outline-none dark:focus-visible:bg-orange-100 dark:focus-visible:text-orange-500",
+                        "hover:bg-orange-100 hover:text-orange-500 focus:outline-hidden focus-visible:bg-orange-100 focus-visible:text-orange-500",
+                        "dark:text-zinc-300",
+                        "dark:hover:bg-orange-900 dark:hover:text-orange-500 dark:focus:outline-hidden dark:focus-visible:bg-orange-100 dark:focus-visible:text-orange-500",
                         open && "text-orange-500",
                         className
                     )}
@@ -52,15 +52,15 @@ export const NotificationPopover = ({ className = "", onClose }: NotificationPop
                 </button>
             </PopoverTrigger>
             <PopoverContent className=" p-0 w-96">
-                <div className={clsx(" flex items-center p-1 border-b border-gray-200", "dark:border-gray-800")}>
-                    <div className={clsx(" flex-grow px-2 py-1 text-lg text-gray-800 font-bold", "dark:text-gray-200")}>
+                <div className={clsx(" flex items-center p-1 border-b border-gray-200", "dark:border-zinc-800")}>
+                    <div className={clsx(" grow px-2 py-1 text-lg text-gray-800 font-bold", "dark:text-zinc-200")}>
                         {t("notification")}
                     </div>
                     <RemixLink
                         className={clsx(
                             " p-2 rounded-full transition-colors duration-200",
                             "text-gray-800 hover:bg-gray-100 hover:text-orange-500",
-                            "dark:text-gray-200 dark:hover:bg-gray-900"
+                            "dark:text-zinc-200 dark:hover:bg-zinc-900"
                         )}
                         to="/settings/notification"
                         onClick={() => setOpen(false)}
@@ -82,13 +82,13 @@ export const NotificationPopover = ({ className = "", onClose }: NotificationPop
                                 <div
                                     className={clsx(
                                         " group flex gap-3 p-3 border-b border-gray-200 hover:bg-gray-100 transition-colors duration-200",
-                                        "dark:border-gray-800 dark:hover:bg-gray-900"
+                                        "dark:border-zinc-800 dark:hover:bg-zinc-900"
                                     )}
                                 >
                                     <div
                                         className={clsx(
-                                            " relative flex-shrink-0 w-12 h-12 rounded-full bg-gray-200",
-                                            "dark:bg-gray-800"
+                                            " relative shrink-0 w-12 h-12 rounded-full bg-gray-200",
+                                            "dark:bg-zinc-800"
                                         )}
                                     >
                                         <img src={data.icon ?? ""} alt="" className=" w-12 h-12 rounded-full" />
@@ -97,24 +97,24 @@ export const NotificationPopover = ({ className = "", onClose }: NotificationPop
                                                 className={clsx(
                                                     " absolute top-0 left-0 w-3 h-3 rounded-full transition-colors duration-200",
                                                     "bg-orange-500 border-2 border-white group-hover:border-gray-100",
-                                                    "dark:border-gray-950 group-hover:dark:border-gray-900"
+                                                    "dark:border-zinc-950 dark:group-hover:border-gray-900"
                                                 )}
                                             ></div>
                                         ) : null}
                                     </div>
-                                    <div className=" flex-grow">
+                                    <div className=" grow">
                                         <div
                                             className={clsx(
                                                 " text-sm text-gray-950 font-semibold",
-                                                "dark:text-gray-50"
+                                                "dark:text-zinc-50"
                                             )}
                                         >
                                             {he.decode(data.title)}
                                         </div>
-                                        <div className=" text-xs text-gray-700 dark:text-gray-300">
+                                        <div className=" text-xs text-gray-700 dark:text-zinc-300">
                                             {he.decode(data.body)}
                                         </div>
-                                        <div className="mt-2 text-xs text-gray-700 dark:text-gray-300">
+                                        <div className="mt-2 text-xs text-gray-700 dark:text-zinc-300">
                                             {formatDate(new Date(data.timestamp), "relative")}
                                         </div>
                                     </div>
@@ -122,7 +122,7 @@ export const NotificationPopover = ({ className = "", onClose }: NotificationPop
                             </Link>
                         ))
                     ) : (
-                        <div className=" p-4 text-center text-gray-600 dark:text-gray-400">
+                        <div className=" p-4 text-center text-gray-600 dark:text-zinc-400">
                             {t("notification_empty")}
                         </div>
                     )}
