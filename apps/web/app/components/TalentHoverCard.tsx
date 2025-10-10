@@ -64,7 +64,6 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                         alt="Banner image"
                                         className="w-full h-full object-cover"
                                     />
-                                    // <img src={data.banner} alt="Banner image" className="w-full h-full object-cover" />
                                 )}
                             </div>
                             <div className=" absolute left-4 top-8 w-16 h-16 rounded-full border-4 border-white dark:border-zinc-950">
@@ -111,7 +110,7 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                                 alt="Thumbnail image"
                                             />
                                             {data.latestProgram.actualStartTime !== null && (
-                                                <div className=" absolute inset-0 flex items-center justify-center bg-black bg-opacity-25">
+                                                <div className=" absolute inset-0 flex items-center justify-center bg-black/25">
                                                     <div className=" p-2 bg-white/50 rounded-full">
                                                         <FaPlay className=" text-white" />
                                                     </div>
