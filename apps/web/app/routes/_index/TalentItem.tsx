@@ -82,8 +82,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
         }
     }, [hover, isFocusVidible]);
 
-    const handleClick = (e: React.MouseEvent) => {
-        // e.preventDefault();
+    const handleClick = () => {
         if (isEditing) return;
         setPlaying(false);
     };
