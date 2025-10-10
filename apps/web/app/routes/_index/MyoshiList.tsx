@@ -1,4 +1,4 @@
-import clsx from "clsx";
+import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { FaHeart, FaPlus, FaCheck } from "react-icons/fa";
@@ -28,21 +28,31 @@ export const DummyMyoshiList = ({ className }: { className?: string }) => {
     const { login } = useAuthFetcher();
     return (
         <div className="relative ">
-            <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 select-none", className)}>
+            <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 select-none", "dark:bg-zinc-900", className)}>
                 <div className="m-1.5 flex gap-3">
-                    <SectionTitle className="flex-grow" icon={<FaHeart />} bgGradient="from-pink-500 to-rose-400">
+                    <SectionTitle
+                        className="grow"
+                        icon={<FaHeart />}
+                        bgGradient="from-pink-500 to-rose-400 dark:from-pink-600 dark:to-rose-500"
+                    >
                         <Trans i18nKey="talent_list.myoshi" />
                     </SectionTitle>
                 </div>
                 <div className=" flex p-1.5">
-                    <div className="flex-shrink-0 w-9 h-9 rounded-full bg-gray-300"></div>
-                    <div className=" flex-grow ml-3 min-w-0 flex flex-col">
-                        <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300"></div>
-                        <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300"></div>
+                    <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
+                    <div className=" grow ml-3 min-w-0 flex flex-col">
+                        <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300 dark:bg-zinc-700"></div>
+                        <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300 dark:bg-zinc-700"></div>
                     </div>
                 </div>
             </div>
-            <div className=" absolute w-full h-full top-0 left-0 flex items-center justify-center bg-gray-100/70 rounded-lg text-xs font-bold text-gray-800">
+            <div
+                className={clsx(
+                    " absolute w-full h-full top-0 left-0 flex items-center justify-center rounded-lg text-xs font-bold",
+                    "bg-gray-100/70 text-gray-800",
+                    "dark:bg-zinc-900/70 dark:text-zinc-200"
+                )}
+            >
                 <Trans
                     i18nKey="talent_list.myoshi_login"
                     components={{
@@ -105,9 +115,13 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
     };
 
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5 flex gap-3">
-                <SectionTitle className="flex-grow" icon={<FaHeart />} bgGradient="from-pink-500 to-rose-400">
+                <SectionTitle
+                    className="grow"
+                    icon={<FaHeart />}
+                    bgGradient="from-pink-500 to-rose-400 dark:from-pink-600 dark:to-rose-500"
+                >
                     <div className=" flex items-center justify-between">
                         <Trans i18nKey="talent_list.myoshi" />
                         {!isEditing && (
@@ -151,7 +165,7 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                             />
                             <div className=" mt-2 flex gap-2">
                                 <AddTalentPopover
-                                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-gray-700 bg-white hover:text-gray-500 transition-colors duration-100 shadow-sm"
+                                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-gray-700 bg-white hover:text-gray-500 transition-colors duration-100 shadow-xs"
                                     onSelected={handleAddTalent}
                                     onClose={() => {}}
                                 >
@@ -163,7 +177,7 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                                     </span>
                                 </AddTalentPopover>
                                 <button
-                                    className=" flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-white bg-green-500 hover:bg-green-400 transition-colors duration-100 shadow-sm"
+                                    className=" flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-white bg-green-500 hover:bg-green-400 transition-colors duration-100 shadow-xs"
                                     onClick={handleSave}
                                 >
                                     <span>
@@ -203,7 +217,11 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                         ))
                     ) : (
                         <button
-                            className=" m-1.5 border-2 border-gray-300 border-dashed rounded-lg p-2 text-center text-gray-500 text-xs/5 hover:bg-gray-50"
+                            className={clsx(
+                                " m-1.5 border-2 border-dashed rounded-lg p-2 text-center text-xs/5",
+                                "border-gray-300 text-gray-500 hover:bg-gray-50",
+                                "dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-950"
+                            )}
                             onClick={() => setIsEditing(true)}
                         >
                             あなたの推しを追加しましょう！
@@ -217,9 +235,13 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
 
 export const MyoshiListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5 flex gap-3">
-                <SectionTitle className="flex-grow" icon={<FaHeart />} bgGradient="from-pink-500 to-rose-400">
+                <SectionTitle
+                    className="grow"
+                    icon={<FaHeart />}
+                    bgGradient="from-pink-500 to-rose-400 dark:from-pink-600 dark:to-rose-500"
+                >
                     <div className=" flex items-center justify-between">
                         <Trans i18nKey="talent_list.myoshi" />
                     </div>

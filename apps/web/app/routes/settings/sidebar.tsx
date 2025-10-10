@@ -40,14 +40,14 @@ export const SettingPageSidebar = () => {
               <Link
                 to={page.path}
                 className={clsx(
-                  " flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,_box-shadow] duration-200 hover:bg-white/90 hover:shadow-md",
+                  " flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,box-shadow] duration-200 hover:bg-white/90 hover:shadow-md",
                   page.class,
                   location.pathname.startsWith(page.path) && "bg-white/90"
                 )}
               >
                 <div
                   className={clsx(
-                    " w-9 h-9 rounded-full bg-gradient-to-br flex items-center justify-center text-white",
+                    " w-9 h-9 rounded-full bg-linear-to-br flex items-center justify-center text-white",
                     page.iconClass
                   )}
                 >

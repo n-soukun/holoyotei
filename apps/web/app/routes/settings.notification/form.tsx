@@ -206,7 +206,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                 </div>
                 {form.formState.isDirty && (
                     <div className=" mt-4 sticky bottom-0 flex items-center p-2 bg-gray-100 rounded-lg shadow-md">
-                        <div className=" mx-2 flex-grow flex items-center">
+                        <div className=" mx-2 grow flex items-center">
                             <span className=" text-lg/5">
                                 <IoAlertCircle />
                             </span>

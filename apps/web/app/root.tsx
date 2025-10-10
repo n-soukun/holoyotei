@@ -16,6 +16,7 @@ import { userAtom } from "./atoms/user.atom";
 import { useTranslation } from "react-i18next";
 import { PreventFlashOnWrongTheme, Theme, ThemeProvider, useTheme } from "remix-themes";
 import clsx from "clsx";
+import { themeSessionResolver } from "./modules/theme.server";
 
 export const links: LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -33,11 +34,10 @@ export const links: LinksFunction = () => [
 
 export const handle = { i18n: ["translation"] };
 
-export async function loader({ request, context }: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
     // テーマ情報を取得
-    // const themeSessionResolver = createThemeSessionResolver(env);
-    // const { getTheme } = await themeSessionResolver(request);
-    // let theme = getTheme();
+    const { getTheme } = await themeSessionResolver(request);
+    let theme = getTheme();
 
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
@@ -52,19 +52,22 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
             //セッションストレージのユーザーデータを更新
             session.set("user", user);
             sessionStorage.commitSession(session);
+
+            // ユーザーの言語設定を同期
+            prisma.user.update({
+                where: { id: user.id },
+                data: {
+                    locale,
+                },
+            });
         }
 
         locale = user?.locale ?? locale;
-        // theme =
-        //   user?.theme === Theme.DARK
-        //     ? Theme.DARK
-        //     : user?.theme === Theme.LIGHT
-        //     ? Theme.LIGHT
-        //     : theme;
+        theme = user?.theme === Theme.DARK ? Theme.DARK : user?.theme === Theme.LIGHT ? Theme.LIGHT : theme;
     }
 
     // 開発中のため固定
-    const theme = Theme.LIGHT;
+    // const theme = Theme.LIGHT;
 
     return json({ locale, theme, user }, { headers: { "Set-Cookie": await localeCookie.serialize(locale) } });
 }
@@ -108,8 +111,8 @@ function App() {
                 <Links />
             </head>
             <body className=" overflow-y-scroll">
-                <main className=" w-[1440px] mx-auto p-4 bg-white/75">
-                    <Header className=" mb-4" />
+                <main className=" w-[1440px] mx-auto p-4">
+                    <Header className=" mb-4" theme={theme ?? "dark"} />
                     <Outlet />
                 </main>
                 <Toaster />
