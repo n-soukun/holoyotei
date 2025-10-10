@@ -17,7 +17,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                 {t("feed.live")}
             </SectionTitle>
             {programs.length > 0 ? (
-                <div className=" mt-3 grid grid-cols-3 gap-3">
+                <div className=" mt-3 grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
                     {programs.map((program, i) => (
                         <VideoItem
                             key={i}
