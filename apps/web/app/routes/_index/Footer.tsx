@@ -8,17 +8,34 @@ export const Footer = ({ className, ...props }: FooterProps) => {
     return (
         <div className={className} {...props}>
             <div className="flex justify-center">
-                <div className="ml-9 flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-slate-900">
+                <div className="flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-slate-900">
                     <AdmaxAD admaxId="70bfbb606ae14226207ec3b03674218d" width={300} height={250} type="banner" />
                 </div>
             </div>
             <div className=" mt-4 text-center">
                 <p className=" text-sm">{t("footer.projectName")}</p>
-                <p className=" mt-1 text-xs text-gray-600 dark:text-zinc-400">{t("footer.description")}</p>
-                <p className="mt-1">
+                <p className=" mt-2 text-xs text-gray-600 dark:text-zinc-400">{t("footer.description")}</p>
+                {/* https://project.holoyotei.net/privacy-policy */}
+                <p className="mt-4 inline-flex gap-2">
                     <a
                         className=" text-xs text-blue-500 hover:underline"
-                        href="https://docs.google.com/forms/d/e/1FAIpQLScVxSyMzS5YlQtw5R9otFkMHMagPuuof9wPRIAoZxdV10zVYA/viewform?usp=header"
+                        href="https://project.holoyotei.net/terms"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        {t("footer.terms")}
+                    </a>
+                    <a
+                        className=" text-xs text-blue-500 hover:underline"
+                        href="https://project.holoyotei.net/privacy-policy"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        {t("footer.privacy_policy")}
+                    </a>
+                    <a
+                        className=" text-xs text-blue-500 hover:underline"
+                        href="https://docs.google.com/forms/d/e/1FAIpQLSepx3T0mNYAWMsO_fRZFS-Ceom6-uBUdYG5qiOxUdFrVjxHFw/viewform?usp=header"
                         target="_blank"
                         rel="noreferrer"
                     >

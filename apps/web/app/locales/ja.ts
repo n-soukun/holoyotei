@@ -24,6 +24,8 @@ export default {
         projectName: "ホロよていプロジェクト",
         description: "当ウェブサイトはファンによって運営されている非公式のウェブサイトです。",
         contact: "お問い合わせ",
+        privacy_policy: "プライバシーポリシー",
+        terms: "利用規約",
     },
     talent_info: {
         currently_streaming: "配信中の番組",

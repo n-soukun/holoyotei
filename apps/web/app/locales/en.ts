@@ -25,6 +25,8 @@ export default {
         projectName: "HoloYotei Project",
         description: "This website is an unofficial website operated by fans.",
         contact: "Contact us",
+        privacy_policy: "Privacy Policy",
+        terms: "Terms of Service",
     },
     talent_info: {
         currently_streaming: "Currently Streaming",
