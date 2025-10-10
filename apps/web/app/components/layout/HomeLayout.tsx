@@ -70,6 +70,9 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
                             "lg:translate-0 bg-background w-fit transition-transform duration-100 ease-in-out",
                             open ? "" : "translate-x-[-272px]"
                         )}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                        }}
                     >
                         <Suspense fallback={<HomeSideBarSkeleton login={true} />}>
                             <Await
