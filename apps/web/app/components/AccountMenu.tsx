@@ -55,27 +55,23 @@ export const AccountMenu = () => {
 
     const settingItems = (
         <>
-            {/* <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="flex items-center gap-2">
-          <IoSunnyOutline />
-          テーマ
-        </DropdownMenuSubTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup
-              onValueChange={handleThemeChange}
-              value={theme ? theme.toString() : undefined}
-            >
-              <DropdownMenuRadioItem value={Theme.LIGHT}>
-                ライト
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value={Theme.DARK}>
-                ダーク
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuPortal>
-      </DropdownMenuSub> */}
+            <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="flex items-center gap-2">
+                    <IoSunnyOutline />
+                    テーマ
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                        <DropdownMenuRadioGroup
+                            onValueChange={handleThemeChange}
+                            value={theme ? theme.toString() : undefined}
+                        >
+                            <DropdownMenuRadioItem value={Theme.LIGHT}>ライト</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value={Theme.DARK}>ダーク</DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+            </DropdownMenuSub>
             <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="flex items-center gap-2">
                     <IoLanguage />
@@ -100,18 +96,24 @@ export const AccountMenu = () => {
         return (
             <div className="flex items-center gap-2">
                 <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <div className=" p-[10px] rounded-full bg-gray-100 hover:text-orange-500 focus:text-orange-500 transition-colors duration-200">
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            className={clsx(
+                                " p-[10px] rounded-full transition-colors duration-200",
+                                "bg-gray-100 dark:bg-gray-900",
+                                "hover:text-orange-500 focus-visible:text-orange-500"
+                            )}
+                        >
                             <IoEllipsisVertical />
-                        </div>
+                        </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>{settingItems}</DropdownMenuContent>
                 </DropdownMenu>
                 <button
                     className={clsx(
-                        "flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full",
-                        " font-semibold text-gray-700 hover:text-blue-500 focus:text-blue-500 transition-colors duration-200",
-                        "hover:bg-gray-100 hover:border-sky-400 focus:bg-gray-100 focus:border-sky-400"
+                        "flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-900 rounded-full",
+                        " font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-500 focus:text-blue-500 transition-colors duration-200",
+                        "hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-800"
                     )}
                     onClick={handleLogin}
                 >
@@ -146,7 +148,7 @@ export const AccountMenu = () => {
                     {settingItems}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                        className="flex items-center gap-2 text-red-500 focus:bg-red-50 focus:text-red-500"
+                        className="flex items-center gap-2 text-red-500 focus:bg-red-50 dark:focus:bg-red-950 focus:text-red-500"
                         onClick={handleLogout}
                     >
                         <IoLogOutOutline />

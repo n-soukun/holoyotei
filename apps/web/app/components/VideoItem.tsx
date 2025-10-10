@@ -5,14 +5,7 @@ import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
 
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
 import { holoTvAtom, holoTvPlayingAtom } from "~/atoms/holotv.atom";
@@ -26,7 +19,6 @@ import {
     IoEllipsisVertical,
     IoNotifications,
     IoNotificationsOutline,
-    IoInformationCircleOutline,
     IoArrowRedoCircleOutline,
 } from "react-icons/io5";
 import { MiniSpinner } from "./MiniSpinner";
@@ -324,7 +316,9 @@ const VideoDropdown = (props: VideoDropdownProps) => {
             <DropdownMenuTrigger asChild>
                 <button
                     className={clsx(
-                        " p-2 rounded-full transition-colors hover:bg-gray-200 focus-visible:bg-gray-200",
+                        " p-2 rounded-full transition-colors",
+                        "hover:bg-gray-200 focus-visible:bg-gray-200",
+                        "dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800",
                         "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                     )}
                 >
@@ -406,7 +400,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                     <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
                 </div>
                 <div className={`text-base/5 font-bold ${lineClamp}`}>{props.title}</div>
-                <div className="flex text-xs/[14px] text-gray-700">
+                <div className="flex text-xs/[14px] text-gray-700 dark:text-gray-300">
                     <div>
                         {isLive ? (
                             props.viewers && props.viewers > 0 ? (
@@ -445,17 +439,19 @@ export const WideVideoItemSkeleton = ({
 }: Pick<BaseVideoItemProps, "className" | "lineClamp">) => {
     return (
         <div className={clsx("flex gap-3 w-full h-full animate-pulse", className)}>
-            <div className="w-auto h-full aspect-video bg-gray-300 rounded-lg"></div>
+            <div className="w-auto h-full aspect-video bg-gray-300 dark:bg-gray-700 rounded-lg"></div>
             <div className="flex flex-col gap-2 w-full">
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gray-300"></div>
-                    <div className=" w-20 h-4 my-0.5 bg-gray-300 rounded-md"></div>
+                    <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                    <div className=" w-20 h-4 my-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
                 </div>
                 <div>
-                    <div className="w-full h-4 my-0.5 bg-gray-300 rounded-md"></div>
-                    {lineClamp === "2" && <div className="w-3/4 h-4 mt-1 mb-0.5 bg-gray-300 rounded-md"></div>}
+                    <div className="w-full h-4 my-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
+                    {lineClamp === "2" && (
+                        <div className="w-3/4 h-4 mt-1 mb-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
+                    )}
                 </div>
-                <div className="w-1/2 h-3 my-0.5 bg-gray-300 rounded-md"></div>
+                <div className="w-1/2 h-3 my-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
             </div>
         </div>
     );
@@ -502,7 +498,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                                 <img src={props.talentIcon} alt={props.talentName} />
                             </div>
                         </TalentHoverCard>
-                        <div className="text-gray-700 text-xs/4">
+                        <div className="text-gray-700 dark:text-gray-300 text-xs/4">
                             <div onClick={handleChannelClick}>{props.talentName}</div>
                             <div className=" text-xs/4">
                                 {isLive ? (
@@ -541,17 +537,17 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
 export const TallVideoItemSkeleton = ({ className }: Pick<BaseVideoItemProps, "className">) => {
     return (
         <div className={clsx("flex flex-col gap-2 animate-pulse", className)}>
-            <div className="aspect-video bg-gray-300 rounded-lg"></div>
+            <div className="aspect-video bg-gray-300 dark:bg-gray-700 rounded-lg"></div>
             <div className="flex flex-col gap-2">
                 <div>
-                    <div className="w-full h-4 mt-0.5 bg-gray-300 rounded-md"></div>
-                    <div className="w-3/4 h-4 mt-1 mb-0.5 bg-gray-300 rounded-md"></div>
+                    <div className="w-full h-4 mt-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
+                    <div className="w-3/4 h-4 mt-1 mb-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
                 </div>
                 <div className="flex gap-2">
-                    <div className="w-8 h-8 rounded-full bg-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-700"></div>
                     <div>
-                        <div className=" w-16 h-3 mt-0.5 bg-gray-300 rounded-md"></div>
-                        <div className=" w-24 h-3 mt-1 mb-0.5 bg-gray-300 rounded-md"></div>
+                        <div className=" w-16 h-3 mt-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
+                        <div className=" w-24 h-3 mt-1 mb-0.5 bg-gray-300 dark:bg-gray-700 rounded-md"></div>
                     </div>
                 </div>
             </div>

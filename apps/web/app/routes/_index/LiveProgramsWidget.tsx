@@ -13,7 +13,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
     const { t, i18n } = useTranslation();
     return (
         <div className={className} {...props}>
-            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400">
+            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400 dark:from-rose-600 dark:to-red-500">
                 {t("feed.live")}
             </SectionTitle>
             {programs.length > 0 ? (
@@ -54,7 +54,7 @@ export const LiveProgramsWidgetSkeleton = ({ className }: { className?: string }
     const { t } = useTranslation();
     return (
         <div className={className}>
-            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400">
+            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400 dark:from-rose-600 dark:to-red-500">
                 {t("feed.live")}
             </SectionTitle>
             <div className=" mt-3 grid grid-cols-3 gap-3">

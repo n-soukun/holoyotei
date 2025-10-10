@@ -13,7 +13,10 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
     const { t, i18n } = useTranslation();
     return (
         <div className={className} {...props}>
-            <SectionTitle icon={<FaClock />} bgGradient="from-indigo-500 to-sky-400">
+            <SectionTitle
+                icon={<FaClock />}
+                bgGradient="from-indigo-500 to-sky-400 dark:from-indigo-600 dark:to-sky-500"
+            >
                 {t("feed.scheduled")}
             </SectionTitle>
             <div className=" mt-3 grid grid-cols-3 gap-3">
@@ -48,7 +51,10 @@ export const ScheduledProgramsWidgetSkeleton = ({ className }: { className?: str
     const { t } = useTranslation();
     return (
         <div className={className}>
-            <SectionTitle icon={<FaClock />} bgGradient="from-indigo-500 to-sky-400">
+            <SectionTitle
+                icon={<FaClock />}
+                bgGradient="from-indigo-500 to-sky-400 dark:from-indigo-600 dark:to-sky-500"
+            >
                 {t("feed.scheduled")}
             </SectionTitle>
             <div className=" mt-3 grid grid-cols-3 gap-3">

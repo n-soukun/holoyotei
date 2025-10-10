@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from "react-i18next";
 import { FaStar } from "react-icons/fa";
-import clsx from "clsx";
+import { clsx } from "clsx";
 import { SectionTitle } from "../../components/SectionTitle";
 import { useFormattedDate } from "../../hooks/useFormattedDate";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
@@ -17,9 +17,12 @@ export const TalentList = ({ className, talents }: TalentListProps) => {
     const formateDate = useFormattedDate();
 
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-gray-900", className)}>
             <div className="m-1.5">
-                <SectionTitle icon={<FaStar />} bgGradient="from-sky-500 to-blue-400">
+                <SectionTitle
+                    icon={<FaStar />}
+                    bgGradient="from-sky-500 to-blue-400 dark:from-sky-600 dark:to-blue-500"
+                >
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>
@@ -52,9 +55,12 @@ export const TalentList = ({ className, talents }: TalentListProps) => {
 
 export const TalentListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100", className)}>
+        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-gray-900", className)}>
             <div className="m-1.5">
-                <SectionTitle icon={<FaStar />} bgGradient="from-sky-500 to-blue-400">
+                <SectionTitle
+                    icon={<FaStar />}
+                    bgGradient="from-sky-500 to-blue-400 dark:from-sky-600 dark:to-blue-500"
+                >
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>

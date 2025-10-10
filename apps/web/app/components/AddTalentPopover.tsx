@@ -57,12 +57,12 @@ export const AddTalentPopover = ({ className = "", children, onSelected, onClose
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
             <PopoverTrigger className={className}>{children}</PopoverTrigger>
-            <PopoverContent className=" p-0 border-gray-200">
+            <PopoverContent className=" p-0">
                 {isLoading ? (
                     <>Loading../</>
                 ) : (
-                    <div className=" bg-white rounded-lg">
-                        <div className=" flex items-center border-b border-gray-200">
+                    <div>
+                        <div className=" flex items-center border-b border-border">
                             <div className=" pl-3 text-gray-500">
                                 <FaSearch />
                             </div>
@@ -77,7 +77,7 @@ export const AddTalentPopover = ({ className = "", children, onSelected, onClose
                             {talents.map((talent, i) => (
                                 <button
                                     key={i}
-                                    className=" w-full flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-lg"
+                                    className=" w-full flex items-center gap-2 p-1.5 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-lg"
                                     onClick={() => handleClickTalent(talent.id)}
                                 >
                                     <img
