@@ -1,5 +1,8 @@
 export default {
     language: "言語",
+    theme: "テーマ",
+    light: "ライト",
+    dark: "ダーク",
     title: "ホロよてい - ホロの非公式番組表",
     description: "箱推し勢ホロリス必見！！24時間ホロ沼に浸かるために作られた配信情報まとめサイト！",
     catchphrase: "非公式番組表",

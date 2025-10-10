@@ -1,5 +1,8 @@
 export default {
     language: "Language",
+    theme: "Theme",
+    light: "Light",
+    dark: "Dark",
     title: "HoloYotei - Unofficial programs schedule",
     description:
         "A must-see for all Hololive fans! A streaming schedule site created for those who want to immerse themselves in Hololive content 24/7!",

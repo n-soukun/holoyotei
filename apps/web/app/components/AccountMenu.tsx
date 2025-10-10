@@ -58,7 +58,7 @@ export const AccountMenu = () => {
             <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="flex items-center gap-2">
                     <IoSunnyOutline />
-                    テーマ
+                    {t("theme")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                     <DropdownMenuSubContent>
@@ -66,8 +66,8 @@ export const AccountMenu = () => {
                             onValueChange={handleThemeChange}
                             value={theme ? theme.toString() : undefined}
                         >
-                            <DropdownMenuRadioItem value={Theme.LIGHT}>ライト</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value={Theme.DARK}>ダーク</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value={Theme.LIGHT}>{t("light")}</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem value={Theme.DARK}>{t("dark")}</DropdownMenuRadioItem>
                         </DropdownMenuRadioGroup>
                     </DropdownMenuSubContent>
                 </DropdownMenuPortal>
@@ -100,8 +100,8 @@ export const AccountMenu = () => {
                         <button
                             className={clsx(
                                 " p-[10px] rounded-full transition-colors duration-200",
-                                "bg-gray-100 dark:bg-zinc-900",
-                                "hover:text-orange-500 focus-visible:text-orange-500"
+                                "bg-gray-100 hover:bg-gray-200 hover:text-orange-500 focus-visible:text-orange-500",
+                                "dark:bg-zinc-900 dark:hover:bg-zinc-800"
                             )}
                         >
                             <IoEllipsisVertical />
@@ -111,9 +111,9 @@ export const AccountMenu = () => {
                 </DropdownMenu>
                 <button
                     className={clsx(
-                        "flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-zinc-900 rounded-full",
-                        " font-semibold text-gray-700 dark:text-zinc-300 hover:text-blue-500 focus:text-blue-500 transition-colors duration-200",
-                        "hover:bg-gray-100 dark:hover:bg-zinc-800 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-800"
+                        "flex items-center gap-2 px-4 py-2 font-semibold rounded-full transition-colors duration-200",
+                        "  bg-gray-100 text-gray-700 hover:bg-gray-200 focus-visible:bg-gray-100 hover:text-blue-500 focus-visible:text-blue-500",
+                        " dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:bg-zinc-800 dark:hover:text-blue-500 dark:focus-visible:text-blue-500"
                     )}
                     onClick={handleLogin}
                 >
