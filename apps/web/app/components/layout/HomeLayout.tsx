@@ -1,8 +1,7 @@
 import { clsx } from "clsx";
 import { Header } from "../Header";
-import { Suspense, useEffect, useState } from "react";
-import { Await } from "@remix-run/react";
-import { HomeSideBar, HomeSideBarSkeleton } from "../HomeSideBar";
+import { useEffect, useState } from "react";
+import { HomeSideBar } from "../HomeSideBar";
 import { TalentData } from "../../routes/_index/TalentItem";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -55,46 +54,17 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
         return () => document.body.classList.remove("overflow-hidden");
     }, [open]);
     return (
-        <main className={clsx(" max-w-[1440px] mx-auto p-4", className)} {...props}>
-            <Header className=" mb-4" theme={theme ?? "dark"} onMenuClick={handleMenuClick} />
-            <div className=" flex gap-4">
-                <div
-                    className={clsx(
-                        open ? " overflow-y-auto w-full" : " lg:w-fit w-0",
-                        pc ? "relative p-0 h-auto overflow-visible" : "fixed block top-0 left-0 h-screen z-20"
-                    )}
-                    onClick={handleCloseMenu}
-                >
-                    <div
-                        className={clsx(
-                            "lg:translate-0 bg-background w-fit transition-transform duration-100 ease-in-out",
-                            open ? "" : "translate-x-[-272px]"
-                        )}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                        }}
-                    >
-                        <Suspense fallback={<HomeSideBarSkeleton login={true} />}>
-                            <Await
-                                resolve={Promise.all([
-                                    sidebarData.myoshiTalents,
-                                    sidebarData.recommendedTalents,
-                                    sidebarData.totalLiveViewers,
-                                ])}
-                            >
-                                {([myoshi, recomended, totalViewers]) => (
-                                    <HomeSideBar myoshi={myoshi} recomended={recomended} totalViewers={totalViewers} />
-                                )}
-                            </Await>
-                        </Suspense>
-                    </div>
-                </div>
-                <div
-                    className={clsx(
-                        " lg:hidden block absolute top-0 left-0 w-full h-full  z-10 transition-colors duration-100 ease-in-out",
-                        open ? "bg-black/50 pointer-events-auto" : "bg-black/0 pointer-events-none"
-                    )}
-                ></div>
+        <main className={clsx(" max-w-[1440px] mx-auto", className)} {...props}>
+            <Header theme={theme ?? "dark"} onMenuClick={handleMenuClick} />
+            <div className={clsx("flex gap-4 px-4", pc ? "pb-4" : "py-4")}>
+                <HomeSideBar
+                    pc={pc}
+                    open={open}
+                    onClose={handleCloseMenu}
+                    myoshi={sidebarData.myoshiTalents}
+                    recomended={sidebarData.recommendedTalents}
+                    totalViewers={sidebarData.totalLiveViewers}
+                />
                 {children}
             </div>
         </main>

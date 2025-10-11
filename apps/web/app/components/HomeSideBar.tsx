@@ -1,29 +1,87 @@
-import React from "react";
-import { useRevalidator } from "@remix-run/react";
+import React, { Suspense } from "react";
+import { useRevalidator, Await } from "@remix-run/react";
 
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "../routes/_index/MyoshiList";
 import { TalentList, TalentListSkeleton } from "../routes/_index/TalentList";
 import { TotalLiveViewrsWidget } from "../routes/_index/TotalLiveViewrsWidget";
 import { TalentData } from "../routes/_index/TalentItem";
+import { clsx } from "clsx";
 
 interface HomeSideBarProps {
-    myoshi: TalentData[] | undefined;
-    recomended: TalentData[];
-    totalViewers: number;
+    pc: boolean;
+    open: boolean;
+    onClose: () => void;
+    myoshi: Promise<TalentData[]> | undefined;
+    recomended: Promise<TalentData[]>;
+    totalViewers: Promise<number>;
 }
 
-export const HomeSideBar: React.FC<HomeSideBarProps> = ({ myoshi, recomended, totalViewers }) => {
+export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myoshi, recomended, totalViewers }) => {
     const revalidator = useRevalidator();
+
+    const handleCloseMenu = () => {
+        onClose();
+    };
+
     return (
-        <div className="row-span-2 w-64">
-            {myoshi ? (
-                <MyoshiList className=" mb-4" talents={myoshi} onChange={() => revalidator.revalidate()} />
-            ) : (
-                <DummyMyoshiList className="mb-4" />
-            )}
-            <TalentList talents={recomended} />
-            <TotalLiveViewrsWidget viewers={totalViewers} className="mt-4" />
-        </div>
+        <>
+            <div
+                className={clsx(
+                    open && !pc && " overflow-y-auto w-full",
+                    pc ? "relative h-auto overflow-visible" : "w-0 fixed block top-[56px] left-0 h-screen z-20"
+                )}
+                onClick={handleCloseMenu}
+            >
+                <div
+                    className={clsx(
+                        pc ? "lg:translate-0" : "p-2 bg-background w-fit transition-transform duration-100 ease-in-out",
+                        !open && !pc && "translate-x-[-272px]"
+                    )}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                    }}
+                >
+                    <div className="w-64">
+                        {myoshi ? (
+                            <Suspense fallback={<MyoshiListSkeleton className="mb-4" />}>
+                                <Await resolve={myoshi}>
+                                    {(data) => (
+                                        <MyoshiList
+                                            className=" mb-4"
+                                            talents={data}
+                                            onChange={() => revalidator.revalidate()}
+                                        />
+                                    )}
+                                </Await>
+                            </Suspense>
+                        ) : (
+                            <DummyMyoshiList className="mb-4" />
+                        )}
+                        <Suspense fallback={<TalentListSkeleton />}>
+                            <Await resolve={recomended}>{(data) => <TalentList talents={data} />}</Await>
+                        </Suspense>
+                        <Suspense
+                            fallback={
+                                <div className=" h-12 bg-gray-100 dark:bg-gray-900 rounded-lg animate-pulse"></div>
+                            }
+                        >
+                            <Await resolve={totalViewers}>
+                                {(data) => <TotalLiveViewrsWidget viewers={data} className="mt-4" />}
+                            </Await>
+                        </Suspense>
+                    </div>
+                </div>
+            </div>
+            <div
+                className={clsx(
+                    pc
+                        ? " hidden"
+                        : "block absolute top-0 left-0 w-full h-full  z-10 transition-colors duration-100 ease-in-out",
+                    open && !pc && "bg-black/50 pointer-events-auto",
+                    !open && !pc && "bg-black/0 pointer-events-none"
+                )}
+            ></div>
+        </>
     );
 };
 

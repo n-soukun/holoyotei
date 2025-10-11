@@ -37,7 +37,13 @@ export const Header = ({ className, theme, onMenuClick, ...props }: HeaderProps)
     };
 
     return (
-        <header className={clsx("flex items-center", className)} {...props}>
+        <header
+            className={clsx(
+                "flex items-center px-4 lg:py-4 py-2 lg:relative sticky lg:shadow-none shadow-md top-0 z-30 bg-background",
+                className
+            )}
+            {...props}
+        >
             <button
                 className=" lg:hidden block mr-2 p-2 rounded-full transition-colors duration-100 hover:bg-slate-200 dark:hover:bg-zinc-700"
                 onClick={handleMenuClick}
