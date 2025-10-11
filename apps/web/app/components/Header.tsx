@@ -2,7 +2,7 @@ import LogoBlack from "../assets/holoyotei_alpha_black.png";
 import LogoWhite from "../assets/holoyotei_alpha_white.png";
 import { AdmaxAD } from "./AdmaxAD";
 import { AccountMenu } from "./AccountMenu";
-import { Link } from "@remix-run/react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";

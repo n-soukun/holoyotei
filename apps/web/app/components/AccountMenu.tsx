@@ -19,7 +19,7 @@ import {
     DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
-import { useFetcher } from "@remix-run/react";
+import { useFetcher } from "react-router";
 import { IoEllipsisVertical, IoLanguage, IoLogInOutline, IoLogOutOutline, IoSunnyOutline } from "react-icons/io5";
 import clsx from "clsx";
 import { useSwitchLocal } from "~/hooks/useSwitchLocal";

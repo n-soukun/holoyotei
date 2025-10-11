@@ -1,4 +1,4 @@
-import { useBlocker } from "@remix-run/react";
+import { useBlocker } from "react-router";
 import { useEffect, useState } from "react";
 
 export function useNavigationBlocker(when: boolean, message: string) {

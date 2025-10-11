@@ -1,5 +1,5 @@
 // app/sessions.ts
-import { createCookieSessionStorage, SessionData } from "@remix-run/node";
+import { createCookieSessionStorage, SessionData } from "react-router";
 import type { User } from "@holoyotei/db";
 
 type CookieSessionData = SessionData & {

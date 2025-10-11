@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import isMobile from "is-mobile";
 
 const TAILWIND_SM = 640;
 const TAILWIND_MD = 768;
@@ -8,7 +9,7 @@ const CUSTOM_XL = 1440;
 const TAILWIND_2XL = 1536;
 
 export const useBreakpoint = () => {
-    const [width, setWidth] = useState(0);
+    const [width, setWidth] = useState(isMobile() ? 1024 : 1440);
 
     useEffect(() => {
         const handleResize = () => {

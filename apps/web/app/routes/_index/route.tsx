@@ -1,15 +1,13 @@
 import { Suspense, useEffect } from "react";
 import { useSetAtom } from "jotai";
-import { Await, useLoaderData, useRevalidator } from "@remix-run/react";
-import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
-import { defer } from "@remix-run/node";
+import { Await, useRevalidator } from "react-router";
+import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
 import isMobile from "is-mobile";
 
 import { prisma } from "../../lib/prisma";
 
 import { sessionStorage } from "../../modules/sessions.server";
-import i18n from "../../modules/i18n.server";
 
 import { topicAtom } from "../../atoms/topic.atom";
 import { useFocusReturns } from "../../hooks/useFocusReturns";
@@ -22,9 +20,12 @@ import { HoloTVWidget, HoloTVWidgetSkeleton } from "./HoloTVWidget";
 import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidget";
 import { AdmaxAD } from "~/components/AdmaxAD";
 import { SPOnly } from "~/components/SPOnly";
+import { getInstance } from "~/middlewares/i18next";
+
+import { Route } from "./+types/route";
 
 export const meta: MetaFunction = ({ data: _data }) => {
-    const data = _data as Awaited<ReturnType<typeof loader>>["data"];
+    const data = _data as Awaited<ReturnType<typeof loader>>;
     return [
         { title: data.title },
         {
@@ -149,8 +150,8 @@ async function createHotProgramsFeed(
     return hotProgramsData.concat(scheduledProgramsToFill.slice(0, 3));
 }
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-    const t = await i18n.getFixedT(request);
+export const loader = async ({ request, context }: Route.LoaderArgs) => {
+    const { t } = getInstance(context);
     const title = t("title");
     const description = t("description");
 
@@ -168,7 +169,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     // ライブ配信の視聴者数上位3つを抜き出す
     const hotProgramsFeedAsync = createHotProgramsFeed(hotProgramsAsync, scheduledProgramsAsync);
-    return defer({
+    return {
         title,
         description,
         livePrograms: liveProgramsAsync,
@@ -177,14 +178,14 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         endedPrograms: endedProgramsAsync,
         topics,
         timestamp: Date.now(),
-    });
+    };
 };
 
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
-export default function Index() {
+export default function Index({ loaderData }: Route.ComponentProps) {
     const setTopic = useSetAtom(topicAtom);
-    const { topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = useLoaderData<typeof loader>();
+    const { topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
     const revalidator = useRevalidator();
     useFocusReturns(() => {
         revalidator.revalidate();

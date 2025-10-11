@@ -1,8 +1,10 @@
-import { redirect, type ActionFunctionArgs } from "@remix-run/node";
+import { redirect, type ActionFunctionArgs } from "react-router";
 import { sessionStorage } from "../modules/sessions.server";
 import { env } from "../config/env";
 
-export const action = async ({ request }: ActionFunctionArgs) => {
+import type { Route } from "./+types/auth.logout";
+
+export const action = async ({ request }: Route.ActionArgs) => {
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
     const logoutURL = new URL(env.AUTH0_LOGOUT_URL!); // i.e https://YOUR_TENANT.us.auth0.com/v2/logout
 

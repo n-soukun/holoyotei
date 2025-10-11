@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useRevalidator, Await } from "@remix-run/react";
+import { useRevalidator, Await } from "react-router";
 
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "../routes/_index/MyoshiList";
 import { TalentList, TalentListSkeleton } from "../routes/_index/TalentList";

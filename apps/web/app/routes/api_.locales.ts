@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, createCookie, type LoaderFunctionArgs } from "@remix-run/node";
+import { createCookie } from "react-router";
 import { cacheHeader } from "pretty-cache-header";
 import { z } from "zod";
 
@@ -8,7 +8,9 @@ import { User } from "@holoyotei/db";
 import { env } from "../config/env";
 import { prisma } from "../lib/prisma";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api_.locales";
+
+export async function loader({ request }: Route.LoaderArgs) {
     const url = new URL(request.url);
 
     // `resources` is only available server-side, but TS doesn't know so we have
@@ -50,7 +52,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return Response.json(namespaces[ns], { headers });
 }
 
-export const action = async ({ request, context }: ActionFunctionArgs) => {
+export const action = async ({ request }: Route.ActionArgs) => {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 

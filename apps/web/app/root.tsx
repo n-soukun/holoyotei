@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { defer, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError } from "@remix-run/react";
+import type { LinksFunction } from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError, data } from "react-router";
 import { useChangeLanguage } from "remix-i18next/react";
 import { useSetAtom } from "jotai";
 import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
 import { PreventFlashOnWrongTheme, Theme, ThemeProvider, useTheme } from "remix-themes";
+import type { Route } from "./+types/root";
 
 import { prisma } from "./lib/prisma";
 import LogoBlack from "./assets/holoyotei_alpha_black.png";
@@ -14,7 +15,6 @@ import { useServiceWorker } from "./hooks/useServiceWorker";
 import { userAtom } from "./atoms/user.atom";
 import { sessionStorage } from "./modules/sessions.server";
 import { themeSessionResolver } from "./modules/theme.server";
-import i18nServer, { cookie as localeCookie } from "./modules/i18n.server";
 import { Toaster } from "./components/ui/sonner";
 import { HomeLayout } from "./components/layout/HomeLayout";
 
@@ -22,6 +22,9 @@ import "sonner/dist/styles.css";
 import { getMyoshiTalents } from "./services/getMyoshiTalents";
 import { getRecommendedTalents } from "./services/getRecomendedTalents";
 import { getTotalLiveViewers } from "./services/getTotalLiveViewers";
+import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18next";
+
+export const middleware = [i18nextMiddleware];
 
 export const links: LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -39,14 +42,14 @@ export const links: LinksFunction = () => [
 
 export const handle = { i18n: ["translation"] };
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
     // テーマ情報を取得
     const { getTheme } = await themeSessionResolver(request);
     let theme = getTheme();
 
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
-    let locale = await i18nServer.getLocale(request);
+    let locale = getLocale(context);
     let user = null;
     if (session.has("user")) {
         user = await prisma.user.findUnique({
@@ -81,7 +84,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
     const totalLiveViewersAsync = getTotalLiveViewers();
 
-    return defer(
+    return data(
         { locale, theme, user, myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync },
         { headers: { "Set-Cookie": await localeCookie.serialize(locale) } }
     );
@@ -122,8 +125,10 @@ function App() {
     } = useLoaderData<typeof loader>();
     const [theme] = useTheme();
 
+    let { i18n } = useTranslation();
+
     return (
-        <html lang={locale} className={clsx(theme)}>
+        <html lang={locale} dir={i18n.dir(i18n.language)} className={clsx(theme)}>
             <head>
                 <meta charSet="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />

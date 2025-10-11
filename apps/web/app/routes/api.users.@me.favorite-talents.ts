@@ -1,10 +1,11 @@
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { z } from "zod";
 import { User } from "@holoyotei/db";
 import { prisma } from "../lib/prisma";
 import { sessionStorage } from "../modules/sessions.server";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api.users.@me.favorite-talents";
+
+export async function loader({ request }: Route.LoaderArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 
@@ -30,7 +31,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 

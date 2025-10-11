@@ -1,17 +1,18 @@
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { isNotFound } from "@holoyotei/db";
 import { TalentUpdateInputSchema } from "@holoyotei/db/zod";
-import i18nServer from "../modules/i18n.server";
 import { bearerAuth } from "../middlewares/bearerAuth";
 import { prisma } from "../lib/prisma";
+import { getLocale } from "~/middlewares/i18next";
 
-export async function loader({ params, request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api.talents.$id";
+
+export async function loader({ params, context }: Route.LoaderArgs) {
     const talentId = parseInt(params.id || "", 10);
     if (Number.isNaN(talentId)) {
         return new Response("Bad Request", { status: 400 });
     }
 
-    const locale = await i18nServer.getLocale(request);
+    const locale = getLocale(context);
 
     const talent = await prisma.talent.findUnique({
         where: {
@@ -95,7 +96,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     });
 }
 
-export async function action({ request, params }: ActionFunctionArgs) {
+export async function action({ request, params }: Route.ActionArgs) {
     try {
         const authResult = bearerAuth(request);
         if (!authResult) {

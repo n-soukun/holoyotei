@@ -1,9 +1,10 @@
-import { LoaderFunctionArgs } from "@remix-run/node";
 import { User } from "@holoyotei/db";
 import { prisma } from "../lib/prisma";
 import { sessionStorage } from "../modules/sessions.server";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api.users.@me";
+
+export async function loader({ request }: Route.LoaderArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 

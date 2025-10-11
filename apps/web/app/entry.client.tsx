@@ -4,7 +4,7 @@
  * For more information, see https://remix.run/file-conventions/entry.client
  */
 
-import { RemixBrowser } from "@remix-run/react";
+import { HydratedRouter } from "react-router/dom";
 import i18next from "i18next";
 import I18nextBrowserLanguageDetector from "i18next-browser-languagedetector";
 import Fetch from "i18next-fetch-backend";
@@ -49,7 +49,7 @@ async function main() {
             document,
             <I18nextProvider i18n={i18next}>
                 <StrictMode>
-                    <RemixBrowser />
+                    <HydratedRouter />
                 </StrictMode>
             </I18nextProvider>
         );

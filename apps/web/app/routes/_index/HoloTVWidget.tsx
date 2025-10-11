@@ -2,7 +2,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { MouseEventHandler, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import ReactPlayer from "react-player";
-import { useRevalidator } from "@remix-run/react";
+import { useRevalidator } from "react-router";
 
 import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "../../atoms/holotv.atom";
 import type { Program, Talent } from "@holoyotei/db";

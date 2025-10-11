@@ -1,4 +1,3 @@
-import { ActionFunctionArgs } from "@remix-run/node";
 import { createThemeAction } from "remix-themes";
 import { User } from "@holoyotei/db";
 
@@ -6,7 +5,9 @@ import { sessionStorage } from "../modules/sessions.server";
 import { themeSessionResolver } from "../modules/theme.server";
 import { prisma } from "../lib/prisma";
 
-export const action = async ({ context, request, params }: ActionFunctionArgs) => {
+import type { Route } from "./+types/api_.themes";
+
+export const action = async ({ context, request, params }: Route.ActionArgs) => {
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 
     let user: User | null = null;

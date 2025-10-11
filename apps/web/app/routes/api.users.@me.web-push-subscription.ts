@@ -1,8 +1,9 @@
-import { ActionFunctionArgs } from "@remix-run/node";
 import { z } from "zod";
 import { sessionStorage } from "../modules/sessions.server";
 import { getErrorResponse } from "../utils/errorResponses";
 import { prisma } from "../lib/prisma";
+
+import type { Route } from "./+types/api.users.@me.web-push-subscription";
 
 const setSubscriptionRequestScheme = z.object({
     endpoint: z.string(),
@@ -12,7 +13,7 @@ const setSubscriptionRequestScheme = z.object({
 
 export type ActionData = { message: string; status: "success" | "error" };
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 

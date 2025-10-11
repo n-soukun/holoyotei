@@ -1,16 +1,17 @@
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { bearerAuth } from "../middlewares/bearerAuth";
 import { TalentCreateInputSchema } from "@holoyotei/db/zod";
-import i18nServer from "../modules/i18n.server";
 import { prisma } from "../lib/prisma";
 import { strToBoolean } from "../utils/zod";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api.talents";
+import { getLocale } from "~/middlewares/i18next";
+
+export async function loader({ request, context }: Route.LoaderArgs) {
     const params = new URL(request.url).searchParams;
     const isGroup = strToBoolean.safeParse(params.get("isGroup")).data;
     const isGraduated = strToBoolean.safeParse(params.get("isGraduated")).data;
 
-    const locale = await i18nServer.getLocale(request);
+    const locale = getLocale(context);
 
     const talents = await prisma.talent.findMany({
         where: {
@@ -28,7 +29,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
     const authResult = bearerAuth(request);
     if (!authResult) {
         return new Response("Unauthorized", { status: 401 });

@@ -1,12 +1,11 @@
-import { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
 import { User } from "@holoyotei/db";
 import { sessionStorage } from "~/modules/sessions.server";
 
-export const meta: MetaFunction = ({ data: _data }) => {
-    const data = _data as Awaited<ReturnType<typeof loader>>;
+import type { Route } from "./+types/settings.account";
+
+export const meta = ({ loaderData }: Route.MetaArgs) => {
     return [
-        { title: data.title },
+        { title: loaderData.title },
         {
             name: "description",
             content: "箱推し勢ホロリス必見！！24時間ホロ沼に浸かるために作られた配信情報まとめサイト！",
@@ -18,7 +17,7 @@ export const meta: MetaFunction = ({ data: _data }) => {
     ];
 };
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
     let user: User | null = null;
@@ -34,9 +33,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     };
 }
 
-export default function Settings() {
-    const data = useLoaderData<typeof loader>();
-
+export default function Settings({}: Route.ComponentProps) {
     return (
         <div className=" mx-auto max-w-lg">
             <div className=" p-4 bg-sky-100 rounded-lg">

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { useEffect, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFetcher } from "@remix-run/react";
+import { useFetcher } from "react-router";
 import { IoAlertCircle } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";

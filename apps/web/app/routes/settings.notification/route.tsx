@@ -1,21 +1,22 @@
-import { ActionFunctionArgs, LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { ActionFunctionArgs, LoaderFunctionArgs, MetaFunction } from "react-router";
+import { useLoaderData } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";
 
 import { sessionStorage } from "../../modules/sessions.server";
 import { NotificationSettingForm } from "./form";
 import { getErrorResponse } from "../../utils/errorResponses";
-import i18n from "../../modules/i18n.server";
 import { prisma } from "../../lib/prisma";
 
-export const meta: MetaFunction = ({ data: _data }) => {
-    const data = _data as LoaderData;
+import type { Route } from "./+types/route";
+import { getInstance } from "~/middlewares/i18next";
+
+export const meta = ({ loaderData }: Route.MetaArgs) => {
     return [
-        { title: data instanceof Response ? "loading..." : data.title },
+        { title: loaderData.title },
         {
             name: "description",
-            content: data.description,
+            content: loaderData.description,
         },
         {
             name: "google-adsense-account",
@@ -24,8 +25,8 @@ export const meta: MetaFunction = ({ data: _data }) => {
     ];
 };
 
-export async function loader({ request }: LoaderFunctionArgs) {
-    const t = await i18n.getFixedT(request);
+export async function loader({ request, context }: Route.LoaderArgs) {
+    let { t } = getInstance(context);
 
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
@@ -45,6 +46,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
     const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
 
+    if (!dbUser) {
+        return getErrorResponse(401);
+    }
+
     const title = t("settings.notification.title");
     const description = t("description");
 
@@ -61,7 +66,7 @@ export type LoaderData = {
     description: string;
 };
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
     let user: User | null = null;
@@ -94,15 +99,14 @@ export async function action({ request }: ActionFunctionArgs) {
     );
 }
 
-export default function Settings() {
-    const data = useLoaderData<LoaderData>();
+export default function Settings({ loaderData }: Route.ComponentProps) {
     const { t } = useTranslation();
     return (
         <div className=" mx-auto max-w-lg">
             <div className=" mt-4 text-gray-950 text-xl font-bold">{t("settings.notification.setting_name")}</div>
             <div className=" mt-4 text-gray-800 text-base">{t("settings.notification.setting_description")}</div>
             <div className=" mt-8">
-                <NotificationSettingForm user={data.user} />
+                <NotificationSettingForm user={loaderData.user} />
             </div>
         </div>
     );
