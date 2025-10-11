@@ -2,9 +2,45 @@ import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 import { envOnlyMacros } from "vite-env-only";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-    plugins: [envOnlyMacros(), reactRouter(), tsconfigPaths()],
+    plugins: [
+        VitePWA({
+            registerType: "autoUpdate", // SW自動更新
+            srcDir: "src", // 既存のServiceWorkerをsrc内で管理
+            filename: "sw.js", // 出力先ファイル名
+            strategies: "injectManifest", // カスタムSWを使う
+            injectManifest: {
+                globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+            },
+            manifest: {
+                name: "holoyotei",
+                short_name: "holoyotei",
+                description: "holoyotei - Unofficial programs schedule",
+                theme_color: "#ffffff",
+                background_color: "#ffffff",
+                display: "standalone",
+                orientation: "portrait",
+                start_url: "/",
+                icons: [
+                    {
+                        src: "/icons/icon-192x192.png",
+                        sizes: "192x192",
+                        type: "image/png",
+                    },
+                    {
+                        src: "/icons/icon-512x512.png",
+                        sizes: "512x512",
+                        type: "image/png",
+                    },
+                ],
+            },
+        }),
+        envOnlyMacros(),
+        reactRouter(),
+        tsconfigPaths(),
+    ],
     ssr: {
         noExternal: ["react-i18next", "i18next", "remix-i18next"],
     },

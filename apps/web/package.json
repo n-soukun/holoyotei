@@ -6,11 +6,10 @@
     "type": "module",
     "scripts": {
         "preinstall": "pnpm -F \"packages/database\" install && pnpm -F \"packages/database\" build && pnpm -F \"packages/shared\" install",
-        "build": "pnpm run build:sw && react-router build",
-        "build:sw": "webpack --config webpack.config.js",
+        "build": "react-router build",
         "dev": "react-router dev",
         "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
-        "start": "react-router-serve build/server/index.js",
+        "start": "node ./server.js",
         "typecheck": "react-router typegen && tsc",
         "preview": "pnpm run build"
     },
@@ -71,6 +70,9 @@
         "tailwind-merge": "^3.0.1",
         "tailwindcss-animate": "^1.0.7",
         "vite-env-only": "^3.0.3",
+        "workbox-core": "^7.3.0",
+        "workbox-precaching": "^7.3.0",
+        "workbox-window": "^7.3.0",
         "zod": "catalog:zod"
     },
     "devDependencies": {
@@ -84,7 +86,7 @@
         "@types/react-dom": "^18.3.0",
         "@typescript-eslint/eslint-plugin": "^6.7.4",
         "@typescript-eslint/parser": "^6.7.4",
-        "dexie": "^4.0.11",
+        "dexie": "^4.2.1",
         "eslint": "^8.38.0",
         "eslint-import-resolver-typescript": "^3.6.1",
         "eslint-plugin-import": "^2.28.1",
@@ -95,6 +97,7 @@
         "tailwindcss": "^4.1.14",
         "typescript": "^5.1.6",
         "vite": "^5.3.5",
+        "vite-plugin-pwa": "^1.0.3",
         "vite-tsconfig-paths": "^4.2.1",
         "webpack": "^5.98.0",
         "webpack-cli": "^6.0.1",
