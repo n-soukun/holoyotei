@@ -20,16 +20,52 @@ export const syncLiveStateQueue = new Queue("syncLiveState", {
 export const syncLiveStateQueueWorker = new Worker(
     "syncLiveState",
     async (_) => {
-        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-        // ライブ中 or 1時間以内に開始する予定の番組を取得
+        const oneHourAgo = new Date(Date.now() + 60 * 60 * 1000);
+        // ライブ中 or 1時間以内に開始する予定の番組
         const programs = await prisma.program.findMany({
             where: {
-                OR: [{ status: 1 }, { status: 0, scheduledStartTime: { gte: oneHourAgo } }],
+                OR: [{ status: 1 }, { status: 0, scheduledStartTime: { lte: oneHourAgo } }],
+            },
+            orderBy: {
+                scheduledStartTime: "asc",
             },
             select: {
                 videoId: true,
             },
         });
+
+        // 直近5件のアーカイブを取得
+        const archives = await prisma.program.findMany({
+            where: {
+                status: 2,
+            },
+            orderBy: {
+                actualEndTime: "desc",
+            },
+            select: {
+                videoId: true,
+            },
+            take: 5,
+        });
+        programs.push(...archives);
+
+        // APIを効率よく使うため、50件に満たない場合は開始予定の番組を追加で取得
+        const addtionalSchedules = await prisma.program.findMany({
+            where: {
+                videoId: {
+                    notIn: programs.map((p) => p.videoId),
+                },
+                status: 0,
+            },
+            orderBy: {
+                scheduledStartTime: "asc",
+            },
+            select: {
+                videoId: true,
+            },
+            take: 50 - programs.length,
+        });
+        programs.push(...addtionalSchedules);
 
         const chankSize = 50;
         while (programs.length > 0) {
