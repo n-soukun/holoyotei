@@ -30,7 +30,7 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myo
                     open && !pc && " overflow-y-scroll w-full",
                     pc
                         ? "relative h-auto overflow-visible"
-                        : "w-0 fixed block top-[56px] h-[calc(100vh_-_56px)] left-0 z-20"
+                        : "w-0 fixed block top-[56px] h-[calc(100dvh_-_56px)] left-0 z-20"
                 )}
                 onClick={handleCloseMenu}
             >
@@ -78,7 +78,7 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myo
                 className={clsx(
                     pc
                         ? " hidden"
-                        : "block absolute top-0 left-0 w-full h-full  z-10 transition-colors duration-100 ease-in-out",
+                        : "block fixed top-0 left-0 w-full h-dvh  z-10 transition-colors duration-100 ease-in-out",
                     open && !pc && "bg-black/50 pointer-events-auto",
                     !open && !pc && "bg-black/0 pointer-events-none"
                 )}
