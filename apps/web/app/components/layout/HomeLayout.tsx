@@ -3,6 +3,7 @@ import { Header } from "../Header";
 import { useEffect, useState } from "react";
 import { HomeSideBar } from "../HomeSideBar";
 import { TalentData } from "../../routes/_index/TalentItem";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
     theme?: "light" | "dark";
@@ -16,20 +17,7 @@ export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
 export const HomeLayout = ({ children, className, theme, sidebarData, ...props }: HomeLayoutProps) => {
     const [open, setOpen] = useState(false);
 
-    const [pc, setPc] = useState(false);
-
-    useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth >= 1024) {
-                setPc(true);
-            } else {
-                setPc(false);
-            }
-        };
-        handleResize();
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
+    const { lg } = useBreakpoint();
 
     const handleMenuClick = () => {
         setOpen(!open);
@@ -38,12 +26,6 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
     const handleCloseMenu = () => {
         setOpen(false);
     };
-
-    const lg = (className: string) =>
-        className
-            .split(" ")
-            .map((c) => "lg:" + c)
-            .join(" ");
 
     useEffect(() => {
         if (open) {
@@ -56,9 +38,9 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
     return (
         <main className={clsx(" max-w-[1440px] mx-auto", className)} {...props}>
             <Header theme={theme ?? "dark"} onMenuClick={handleMenuClick} />
-            <div className={clsx("flex gap-4 px-4", pc ? "pb-4" : "py-4")}>
+            <div className={clsx("flex gap-4 px-4", lg ? "pb-4" : "py-4")}>
                 <HomeSideBar
-                    pc={pc}
+                    pc={lg}
                     open={open}
                     onClose={handleCloseMenu}
                     myoshi={sidebarData.myoshiTalents}

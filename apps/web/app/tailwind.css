@@ -46,7 +46,7 @@
     --color-chart-4: hsl(var(--chart-4));
     --color-chart-5: hsl(var(--chart-5));
 
-    --breakpoint-1xl: 1440px;
+    --breakpoint-cxl: 1440px;
 }
 
 /*

@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRevalidator, Await } from "@remix-run/react";
 
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "../routes/_index/MyoshiList";
@@ -27,8 +27,10 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myo
         <>
             <div
                 className={clsx(
-                    open && !pc && " overflow-y-auto w-full",
-                    pc ? "relative h-auto overflow-visible" : "w-0 fixed block top-[56px] left-0 h-screen z-20"
+                    open && !pc && " overflow-y-scroll w-full",
+                    pc
+                        ? "relative h-auto overflow-visible"
+                        : "w-0 fixed block top-[56px] h-[calc(100vh_-_56px)] left-0 z-20"
                 )}
                 onClick={handleCloseMenu}
             >

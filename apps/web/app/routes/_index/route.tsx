@@ -212,10 +212,10 @@ export default function Index() {
                     {(value) => (
                         <div className=" flex gap-4">
                             <HoloTVWidget
-                                className="w-full 1xl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video"
+                                className="w-full cxl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video"
                                 defaultProgram={value[0]}
                             />
-                            <div className=" 1xl:block hidden">
+                            <div className=" cxl:block hidden">
                                 <HotProgramsWidget programs={value} />
                             </div>
                         </div>
@@ -231,8 +231,8 @@ export default function Index() {
                     </div>
                 </SPOnly>
             )}
-            <div className=" mt-4 1xl:flex-row flex-col flex gap-4">
-                <div className=" w-full 1xl:max-w-[640px] max-w-full shrink-0">
+            <div className=" mt-4 cxl:flex-row flex-col flex gap-4">
+                <div className=" w-full cxl:max-w-[640px] max-w-full shrink-0">
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
                         <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
                     </Suspense>

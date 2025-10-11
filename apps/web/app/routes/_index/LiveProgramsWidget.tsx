@@ -4,6 +4,7 @@ import { IoPlay } from "react-icons/io5";
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
+import { useBreakpoint } from "~/hooks/useBreakpoint";
 
 export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -11,9 +12,14 @@ export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivEle
 
 export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
+    const { lg } = useBreakpoint();
     return (
         <div className={className} {...props}>
-            <SectionTitle icon={<IoPlay />} bgGradient=" from-rose-500 to-red-400 dark:from-rose-600 dark:to-red-500">
+            <SectionTitle
+                size={lg ? "md" : "lg"}
+                icon={<IoPlay />}
+                bgGradient=" from-rose-500 to-red-400 dark:from-rose-600 dark:to-red-500"
+            >
                 {t("feed.live")}
             </SectionTitle>
             {programs.length > 0 ? (
