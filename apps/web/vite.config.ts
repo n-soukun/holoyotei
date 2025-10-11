@@ -19,7 +19,7 @@ export default defineConfig({
                 short_name: "holoyotei",
                 description: "holoyotei - Unofficial programs schedule",
                 theme_color: "#ffffff",
-                background_color: "#ffffff",
+                background_color: "#09090b",
                 display: "standalone",
                 orientation: "portrait",
                 start_url: "/",
