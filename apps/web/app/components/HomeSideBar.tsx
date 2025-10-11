@@ -6,9 +6,9 @@ import { TalentList, TalentListSkeleton } from "../routes/_index/TalentList";
 import { TotalLiveViewrsWidget } from "../routes/_index/TotalLiveViewrsWidget";
 import { TalentData } from "../routes/_index/TalentItem";
 import { clsx } from "clsx";
+import { useBreakpoint } from "~/hooks/useBreakpoint";
 
 interface HomeSideBarProps {
-    pc: boolean;
     open: boolean;
     onClose: () => void;
     myoshi: Promise<TalentData[]> | undefined;
@@ -16,8 +16,10 @@ interface HomeSideBarProps {
     totalViewers: Promise<number>;
 }
 
-export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myoshi, recomended, totalViewers }) => {
+export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi, recomended, totalViewers }) => {
     const revalidator = useRevalidator();
+
+    const { lg } = useBreakpoint();
 
     const handleCloseMenu = () => {
         onClose();
@@ -27,17 +29,18 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myo
         <>
             <div
                 className={clsx(
-                    open && !pc && " overflow-y-scroll w-full",
-                    pc
-                        ? "relative h-auto overflow-visible"
-                        : "w-0 fixed block top-[56px] h-[calc(100dvh_-_56px)] left-0 z-20"
+                    "w-fit lg:h-auto lg:overflow-visible lg:top-0 lg:relative",
+                    "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 z-20 fixed ",
+                    open && " overflow-y-scroll w-full"
                 )}
                 onClick={handleCloseMenu}
             >
                 <div
                     className={clsx(
-                        pc ? "lg:translate-0" : "p-2 bg-background w-fit transition-transform duration-100 ease-in-out",
-                        !open && !pc && "translate-x-[-272px]"
+                        "lg:translate-x-0 lg:transition-none",
+                        " w-fit bg-background transition-transform duration-100 ease-in-out",
+                        !lg && "p-2 ",
+                        !open && "translate-x-[-272px]"
                     )}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -76,11 +79,11 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ pc, open, onClose, myo
             </div>
             <div
                 className={clsx(
-                    pc
+                    lg
                         ? " hidden"
                         : "block fixed top-0 left-0 w-full h-dvh  z-10 transition-colors duration-100 ease-in-out",
-                    open && !pc && "bg-black/50 pointer-events-auto",
-                    !open && !pc && "bg-black/0 pointer-events-none"
+                    open && !lg && "bg-black/50 pointer-events-auto",
+                    !open && !lg && "bg-black/0 pointer-events-none"
                 )}
             ></div>
         </>
