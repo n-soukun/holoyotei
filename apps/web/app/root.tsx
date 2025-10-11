@@ -27,6 +27,7 @@ import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18nex
 export const middleware = [i18nextMiddleware];
 
 export const links: LinksFunction = () => [
+    { rel: "manifest", href: "/manifest.webmanifest" },
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
     {
         rel: "preconnect",
