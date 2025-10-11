@@ -42,8 +42,8 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                     ))}
                 </div>
             ) : (
-                <div className=" mt-4 p-4 flex border border-slate-200 bg-slate-50 rounded-lg">
-                    <div className=" m-auto text-slate-500 text-sm font-bold">{t("no_live")}</div>
+                <div className=" mt-4 p-4 flex border border-gray-200 bg-gray-50 dark:bg-zinc-900 dark:border-zinc-800 rounded-lg">
+                    <div className=" m-auto text-gray-500 dark:text-zinc-500 text-sm font-bold">{t("no_live")}</div>
                 </div>
             )}
         </div>
