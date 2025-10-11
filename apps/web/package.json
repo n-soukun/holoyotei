@@ -46,6 +46,7 @@
         "i18next-fetch-backend": "^6.0.0",
         "i18next-fs-backend": "^2.6.0",
         "i18next-http-backend": "^3.0.2",
+        "is-mobile": "^5.0.0",
         "isbot": "^4.1.0",
         "jotai": "^2.11.3",
         "lucide-react": "^0.475.0",

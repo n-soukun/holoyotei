@@ -5,6 +5,7 @@ import { MdVideoLibrary } from "react-icons/md";
 import { SectionTitle } from "../../components/SectionTitle";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
 import { Program, Talent } from "@holoyotei/db";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -12,20 +13,30 @@ export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivEl
 
 export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
+    const { cxl, lg } = useBreakpoint();
     return (
-        <div className={clsx("p-3.5 rounded-lg overflow-hidden bg-gray-100 dark:bg-zinc-900", className)} {...props}>
+        <div
+            className={clsx("cxl:p-3.5 p-0 rounded-lg overflow-hidden cxl:bg-gray-100 dark:cxl:bg-zinc-900", className)}
+            {...props}
+        >
             <SectionTitle
+                size={lg ? "md" : "lg"}
                 icon={<MdVideoLibrary />}
                 bgGradient="from-orange-500 to-amber-400 dark:from-orange-600 dark:to-amber-500"
             >
                 {t("feed.archives")}
             </SectionTitle>
-            <div className=" mt-3.5 h-[500px] grid grid-cols-1 auto-rows-fr gap-4">
+            <div
+                className={clsx(
+                    cxl ? "h-[500px] grid-cols-1" : "md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
+                    " mt-3.5 grid  auto-rows-fr gap-4"
+                )}
+            >
                 {programs.map((program, i) => (
                     <VideoItem
                         key={i}
-                        className=" h-20"
-                        size="wide"
+                        className=" cxl:h-20"
+                        size={cxl ? "wide" : "tall"}
                         lineClamp="1"
                         url={program.url}
                         title={program.title}

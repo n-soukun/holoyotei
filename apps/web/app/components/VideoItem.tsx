@@ -227,10 +227,10 @@ export const Thumbnail = (props: ThumbnailProps) => {
         <div ref={ref} className=" group">
             <div className={clsx("relative aspect-video rounded-lg overflow-hidden", props.className)}>
                 {props.isScheduled ? (
-                    <img src={props.src} alt="thumbnail" />
+                    <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
                 ) : (
                     <Preview url={props.url}>
-                        <img src={props.src} alt="thumbnail" />
+                        <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
                     </Preview>
                 )}
                 <div

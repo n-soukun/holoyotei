@@ -4,6 +4,7 @@ import { FaClock } from "react-icons/fa";
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -11,15 +12,17 @@ export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLD
 
 export const ScheduledProgramsWidget = ({ programs, className, ...props }: ScheduledProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
+    const { lg } = useBreakpoint();
     return (
         <div className={className} {...props}>
             <SectionTitle
+                size={lg ? "md" : "lg"}
                 icon={<FaClock />}
                 bgGradient="from-indigo-500 to-sky-400 dark:from-indigo-600 dark:to-sky-500"
             >
                 {t("feed.scheduled")}
             </SectionTitle>
-            <div className=" mt-3 grid grid-cols-3 gap-3">
+            <div className=" mt-3 grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
                 {programs.map((program, i) => (
                     <VideoItem
                         key={i}

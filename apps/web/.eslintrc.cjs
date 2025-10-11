@@ -4,6 +4,8 @@
  * and should modify this configuration to best suit your team's needs.
  */
 
+const { overwrite } = require("zod");
+
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
     root: false,
@@ -53,6 +55,10 @@ module.exports = {
                         },
                     },
                 },
+            },
+            overwrite: {
+                "jsx-a11y/click-events-have-key-events": "off",
+                "jsx-a11y/no-noninteractive-element-interactions": "off",
             },
         },
 

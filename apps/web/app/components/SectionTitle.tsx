@@ -1,11 +1,20 @@
 import clsx from "clsx";
+import React from "react";
 
 export interface SectionTitleProps extends React.ComponentPropsWithoutRef<"div"> {
     icon?: React.ReactNode;
     bgGradient?: string;
+    size?: "md" | "lg";
 }
 
-export const SectionTitle = ({ icon, bgGradient, className, children, ...props }: SectionTitleProps) => {
+export const SectionTitle = ({ size = "md", icon, bgGradient, className, children, ...props }: SectionTitleProps) => {
+    if (React.isValidElement(icon)) {
+        icon = React.cloneElement(icon, {
+            // 上書きしたい props を追加
+            size: size === "md" ? 16 : 24,
+        });
+    }
+
     return (
         <div
             className={clsx(
@@ -15,26 +24,15 @@ export const SectionTitle = ({ icon, bgGradient, className, children, ...props }
             )}
             {...props}
         >
-            <div className=" bg-white/25 p-2 text-white/95">{icon}</div>
-            <div className=" grow mx-2 p-1 text-base font-bold tracking-wide">{children}</div>
+            <div className={clsx(" bg-white/25  text-white/95 p-2")}>{icon}</div>
+            <div
+                className={clsx(
+                    " grow mx-2 p-1 text-base font-bold tracking-wide",
+                    size === "md" ? "text-base" : " text-lg"
+                )}
+            >
+                {children}
+            </div>
         </div>
     );
-    // return (
-    //   <div
-    //     className={clsx(" relative rounded-md overflow-hidden", className)}
-    //     {...props}
-    //   >
-    //     <div
-    //       className={clsx(
-    //         " flex px-4 py-2 text-xl bg-linear-to-r text-white font-['Mochiy_Pop_P_One'] tracking-wide shadow-md",
-    //         bgGradient
-    //       )}
-    //     >
-    //       {title}
-    //     </div>
-    //     <div className=" absolute top-1/2 -translate-y-1/2 right-2 rotate-3 text-white/50">
-    //       {icon}
-    //     </div>
-    //   </div>
-    // );
 };

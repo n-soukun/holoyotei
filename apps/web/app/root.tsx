@@ -1,23 +1,27 @@
 import { useEffect } from "react";
 import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { json, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError } from "@remix-run/react";
-import i18nServer, { cookie as localeCookie } from "./modules/i18n.server";
+import { defer, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError } from "@remix-run/react";
 import { useChangeLanguage } from "remix-i18next/react";
-import { prisma } from "./lib/prisma";
-import LogoBlack from "./assets/holoyotei_alpha_black.png";
-
-import styles from "./tailwind.css?url";
-import { sessionStorage } from "./modules/sessions.server";
-import { Toaster } from "./components/ui/sonner";
-import "sonner/dist/styles.css";
-import { useServiceWorker } from "./hooks/useServiceWorker";
-import { Header } from "./components/Header";
 import { useSetAtom } from "jotai";
-import { userAtom } from "./atoms/user.atom";
+import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
 import { PreventFlashOnWrongTheme, Theme, ThemeProvider, useTheme } from "remix-themes";
-import clsx from "clsx";
+
+import { prisma } from "./lib/prisma";
+import LogoBlack from "./assets/holoyotei_alpha_black.png";
+import styles from "./tailwind.css?url";
+import { useServiceWorker } from "./hooks/useServiceWorker";
+import { userAtom } from "./atoms/user.atom";
+import { sessionStorage } from "./modules/sessions.server";
 import { themeSessionResolver } from "./modules/theme.server";
+import i18nServer, { cookie as localeCookie } from "./modules/i18n.server";
+import { Toaster } from "./components/ui/sonner";
+import { HomeLayout } from "./components/layout/HomeLayout";
+
+import "sonner/dist/styles.css";
+import { getMyoshiTalents } from "./services/getMyoshiTalents";
+import { getRecommendedTalents } from "./services/getRecomendedTalents";
+import { getTotalLiveViewers } from "./services/getTotalLiveViewers";
 
 export const links: LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -67,10 +71,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
         theme = user?.theme === Theme.DARK ? Theme.DARK : user?.theme === Theme.LIGHT ? Theme.LIGHT : theme;
     }
 
-    // 開発中のため固定
-    // const theme = Theme.LIGHT;
+    const myoshiTalentsAsync = user?.id ? getMyoshiTalents(user.id) : undefined;
+    const recommendedTalentsAsync = user?.id
+        ? getRecommendedTalents(
+              15 - ((await myoshiTalentsAsync)?.length ?? 0),
+              (await myoshiTalentsAsync)?.map((t) => t.id)
+          )
+        : getRecommendedTalents();
 
-    return json({ locale, theme, user }, { headers: { "Set-Cookie": await localeCookie.serialize(locale) } });
+    const totalLiveViewersAsync = getTotalLiveViewers();
+
+    return defer(
+        { locale, theme, user, myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync },
+        { headers: { "Set-Cookie": await localeCookie.serialize(locale) } }
+    );
 }
 
 export default function AppWithProviders() {
@@ -99,23 +113,34 @@ export default function AppWithProviders() {
 }
 
 function App() {
-    const data = useLoaderData<typeof loader>();
+    const {
+        locale,
+        theme: dataTheme,
+        myoshiTalentsAsync,
+        recommendedTalentsAsync,
+        totalLiveViewersAsync,
+    } = useLoaderData<typeof loader>();
     const [theme] = useTheme();
 
     return (
-        <html lang={data.locale} className={clsx(theme)}>
+        <html lang={locale} className={clsx(theme)}>
             <head>
                 <meta charSet="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <Meta />
-                <PreventFlashOnWrongTheme ssrTheme={Boolean(data.theme)} />
+                <PreventFlashOnWrongTheme ssrTheme={Boolean(dataTheme)} />
                 <Links />
             </head>
-            <body className=" overflow-y-scroll">
-                <main className=" w-[1440px] mx-auto p-4">
-                    <Header className=" mb-4" theme={theme ?? "dark"} />
+            <body>
+                <HomeLayout
+                    sidebarData={{
+                        myoshiTalents: myoshiTalentsAsync,
+                        recommendedTalents: recommendedTalentsAsync,
+                        totalLiveViewers: totalLiveViewersAsync,
+                    }}
+                >
                     <Outlet />
-                </main>
+                </HomeLayout>
                 <Toaster />
                 <ScrollRestoration />
                 <Scripts />

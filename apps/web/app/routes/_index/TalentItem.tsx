@@ -82,8 +82,12 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
         }
     }, [hover, isFocusVidible]);
 
-    const handleClick = () => {
-        if (isEditing) return;
+    const handleClick = (e: React.MouseEvent) => {
+        if (isEditing) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
         setPlaying(false);
     };
 
@@ -97,8 +101,8 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
         <a
             className="block group focus:outline-hidden"
             ref={anchorRef}
-            href={url}
-            target="_blank"
+            href={isEditing ? undefined : url}
+            target={isEditing ? undefined : "_blank"}
             rel="noreferrer"
             onClick={handleClick}
         >
