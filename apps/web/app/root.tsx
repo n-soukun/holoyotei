@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
 import { PreventFlashOnWrongTheme, Theme, ThemeProvider, useTheme } from "remix-themes";
 import type { Route } from "./+types/root";
+import { Toaster } from "react-hot-toast";
 
 import { prisma } from "./lib/prisma";
 import LogoBlack from "./assets/holoyotei_alpha_black.png";
@@ -15,7 +16,6 @@ import { useServiceWorker } from "./hooks/useServiceWorker";
 import { userAtom } from "./atoms/user.atom";
 import { sessionStorage } from "./modules/sessions.server";
 import { themeSessionResolver } from "./modules/theme.server";
-import { Toaster } from "./components/ui/sonner";
 import { HomeLayout } from "./components/layout/HomeLayout";
 
 import "sonner/dist/styles.css";
@@ -147,7 +147,7 @@ function App() {
                 >
                     <Outlet />
                 </HomeLayout>
-                <Toaster />
+                <Toaster position="top-right" />
                 <ScrollRestoration />
                 <Scripts />
             </body>

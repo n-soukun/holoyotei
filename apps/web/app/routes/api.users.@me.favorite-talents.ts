@@ -13,23 +13,28 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (session.has("user")) {
         sessionUser = session.get("user")!;
     } else {
-        return new Response("Unauthorized", { status: 401 });
+        throw new Response("Unauthorized", { status: 401 });
     }
 
     const user = await prisma.user.findUnique({
         where: { id: sessionUser.id },
-        include: { favoriteTalents: true },
-    });
-    const talents = user?.favoriteTalents || [];
-
-    return Response.json(
-        {
-            talents,
-            size: talents.length,
+        include: {
+            favoriteTalents: {
+                include: {
+                    talent: true,
+                },
+            },
         },
-        { status: 200 }
-    );
+    });
+    const talents = user?.favoriteTalents.map((f) => f.talent) || [];
+
+    return {
+        talents,
+        size: talents.length,
+    };
 }
+
+export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export async function action({ request }: Route.ActionArgs) {
     // セッション情報を取得
@@ -53,7 +58,8 @@ export async function action({ request }: Route.ActionArgs) {
             const idList = result.data.talentId
                 .split(",")
                 .map((str) => parseInt(str, 10))
-                .filter((id) => Number.isInteger(id));
+                .filter((id) => Number.isInteger(id))
+                .slice(0, 5); // 5人まで
 
             // 既存のトピック情報を取得
             // プログラムのトピックは維持して、タレントのトピックは更新する

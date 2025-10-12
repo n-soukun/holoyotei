@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { LoaderData as TalentListLoaderData } from "../routes/api.talents";
 
 export interface AddTalentPopoverProps {
-    className?: string;
     children: React.ReactNode;
     onSelected: (talentId: number) => void;
     onClose: () => void;
@@ -25,7 +24,7 @@ const getTalents = async (): Promise<TalentListLoaderData> => {
     return fetch("/api/talents?isGroup=false&isGraduated=false").then((res) => res.json());
 };
 
-export const AddTalentPopover = ({ className = "", children, onSelected, onClose }: AddTalentPopoverProps) => {
+export const AddTalentPopover = ({ children, onSelected, onClose }: AddTalentPopoverProps) => {
     const { t, i18n } = useTranslation();
     const [open, setOpen] = useState(false);
     const { data, isLoading } = useSWR("/api/talents", getTalents);
@@ -56,7 +55,7 @@ export const AddTalentPopover = ({ className = "", children, onSelected, onClose
     }, [data, filter]);
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
-            <PopoverTrigger className={className}>{children}</PopoverTrigger>
+            <PopoverTrigger asChild>{children}</PopoverTrigger>
             <PopoverContent className=" p-0">
                 {isLoading ? (
                     <>Loading../</>
@@ -72,7 +71,10 @@ export const AddTalentPopover = ({ className = "", children, onSelected, onClose
                                 onChange={handleChangeSearchInput}
                             />
                         </div>
-                        <ScrollArea className="h-[200px] px-1.5 flex flex-col">
+                        <ScrollArea
+                            className="h-[200px] px-1.5 flex flex-col"
+                            onWheelCapture={(e) => e.stopPropagation()}
+                        >
                             <div className="mb-1.5"></div>
                             {talents.map((talent, i) => (
                                 <button

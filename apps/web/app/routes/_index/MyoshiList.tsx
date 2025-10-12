@@ -1,15 +1,14 @@
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { FaHeart, FaPlus, FaCheck } from "react-icons/fa";
+import { FaHeart } from "react-icons/fa";
 import type { Talent } from "@holoyotei/db";
 
 import { useFormattedDate } from "../../hooks/useFormattedDate";
 import { SectionTitle } from "../../components/SectionTitle";
-import { SortableList } from "../../components/SortableList";
-import { AddTalentPopover } from "../../components/AddTalentPopover";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 import { useAuthFetcher } from "../../hooks/useAuthFetcher";
+import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
 
 export interface MyoshiListProps {
     className?: string;
@@ -73,41 +72,20 @@ export const DummyMyoshiList = ({ className }: { className?: string }) => {
 export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) => {
     const { t, i18n } = useTranslation();
     const isJP = i18n.language === "ja";
-    const [myoshi, setMyoshi] = useState<TalentSimpleData[]>([]);
 
     const formateDate = useFormattedDate();
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
-    useEffect(() => {
-        if (isEditing) {
-            setMyoshi(talents ?? []);
-        }
-    }, [isEditing, talents]);
-
-    const handleChangeSort = (itemIds: number[]) => {
-        const newMyoshi = itemIds.map((id) => myoshi.find((t) => t.id === id)!);
-        setMyoshi(newMyoshi);
-    };
-
-    const handleAddTalent = async (talentId: number) => {
-        const talent = await fetch(`/api/talents/${talentId}`).then((res) => res.json());
-        setMyoshi((old) => [...old, talent as Talent]);
-    };
-
-    const handleDeleteTalent = (talentId: number) => {
-        setMyoshi((old) => old.filter((t) => t.id !== talentId));
-    };
-
-    const handleSave = async () => {
+    const handleSave = async (idList: number[]) => {
         const res = await fetch("/api/users/@me/favorite-talents", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ talentId: myoshi.map((t) => t.id).join(",") }),
+            body: JSON.stringify({ talentId: idList.join(",") }),
         });
         if (res.ok) {
-            setIsEditing(false);
+            setIsEditOpen(false);
             if (onChange) {
                 onChange();
             }
@@ -124,72 +102,18 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                 >
                     <div className=" flex items-center justify-between">
                         <Trans i18nKey="talent_list.myoshi" />
-                        {!isEditing && (
-                            <button
-                                className=" hover:underline text-xs font-semibold text-white/95"
-                                onClick={() => setIsEditing(true)}
-                            >
-                                <Trans i18nKey="button_text.edit" />
-                            </button>
-                        )}
+                        <button
+                            className=" hover:underline text-xs font-semibold text-white/95"
+                            onClick={() => setIsEditOpen(true)}
+                        >
+                            <Trans i18nKey="button_text.edit" />
+                        </button>
                     </div>
                 </SectionTitle>
             </div>
             <div className=" mt-1.5">
                 <div className="flex flex-col">
-                    {isEditing ? (
-                        <>
-                            <SortableList
-                                items={
-                                    myoshi?.map((talent) => ({
-                                        id: talent.id.toString(),
-                                        component: (
-                                            <TalentItem
-                                                key={talent.id}
-                                                id={talent.id}
-                                                name={isJP ? talent.nameJp : talent.nameEn}
-                                                icon={talent.icon}
-                                                message={""}
-                                                status={"offline"}
-                                                url={""}
-                                                isEditing
-                                                onDeleted={() => handleDeleteTalent(talent.id)}
-                                            />
-                                        ),
-                                    })) ?? []
-                                }
-                                onChange={(newItems) => {
-                                    const idList = newItems.map((i) => parseInt(i.id));
-                                    handleChangeSort(idList);
-                                }}
-                            />
-                            <div className=" mt-2 flex gap-2">
-                                <AddTalentPopover
-                                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-gray-700 bg-white hover:text-gray-500 transition-colors duration-100 shadow-xs"
-                                    onSelected={handleAddTalent}
-                                    onClose={() => {}}
-                                >
-                                    <span>
-                                        <FaPlus />
-                                    </span>
-                                    <span>
-                                        <Trans i18nKey="button_text.add" />
-                                    </span>
-                                </AddTalentPopover>
-                                <button
-                                    className=" flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg font-bold text-xs text-white bg-green-500 hover:bg-green-400 transition-colors duration-100 shadow-xs"
-                                    onClick={handleSave}
-                                >
-                                    <span>
-                                        <FaCheck />
-                                    </span>
-                                    <span>
-                                        <Trans i18nKey="button_text.complete" />
-                                    </span>
-                                </button>
-                            </div>
-                        </>
-                    ) : talents.length > 0 ? (
+                    {talents.length > 0 ? (
                         talents.map((talent, i) => (
                             <TalentItem
                                 key={i}
@@ -222,13 +146,18 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                                 "border-gray-300 text-gray-500 hover:bg-gray-50",
                                 "dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-950"
                             )}
-                            onClick={() => setIsEditing(true)}
+                            onClick={() => setIsEditOpen(true)}
                         >
                             あなたの推しを追加しましょう！
                         </button>
                     )}
                 </div>
             </div>
+            <EditMyoshiDialog
+                open={isEditOpen}
+                onOpenChange={(open: boolean) => setIsEditOpen(open)}
+                onSave={handleSave}
+            />
         </div>
     );
 };
