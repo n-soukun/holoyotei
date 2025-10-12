@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { DndContext, closestCenter, useSensors, MouseSensor, useSensor } from "@dnd-kit/core";
+import { DndContext, closestCenter, useSensors, MouseSensor, useSensor, TouchSensor } from "@dnd-kit/core";
 import { arrayMove, SortableContext, useSortable } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
@@ -20,6 +20,7 @@ export const SortableItem = ({ item, className, itemClass }: SortableItemProps) 
             ref={setNodeRef}
             className={clsx(" relative", className, isDragging ? "z-50" : "z-0")}
             style={{
+                touchAction: "none",
                 transform: CSS.Transform.toString(transform),
                 transition,
             }}
@@ -64,7 +65,13 @@ export const SortableList = ({ className = "", items: _items, onChange }: Sortab
         },
     });
 
-    const sensors = useSensors(mouseSensor);
+    const touchSensor = useSensor(TouchSensor, {
+        activationConstraint: {
+            distance: 10,
+        },
+    });
+
+    const sensors = useSensors(mouseSensor, touchSensor);
 
     return (
         <div className={className}>
