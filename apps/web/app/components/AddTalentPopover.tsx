@@ -74,6 +74,7 @@ export const AddTalentPopover = ({ children, onSelected, onClose }: AddTalentPop
                         <ScrollArea
                             className="h-[200px] px-1.5 flex flex-col"
                             onWheelCapture={(e) => e.stopPropagation()}
+                            onTouchMove={(e) => e.stopPropagation()}
                         >
                             <div className="mb-1.5"></div>
                             {talents.map((talent, i) => (
