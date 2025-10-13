@@ -330,6 +330,8 @@ const VideoDropdown = (props: VideoDropdownProps) => {
         }
         const data = (await res.json()) as ProgramsItemLoaderData;
         setHoloTvProgram(data);
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     return (
