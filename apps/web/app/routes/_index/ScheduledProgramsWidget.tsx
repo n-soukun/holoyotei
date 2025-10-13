@@ -28,6 +28,7 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
                         key={i}
                         className="mb-3"
                         size="tall"
+                        id={program.id}
                         url={program.url}
                         title={program.title}
                         thumbnail={program.thumbnail}

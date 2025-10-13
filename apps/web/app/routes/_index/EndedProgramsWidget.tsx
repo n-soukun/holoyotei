@@ -37,6 +37,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                         key={i}
                         className=" cxl:h-20"
                         size={cxl ? "wide" : "tall"}
+                        id={program.id}
                         lineClamp="1"
                         url={program.url}
                         title={program.title}

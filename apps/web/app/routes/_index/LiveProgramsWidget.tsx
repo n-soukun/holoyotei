@@ -27,6 +27,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                     {programs.map((program, i) => (
                         <VideoItem
                             key={i}
+                            id={program.id}
                             className="mb-3"
                             size="tall"
                             url={program.url}

@@ -14,6 +14,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
             {programs.slice(0, 3).map((program, i) => (
                 <VideoItem
                     key={i}
+                    id={program.id}
                     size="wide"
                     url={program.url}
                     title={program.title}

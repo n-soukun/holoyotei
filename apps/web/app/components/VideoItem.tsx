@@ -8,7 +8,7 @@ import ReactPlayer from "react-player";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
-import { holoTvAtom, holoTvPlayingAtom } from "~/atoms/holotv.atom";
+import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "~/atoms/holotv.atom";
 import { useFormattedDate } from "~/hooks/useFormattedDate";
 import { useFormattedNumber } from "~/hooks/useFormattedNumber";
 import { useEffect, useRef, useState, MouseEventHandler } from "react";
@@ -20,11 +20,16 @@ import {
     IoNotifications,
     IoNotificationsOutline,
     IoArrowRedoCircleOutline,
+    IoPlay,
 } from "react-icons/io5";
 import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
+import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id";
+import toast from "react-hot-toast";
+
 export interface BaseVideoItemProps {
+    id: number;
     title: string;
     thumbnail: string;
     talentId: number;
@@ -289,13 +294,17 @@ export const Thumbnail = (props: ThumbnailProps) => {
 };
 
 interface VideoDropdownProps {
+    programId: number;
     url: string;
     topicId?: string | null;
     notifyShow: boolean;
+    isLive: boolean;
 }
 
 const VideoDropdown = (props: VideoDropdownProps) => {
     const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
+
+    const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
 
     const handleClickNewTab: MouseEventHandler = (e) => {
         e.stopPropagation();
@@ -311,6 +320,18 @@ const VideoDropdown = (props: VideoDropdownProps) => {
             setSubscription("subscribe");
         }
     };
+
+    const handleClickHoloTv: MouseEventHandler = async (e) => {
+        e.stopPropagation();
+        const res = await fetch(`/api/programs/${props.programId}`);
+        if (!res.ok) {
+            toast.error("番組情報の取得に失敗しました");
+            return;
+        }
+        const data = (await res.json()) as ProgramsItemLoaderData;
+        setHoloTvProgram(data);
+    };
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -343,6 +364,12 @@ const VideoDropdown = (props: VideoDropdownProps) => {
                                 通知を受け取る
                             </>
                         )}
+                    </DropdownMenuItem>
+                )}
+                {props.isLive && (
+                    <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickHoloTv}>
+                        <IoPlay />
+                        ホロTVで再生する
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
@@ -397,7 +424,13 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                             {props.talentName}
                         </div>
                     </div>
-                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
+                    <VideoDropdown
+                        programId={props.id}
+                        isLive={isLive}
+                        notifyShow={isScheduled}
+                        url={props.url}
+                        topicId={props.topicId}
+                    />
                 </div>
                 <div className={`text-base/5 font-bold ${lineClamp}`}>{props.title}</div>
                 <div className="flex text-xs/[14px] text-gray-700 dark:text-zinc-300">
@@ -523,7 +556,13 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                             </div>
                         </div>
                     </div>
-                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
+                    <VideoDropdown
+                        programId={props.id}
+                        isLive={isLive}
+                        notifyShow={isScheduled}
+                        url={props.url}
+                        topicId={props.topicId}
+                    />
                 </div>
             </div>
         </div>
