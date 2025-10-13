@@ -147,7 +147,7 @@ function App() {
                 >
                     <Outlet />
                 </HomeLayout>
-                <Toaster position="top-right" />
+                <Toaster position="bottom-center" />
                 <ScrollRestoration />
                 <Scripts />
             </body>

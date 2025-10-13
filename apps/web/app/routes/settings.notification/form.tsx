@@ -99,22 +99,22 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
     }
 
     useBeforeUnload(form.formState.isDirty);
-    useNavigationBlocker(form.formState.isDirty, "You have unsaved changes, are you sure you want to leave?");
+    useNavigationBlocker(form.formState.isDirty, t("alert.unsaved_changes"));
 
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className=" p-4 bg-gray-100 rounded-lg">
+                <div className=" p-4 bg-card border border-border rounded-lg">
                     <FormField
                         control={form.control}
                         name="notification_gerira"
                         render={({ field }) => (
                             <FormItem className="flex items-center justify-between gap-4">
                                 <div>
-                                    <FormLabel className=" text-gray-950 font-semibold text-base">
+                                    <FormLabel className=" text-card-foreground font-semibold text-base">
                                         {t("settings.notification.guerrilla_stream")}
                                     </FormLabel>
-                                    <FormDescription className=" text-gray-700 text-sm">
+                                    <FormDescription className=" text-muted-foreground text-sm">
                                         {t("settings.notification.guerrilla_stream_description")}
                                     </FormDescription>
                                 </div>
@@ -128,7 +128,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         control={form.control}
                         name="notification_gerira_mode"
                         render={({ field }) => (
-                            <FormItem className="flex items-center justify-between gap-4 bg-white p-4 mt-4 rounded-lg">
+                            <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
                                 <div>
                                     <FormLabel>{t("settings.notification.notification_mode")}</FormLabel>
                                     <FormDescription>
@@ -155,13 +155,13 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         )}
                     />
                 </div>
-                <div className=" mt-4 p-4 bg-gray-100 rounded-lg">
+                <div className=" mt-4 p-4 bg-card border border-border rounded-lg">
                     <div className="flex items-center justify-between gap-4">
                         <div>
-                            <div className=" text-gray-950 font-semibold text-base">
+                            <div className=" text-card-foreground font-semibold text-base">
                                 {t("settings.notification.myoshi")}
                             </div>
-                            <div className=" text-gray-700 text-sm">
+                            <div className=" text-muted-foreground text-sm">
                                 {t("settings.notification.myoshi_description")}
                             </div>
                         </div>
@@ -171,7 +171,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         control={form.control}
                         name="notification_myoshi_start"
                         render={({ field }) => (
-                            <FormItem className="flex items-center justify-between gap-4 bg-white p-4 mt-4 rounded-lg">
+                            <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
                                 <div>
                                     <FormLabel>{t("settings.notification.myoshi_stream_start")}</FormLabel>
                                     <FormDescription>
@@ -189,7 +189,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         control={form.control}
                         name="notification_myoshi_create"
                         render={({ field }) => (
-                            <FormItem className="flex items-center justify-between gap-4 bg-white p-4 mt-4 rounded-lg">
+                            <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
                                 <div>
                                     <FormLabel>{t("settings.notification.myoshi_stream_create")}</FormLabel>
                                     <FormDescription>
@@ -205,12 +205,12 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                     />
                 </div>
                 {form.formState.isDirty && (
-                    <div className=" mt-4 sticky bottom-0 flex items-center p-2 bg-gray-100 rounded-lg shadow-md">
+                    <div className=" mt-4 sticky bottom-0 flex items-center p-2 bg-card border border-border rounded-lg shadow-md">
                         <div className=" mx-2 grow flex items-center">
                             <span className=" text-lg/5">
                                 <IoAlertCircle />
                             </span>
-                            <span className=" ml-2 text-sm/5 text-gray-950 font-semibold">
+                            <span className=" ml-2 text-sm/5 text-card-foreground font-semibold">
                                 {t("settings.save_alert")}
                             </span>
                         </div>

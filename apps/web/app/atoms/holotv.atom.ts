@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import type { Program, Talent } from "@holoyotei/db";
 
-export type ProgramWithTalent = Program & { talent: Talent | null };
+export type ProgramWithTalent = Program & { talent?: Talent | null };
 
 export interface HoloTvState {
     program: ProgramWithTalent | null;

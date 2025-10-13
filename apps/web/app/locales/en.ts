@@ -47,6 +47,7 @@ export default {
         scheduled_at: "Scheduled for {{full_date}}",
         scheduled_stream: "Scheduled for {{value}}",
         scheduled_colabo: "Appearing {{value}}",
+        ended_stream: "Finished at {{value}}",
         starting_soon: "Starting soon",
         notification_subscribed: "Subscribed",
         subscribe_notification: "Get Notified",
@@ -124,5 +125,8 @@ export default {
     },
     screen_reader: {
         talent_icon: "{{name}}'s icon",
+    },
+    alert: {
+        unsaved_changes: "There are unsaved changes. Are you sure you want to leave?",
     },
 };

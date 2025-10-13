@@ -2,9 +2,9 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { MouseEventHandler, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import ReactPlayer from "react-player";
-import { useRevalidator } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
 
-import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "../../atoms/holotv.atom";
+import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom, ProgramWithTalent } from "../../atoms/holotv.atom";
 import type { Program, Talent } from "@holoyotei/db";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
 import { DateText } from "../../components/DateText";
@@ -12,12 +12,14 @@ import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
 import { useHover } from "../../hooks/useHover";
 import { MiniSpinner } from "../../components/MiniSpinner";
 import { TalentHoverCard } from "~/components/TalentHoverCard";
+import { useTranslation } from "react-i18next";
 
-type ProgramWithTalent = Program & { talent: Talent | null };
+import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recomend";
+import toast, { Toast } from "react-hot-toast";
+import { Button } from "~/components/ui/button";
+import { al } from "node_modules/react-router/dist/development/context-DSyS5mLj.mjs";
 
-export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
-    defaultProgram?: ProgramWithTalent;
-}
+export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 const isClient = typeof document !== "undefined";
 
@@ -27,6 +29,7 @@ export interface NoticeButtonProps {
 }
 
 const NoticeButton = (props: NoticeButtonProps) => {
+    const { t } = useTranslation();
     const { status, setSubscription, reset } = useWebPushSubscriber(props.topicId);
     const noticeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -75,7 +78,11 @@ const NoticeButton = (props: NoticeButtonProps) => {
                 <IoNotificationsOutline />
             )}
             <div className=" mx-2 text-sm/4 font-semibold">
-                {reqStatus === "error" ? "エラー" : subStatus === "subscribed" ? "登録済み" : "通知を受け取る"}
+                {reqStatus === "error"
+                    ? t("error.word")
+                    : subStatus === "subscribed"
+                    ? t("video_info.notification_subscribed")
+                    : t("video_info.subscribe_notification")}
             </div>
         </button>
     );
@@ -166,20 +173,74 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
     );
 };
 
-export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidgetProps) => {
+interface ChangeMyoshiProgramToastProps {
+    t: Toast;
+    onCancel: (e: React.MouseEvent) => void;
+}
+
+const ChangeMyoshiProgramToast: React.FC<ChangeMyoshiProgramToastProps> = ({ t, onCancel }) => {
+    return (
+        <span
+            className={clsx(
+                " flex items-center bg-card border border-border rounded-lg p-2 text-card-foreground shadow-lg transition-all",
+                "pointer-events-auto",
+                t.visible ? "animate-toast-enter" : "animate-toast-leave"
+            )}
+        >
+            <div className="mx-2">My推しの配信に切り替えました</div>
+            <Button size="sm" variant="link" onClick={onCancel}>
+                もとに戻す
+            </Button>
+        </span>
+    );
+};
+
+export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
+    const recomendProgramFetcher = useFetcher<RecomendProgramLoaderData>();
+    const [omitProgramIds, setOmitProgramIds] = useState<number[]>([]); //除外する番組IDリスト
     const holoTvState = useAtomValue(holoTvAtom);
     const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
     const [playling, setPlaying] = useAtom(holoTvPlayingAtom);
 
+    // 初回レンダリング時に推薦番組を取得
     useEffect(() => {
-        if (holoTvState.program?.url !== defaultProgram?.url && playling === false) {
-            setHoloTvProgram(defaultProgram ?? null);
+        recomendProgramFetcher.load("/api/programs/recomend");
+    }, []);
+
+    useEffect(() => {
+        if (!recomendProgramFetcher.data) return;
+        const data = recomendProgramFetcher.data;
+        if (data.program?.id === holoTvState.program?.id) return;
+        if (omitProgramIds.includes(data.program?.id || 0)) return; //既に除外リストにある場合はスキップ
+        if (holoTvState.program != null && !data.isFavorite) return; //現在の番組があり、推薦番組がMy推しでない場合はスキップ
+        setHoloTvProgram(data.program);
+        if (data.isFavorite && holoTvState.program != null) {
+            toast.custom((t) => (
+                <ChangeMyoshiProgramToast
+                    t={t}
+                    onCancel={(e) => {
+                        e.stopPropagation();
+                        setOmitProgramIds((prev) => [...prev, ...(data.program ? [data.program.id] : [])]); // 除外リストに追加
+                        setHoloTvProgram(holoTvState.program); // 元に戻す
+                        return toast.dismiss(t.id);
+                    }}
+                />
+            ));
         }
-    }, [defaultProgram, setHoloTvProgram, playling, holoTvState.program]);
+    }, [recomendProgramFetcher.data]);
+
+    const handleEnded = () => {
+        setPlaying(false);
+        recomendProgramFetcher.load(`/api/programs/recomend?omit=${holoTvState.program?.id}`); //現在の番組を除外して推薦を取得
+    };
+
+    if (recomendProgramFetcher.state !== "idle") {
+        return <HoloTVWidgetSkeleton className={className} />;
+    }
 
     return (
         <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
-            {holoTvState.program && holoTvState.program.scheduledStartTime > new Date() ? (
+            {holoTvState.program && holoTvState.program.status === 0 ? (
                 <ScheduledProgramWidget program={holoTvState.program} />
             ) : isClient ? (
                 <ReactPlayer
@@ -199,12 +260,12 @@ export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidg
                     pip={true}
                     stopOnUnmount={false}
                     onReady={() => setPlaying(true)}
-                    onEnded={() => setPlaying(false)}
+                    onEnded={handleEnded}
                     onPause={() => setPlaying(false)}
                     onPlay={() => setPlaying(true)}
                 />
             ) : (
-                <div className=" w-full h-full bg-gray-200"></div>
+                <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800"></div>
             )}
         </div>
     );
@@ -213,7 +274,7 @@ export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidg
 export const HoloTVWidgetSkeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
         <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
-            <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800"></div>
+            <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800 animate-pulse"></div>
         </div>
     );
 };

@@ -211,11 +211,8 @@ export default function Index({ loaderData }: Route.ComponentProps) {
             >
                 <Await resolve={hotPrograms}>
                     {(value) => (
-                        <div className=" flex gap-4 lg:p-4 lg:pb-0">
-                            <HoloTVWidget
-                                className="w-full cxl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video"
-                                defaultProgram={value[0]}
-                            />
+                        <div className=" flex gap-4 lg:px-4">
+                            <HoloTVWidget className="w-full cxl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video" />
                             <div className=" cxl:block hidden">
                                 <HotProgramsWidget programs={value} />
                             </div>

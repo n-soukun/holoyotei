@@ -42,17 +42,5 @@ export default function Settings({ loaderData }: Route.ComponentProps) {
         }
     }, [loaderData.user, setUser, t]);
 
-    return (
-        <div className="flex gap-4">
-            <div>
-                <SettingPageSidebar />
-                <div className=" w-fit mt-4 mx-auto">
-                    <AdmaxAD width={160} height={600} type="banner" admaxId="7b6de88a320bc268d4408396f14f4808" />
-                </div>
-            </div>
-            <div className=" grow">
-                <Outlet />
-            </div>
-        </div>
-    );
+    return <Outlet />;
 }

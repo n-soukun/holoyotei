@@ -1,5 +1,3 @@
-import { ActionFunctionArgs, LoaderFunctionArgs, MetaFunction } from "react-router";
-import { useLoaderData } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";
 
@@ -102,9 +100,11 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Settings({ loaderData }: Route.ComponentProps) {
     const { t } = useTranslation();
     return (
-        <div className=" mx-auto max-w-lg">
-            <div className=" mt-4 text-gray-950 text-xl font-bold">{t("settings.notification.setting_name")}</div>
-            <div className=" mt-4 text-gray-800 text-base">{t("settings.notification.setting_description")}</div>
+        <div className=" mx-auto max-w-lg px-4">
+            <div className=" mt-4 text-foreground text-xl font-bold">{t("settings.notification.setting_name")}</div>
+            <div className=" mt-4 text-gray-800 dark:text-zinc-200 text-base">
+                {t("settings.notification.setting_description")}
+            </div>
             <div className=" mt-8">
                 <NotificationSettingForm user={loaderData.user} />
             </div>

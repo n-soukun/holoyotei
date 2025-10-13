@@ -48,6 +48,7 @@ export default {
         scheduled_at: "{{full_date}}に開始",
         scheduled_stream: "{{value}}に配信予定",
         scheduled_colabo: "{{value}}に出演予定",
+        ended_stream: "{{value}}に配信済み",
         starting_soon: "まもなく開始",
         notification_subscribed: "登録済み",
         subscribe_notification: "通知を受け取る",
@@ -124,5 +125,8 @@ export default {
     },
     screen_reader: {
         talent_icon: "{{name}}のアイコン",
+    },
+    alert: {
+        unsaved_changes: "保存していない変更があります。よろしいですか？",
     },
 };

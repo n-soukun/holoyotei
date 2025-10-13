@@ -502,29 +502,24 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                         <div className="text-gray-700 dark:text-zinc-300 text-xs/4">
                             <div onClick={handleChannelClick}>{props.talentName}</div>
                             <div className=" text-xs/4">
-                                {isLive ? (
-                                    props.viewers && props.viewers > 0 ? (
-                                        t("video_info.watching_now", {
-                                            value: formatNum(props.viewers),
-                                        })
-                                    ) : (
-                                        t("video_info.started_at", {
-                                            value: getFormattedDate(props.actualStartTime!, "relative"),
-                                        })
-                                    )
-                                ) : isScheduled ? (
-                                    t("video_info.scheduled_at", {
-                                        full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                    })
-                                ) : (
-                                    <>
-                                        <DateText
-                                            date={props.actualEndTime ?? props.scheduledStartTime}
-                                            type="relative"
-                                        />
-                                        に配信済み
-                                    </>
-                                )}
+                                {isLive
+                                    ? props.viewers && props.viewers > 0
+                                        ? t("video_info.watching_now", {
+                                              value: formatNum(props.viewers),
+                                          })
+                                        : t("video_info.started_at", {
+                                              value: getFormattedDate(props.actualStartTime!, "relative"),
+                                          })
+                                    : isScheduled
+                                    ? t("video_info.scheduled_at", {
+                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                      })
+                                    : t("video_info.ended_stream", {
+                                          value: getFormattedDate(
+                                              props.actualEndTime ?? props.scheduledStartTime,
+                                              "relative"
+                                          ),
+                                      })}
                             </div>
                         </div>
                     </div>

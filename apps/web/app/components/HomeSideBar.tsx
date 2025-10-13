@@ -31,7 +31,9 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi,
                 className={clsx(
                     "w-fit lg:h-auto lg:overflow-visible lg:top-0 lg:relative",
                     "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 z-20 fixed ",
-                    open ? " overflow-y-scroll w-full pointer-events-auto" : "pointer-events-none"
+                    open
+                        ? " overflow-y-scroll w-full pointer-events-auto"
+                        : "lg:pointer-events-auto pointer-events-none"
                 )}
                 onClick={handleCloseMenu}
             >
