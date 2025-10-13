@@ -487,6 +487,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 }
                 isLive={isLive}
                 isScheduled={isScheduled}
+                duration={props.duration}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2">

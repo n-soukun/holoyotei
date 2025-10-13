@@ -33,16 +33,18 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
         return () => document.body.classList.remove("overflow-hidden");
     }, [open]);
     return (
-        <main className={clsx(" max-w-[1440px] mx-auto", className)} {...props}>
+        <main className={clsx(" cxl:w-[1440px] w-full mx-auto", className)} {...props}>
             <Header theme={theme ?? "dark"} onMenuClick={handleMenuClick} />
-            <div className={clsx("flex gap-4 px-4 lg:pt-0 py-4")}>
-                <HomeSideBar
-                    open={open}
-                    onClose={handleCloseMenu}
-                    myoshi={sidebarData.myoshiTalents}
-                    recomended={sidebarData.recommendedTalents}
-                    totalViewers={sidebarData.totalLiveViewers}
-                />
+            <div className={clsx("flex")}>
+                <div className="lg:ml-4">
+                    <HomeSideBar
+                        open={open}
+                        onClose={handleCloseMenu}
+                        myoshi={sidebarData.myoshiTalents}
+                        recomended={sidebarData.recommendedTalents}
+                        totalViewers={sidebarData.totalLiveViewers}
+                    />
+                </div>
                 {children}
             </div>
         </main>

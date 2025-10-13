@@ -10,7 +10,7 @@ export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElem
 export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
     const { i18n } = useTranslation();
     return (
-        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4", className)} {...props}>
+        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
             {programs.slice(0, 3).map((program, i) => (
                 <VideoItem
                     key={i}

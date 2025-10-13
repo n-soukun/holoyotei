@@ -211,7 +211,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
             >
                 <Await resolve={hotPrograms}>
                     {(value) => (
-                        <div className=" flex gap-4">
+                        <div className=" flex gap-4 lg:p-4 lg:pb-0">
                             <HoloTVWidget
                                 className="w-full cxl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video"
                                 defaultProgram={value[0]}
@@ -223,31 +223,38 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     )}
                 </Await>
             </Suspense>
-            {isMobile({ tablet: true }) && (
-                <SPOnly>
-                    <div className=" mt-4 flex justify-center">
-                        <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
-                            <AdmaxAD admaxId="48c7fbe16c0204b4d99af49ab405093f" width={320} height={50} type="banner" />
+            <div className="p-4">
+                {isMobile({ tablet: true }) && (
+                    <SPOnly>
+                        <div className=" mb-4 flex justify-center">
+                            <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
+                                <AdmaxAD
+                                    admaxId="48c7fbe16c0204b4d99af49ab405093f"
+                                    width={320}
+                                    height={50}
+                                    type="banner"
+                                />
+                            </div>
                         </div>
+                    </SPOnly>
+                )}
+                <div className="cxl:flex-row flex-col flex gap-4">
+                    <div className=" w-full cxl:max-w-[640px] max-w-full shrink-0">
+                        <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
+                            <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
+                        </Suspense>
+                        <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
+                            <Await resolve={scheduledPrograms}>
+                                {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
+                            </Await>
+                        </Suspense>
                     </div>
-                </SPOnly>
-            )}
-            <div className=" mt-4 cxl:flex-row flex-col flex gap-4">
-                <div className=" w-full cxl:max-w-[640px] max-w-full shrink-0">
-                    <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
-                        <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
-                    </Suspense>
-                    <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
-                        <Await resolve={scheduledPrograms}>
-                            {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
-                        </Await>
-                    </Suspense>
-                </div>
-                <div>
-                    <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
-                        <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
-                    </Suspense>
-                    <Footer className="mt-4 sticky top-4" />
+                    <div>
+                        <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
+                            <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
+                        </Suspense>
+                        <Footer className="mt-4 sticky top-4" />
+                    </div>
                 </div>
             </div>
         </div>

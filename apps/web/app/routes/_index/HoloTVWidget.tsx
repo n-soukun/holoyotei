@@ -120,7 +120,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                     className="w-full h-full object-cover"
                 />
             </a>
-            <div className=" absolute bottom-0 left-0 w-full p-4 bg-black/75">
+            <div className=" absolute bottom-0 left-0 w-full p-4 pt-8 bg-linear-to-t from-black/70 via-black/40 via-70% to-transparent">
                 <a
                     className=" text-white font-bold line-clamp-1"
                     href={program.url}
@@ -129,7 +129,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                 >
                     {program.title}
                 </a>
-                <div className=" mt-2 flex text-white ">
+                <div className=" mt-2 flex flex-wrap lg:justify-start justify-end gap-2 text-white ">
                     <div className="grow">
                         <div className=" w-fit flex items-center space-x-2">
                             <TalentHoverCard talentId={program.talent?.id || 0}>
@@ -145,7 +145,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                             </div>
                         </div>
                     </div>
-                    <div className=" flex items-center space-x-4">
+                    <div className="flex items-center space-x-4">
                         <div>
                             {program.scheduledStartTime.getTime() - now.getTime() < 60_000 ? (
                                 <span className=" text-sm">まもなく配信開始</span>
@@ -178,7 +178,7 @@ export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidg
     }, [defaultProgram, setHoloTvProgram, playling, holoTvState.program]);
 
     return (
-        <div className={clsx("aspect-video rounded-2xl overflow-hidden", className)} {...props}>
+        <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
             {holoTvState.program && holoTvState.program.scheduledStartTime > new Date() ? (
                 <ScheduledProgramWidget program={holoTvState.program} />
             ) : isClient ? (
@@ -212,7 +212,7 @@ export const HoloTVWidget = ({ className, defaultProgram, ...props }: HoloTVWidg
 
 export const HoloTVWidgetSkeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
-        <div className={clsx("aspect-video rounded-2xl overflow-hidden", className)} {...props}>
+        <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
             <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800"></div>
         </div>
     );
