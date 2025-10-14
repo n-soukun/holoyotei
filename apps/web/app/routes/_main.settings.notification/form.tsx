@@ -23,6 +23,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from ".
 import { Switch } from "../../components/ui/switch";
 import { useBeforeUnload } from "../../hooks/useBeforeUnload";
 import { useNavigationBlocker } from "../../hooks/useNavigationBlocker";
+import { clsx } from "clsx";
 
 const formSchema = z.object({
     notification_gerira: z.boolean(),
@@ -104,7 +105,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className=" p-4 bg-card border border-border rounded-lg">
+                <div>
                     <FormField
                         control={form.control}
                         name="notification_gerira"
@@ -129,7 +130,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         name="notification_gerira_mode"
                         render={({ field }) => (
                             <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
-                                <div>
+                                <div className="m-0">
                                     <FormLabel>{t("settings.notification.notification_mode")}</FormLabel>
                                     <FormDescription>
                                         {t("settings.notification.notification_mode_description")}
@@ -137,7 +138,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                                 </div>
                                 <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
-                                        <SelectTrigger className=" w-32">
+                                        <SelectTrigger className=" w-32 m-0">
                                             <SelectValue placeholder={t("settings.notification.notification_mode")} />
                                         </SelectTrigger>
                                     </FormControl>
@@ -155,7 +156,7 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         )}
                     />
                 </div>
-                <div className=" mt-4 p-4 bg-card border border-border rounded-lg">
+                <div className=" mt-8">
                     <div className="flex items-center justify-between gap-4">
                         <div>
                             <div className=" text-card-foreground font-semibold text-base">
@@ -167,61 +168,74 @@ export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) 
                         </div>
                         <Switch checked={enableMyoshi} onCheckedChange={handleenableMyoshiSwitchChange} />
                     </div>
-                    <FormField
-                        control={form.control}
-                        name="notification_myoshi_start"
-                        render={({ field }) => (
-                            <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
-                                <div>
-                                    <FormLabel>{t("settings.notification.myoshi_stream_start")}</FormLabel>
-                                    <FormDescription>
-                                        {t("settings.notification.myoshi_stream_start_description")}
-                                    </FormDescription>
-                                </div>
-                                <FormControl>
-                                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="notification_myoshi_create"
-                        render={({ field }) => (
-                            <FormItem className="flex items-center justify-between gap-4 bg-card border border-border p-4 mt-4 rounded-lg">
-                                <div>
-                                    <FormLabel>{t("settings.notification.myoshi_stream_create")}</FormLabel>
-                                    <FormDescription>
-                                        {t("settings.notification.myoshi_stream_create_description")}
-                                    </FormDescription>
-                                </div>
-                                <FormControl>
-                                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
-                {form.formState.isDirty && (
-                    <div className=" mt-4 sticky bottom-0 flex items-center p-2 bg-card border border-border rounded-lg shadow-md">
-                        <div className=" mx-2 grow flex items-center">
-                            <span className=" text-lg/5">
-                                <IoAlertCircle />
-                            </span>
-                            <span className=" ml-2 text-sm/5 text-card-foreground font-semibold">
-                                {t("settings.save_alert")}
-                            </span>
-                        </div>
-                        <div className=" ml-4 flex items-center gap-2">
-                            <Button type="reset" variant="link" onClick={onReset}>
-                                {t("button_text.cancel")}
-                            </Button>
-                            <Button type="submit">{t("button_text.save")}</Button>
-                        </div>
+                    <div className="bg-card border border-border p-4 mt-4 rounded-lg">
+                        <FormField
+                            control={form.control}
+                            name="notification_myoshi_start"
+                            render={({ field }) => (
+                                <FormItem className="flex items-center justify-between gap-4">
+                                    <div className="m-0">
+                                        <FormLabel>{t("settings.notification.myoshi_stream_start")}</FormLabel>
+                                        <FormDescription>
+                                            {t("settings.notification.myoshi_stream_start_description")}
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                            className="m-0"
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="notification_myoshi_create"
+                            render={({ field }) => (
+                                <FormItem className="flex items-center justify-between gap-4 mt-4">
+                                    <div className="m-0">
+                                        <FormLabel>{t("settings.notification.myoshi_stream_create")}</FormLabel>
+                                        <FormDescription>
+                                            {t("settings.notification.myoshi_stream_create_description")}
+                                        </FormDescription>
+                                    </div>
+                                    <FormControl>
+                                        <Switch
+                                            className="m-0"
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                     </div>
-                )}
+                </div>
+                <div
+                    className={clsx(
+                        " mt-4 sticky bottom-0 flex items-center p-2 bg-card border border-border rounded-lg shadow-md",
+                        form.formState.isDirty ? "animate-toast-enter" : " hidden"
+                    )}
+                >
+                    <div className=" mx-2 grow flex items-center">
+                        <span className=" text-lg/5">
+                            <IoAlertCircle />
+                        </span>
+                        <span className=" ml-2 text-sm/5 text-card-foreground font-semibold">
+                            {t("settings.save_alert")}
+                        </span>
+                    </div>
+                    <div className=" ml-4 flex items-center gap-2">
+                        <Button type="reset" variant="ghost" onClick={onReset}>
+                            {t("button_text.cancel")}
+                        </Button>
+                        <Button type="submit">{t("button_text.save")}</Button>
+                    </div>
+                </div>
             </form>
         </Form>
     );

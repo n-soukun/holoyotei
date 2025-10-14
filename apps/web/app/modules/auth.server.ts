@@ -4,13 +4,20 @@ import { User } from "@holoyotei/db";
 import { env } from "../config/env";
 import { prisma } from "../lib/prisma";
 
-const auth0Strategy = new Auth0Strategy<User>(
+interface Auth0ReturnData {
+    accessToken: string;
+    refreshToken: string | null;
+    profile: User;
+    provider: string;
+}
+
+const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
     {
         domain: env.AUTH0_DOMAIN,
         redirectURI: env.AUTH0_CALLBACK_URL,
         clientId: env.AUTH0_CLIENT_ID,
         clientSecret: env.AUTH0_CLIENT_SECRET,
-        scopes: ["openid", "profile", "email"],
+        scopes: ["openid", "profile", "email", "offline_access"],
     },
     async ({ tokens }) => {
         // Auth0からのユーザープロフィールを取得
@@ -25,6 +32,10 @@ const auth0Strategy = new Auth0Strategy<User>(
         }
 
         const profile = await response.json();
+
+        const provider = profile.sub.split("|")[0] ?? "unknown";
+
+        console.log("Auth0 profile:", profile);
 
         if (!profile.email) {
             throw new Error("Email not found in Auth0 profile");
@@ -43,8 +54,8 @@ const auth0Strategy = new Auth0Strategy<User>(
                 icon: profile.picture,
             },
         });
-        return user;
+        return { accessToken: tokens.accessToken(), refreshToken: tokens.refreshToken(), provider, profile: user };
     }
 );
 
-export const authenticator = new Authenticator<User>().use(auth0Strategy);
+export const authenticator = new Authenticator<Auth0ReturnData>().use(auth0Strategy);

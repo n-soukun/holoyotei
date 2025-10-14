@@ -3,20 +3,31 @@ import { authenticator } from "../modules/auth.server";
 
 import type { Route } from "./+types/auth.auth0.callback";
 import { sessionStorage } from "../modules/sessions.server";
+import { refreshTokenCookie } from "~/modules/refreshToken.server";
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
     try {
         try {
-            const user = await authenticator.authenticate("auth0", request);
+            const { accessToken, refreshToken, profile, provider } = await authenticator.authenticate("auth0", request);
 
             const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 
-            session.set("user", user);
+            // セッションにユーザー情報とトークンを保存
+            session.set("user", profile);
+            session.set("accessToken", accessToken);
+            session.set("provider", provider);
+
+            const sessionCookie = await sessionStorage.commitSession(session);
+            const refreshCookie = refreshToken ? await refreshTokenCookie.serialize(refreshToken) : undefined;
+
+            const headers = new Headers();
+            headers.append("Set-Cookie", sessionCookie);
+            if (refreshCookie) {
+                headers.append("Set-Cookie", refreshCookie);
+            }
 
             return redirect("/", {
-                headers: {
-                    "Set-Cookie": await sessionStorage.commitSession(session),
-                },
+                headers: headers,
             });
         } catch (error) {
             return redirect("/login?error=auth0");

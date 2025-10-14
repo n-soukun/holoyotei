@@ -37,7 +37,16 @@ createBullBoard({
     serverAdapter: serverAdapter,
     options: {
         uiConfig: {
-            boardTitle: "Holoyotei Queues",
+            boardTitle: "holoyotei Queues",
+            boardLogo: {
+                path: "/logo.png",
+                width: 24,
+                height: 24,
+            },
+            favIcon: {
+                default: "/favicon.ico",
+                alternative: "/favicon.ico",
+            },
         },
     },
 });
@@ -64,6 +73,8 @@ app.route("/callback/pubsubhubbub").all(async (req, res) => {
     res = await pubsubExpressAdapter(req, res, pubsubhubbub);
     return res;
 });
+
+app.use("/", express.static("public"));
 
 // other configurations of your server
 

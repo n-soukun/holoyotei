@@ -1,3 +1,4 @@
+import { initReactI18next } from "react-i18next";
 import { createCookie } from "react-router";
 import { createI18nextMiddleware } from "remix-i18next/middleware";
 import en from "~/locales/en";
@@ -15,9 +16,11 @@ export const [i18nextMiddleware, getLocale, getInstance] = createI18nextMiddlewa
     detection: {
         supportedLanguages: ["en", "ja"],
         fallbackLanguage: "en",
+        cookie: localeCookie,
     },
     i18next: {
         resources: { en: { translation: en }, ja: { translation: ja } },
         // Other i18next options are available here
     },
+    plugins: [initReactI18next],
 });

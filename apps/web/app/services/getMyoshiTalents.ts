@@ -1,4 +1,4 @@
-import { TalentData } from "../routes/_index/TalentItem";
+import { TalentData } from "../components/HomeSideBar/TalentItem";
 import { prisma } from "../lib/prisma";
 
 export async function getMyoshiTalents(userId: string): Promise<TalentData[]> {

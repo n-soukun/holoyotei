@@ -7,7 +7,8 @@
         "**/.client/**/*.ts",
         "**/.client/**/*.tsx",
         ".react-router/types/**/*",
-        "vite-env.d.ts"
+        "vite-env.d.ts",
+        "app/routes/settings._indextsx"
     ],
     "compilerOptions": {
         "lib": ["DOM", "DOM.Iterable", "ES2022"],

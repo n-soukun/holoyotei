@@ -13,14 +13,14 @@ const setSubscriptionRequestScheme = z.object({
 export type ActionData = { message: string; status: "success" | "error" };
 
 export async function action({ request }: Route.ActionArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
     if (!session.has("user")) {
-        return getErrorResponse(401);
+        throw getErrorResponse(401);
     }
 
-    const user = session.get("user")!;
+    const userId = session.get("user")!.id;
 
     switch (request.method) {
         case "POST": {
@@ -31,12 +31,12 @@ export async function action({ request }: Route.ActionArgs) {
             });
             if (!result.success) {
                 console.error(result.error);
-                return getErrorResponse(400);
+                throw getErrorResponse(400);
             }
 
             if (result.data.mode === "subscribe") {
                 await prisma.user.update({
-                    where: { id: user.id },
+                    where: { id: userId },
                     data: {
                         topics: {
                             connect: { id: result.data.topicId },
@@ -45,7 +45,7 @@ export async function action({ request }: Route.ActionArgs) {
                 });
             } else if (result.data.mode === "unsubscribe") {
                 await prisma.user.update({
-                    where: { id: user.id },
+                    where: { id: userId },
                     data: {
                         topics: {
                             disconnect: { id: result.data.topicId },
@@ -53,20 +53,15 @@ export async function action({ request }: Route.ActionArgs) {
                     },
                 });
             } else {
-                return getErrorResponse(400);
+                throw getErrorResponse(400);
             }
 
-            return Response.json(
-                {
-                    message: "OK",
-                    status: "success",
-                },
-                {
-                    status: 200,
-                }
-            );
+            return {
+                message: "OK",
+                status: "success",
+            };
         }
         default:
-            return getErrorResponse(405);
+            throw getErrorResponse(405);
     }
 }

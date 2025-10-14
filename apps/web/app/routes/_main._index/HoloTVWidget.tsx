@@ -5,7 +5,6 @@ import ReactPlayer from "react-player";
 import { useFetcher, useRevalidator } from "react-router";
 
 import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom, ProgramWithTalent } from "../../atoms/holotv.atom";
-import type { Program, Talent } from "@holoyotei/db";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
 import { DateText } from "../../components/DateText";
 import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
@@ -15,9 +14,7 @@ import { TalentHoverCard } from "~/components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 
 import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recomend";
-import toast, { Toast } from "react-hot-toast";
-import { Button } from "~/components/ui/button";
-import { al } from "node_modules/react-router/dist/development/context-DSyS5mLj.mjs";
+import { toast } from "sonner";
 
 export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -173,28 +170,6 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
     );
 };
 
-interface ChangeMyoshiProgramToastProps {
-    t: Toast;
-    onCancel: (e: React.MouseEvent) => void;
-}
-
-const ChangeMyoshiProgramToast: React.FC<ChangeMyoshiProgramToastProps> = ({ t, onCancel }) => {
-    return (
-        <span
-            className={clsx(
-                " flex items-center bg-card border border-border rounded-lg p-2 text-card-foreground shadow-lg transition-all",
-                "pointer-events-auto",
-                t.visible ? "animate-toast-enter" : "animate-toast-leave"
-            )}
-        >
-            <div className="mx-2">My推しの配信に切り替えました</div>
-            <Button size="sm" variant="link" onClick={onCancel}>
-                もとに戻す
-            </Button>
-        </span>
-    );
-};
-
 export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     const recomendProgramFetcher = useFetcher<RecomendProgramLoaderData>();
     const [omitProgramIds, setOmitProgramIds] = useState<number[]>([]); //除外する番組IDリスト
@@ -215,17 +190,16 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
         if (holoTvState.program != null && !data.isFavorite) return; //現在の番組があり、推薦番組がMy推しでない場合はスキップ
         setHoloTvProgram(data.program);
         if (data.isFavorite && holoTvState.program != null) {
-            toast.custom((t) => (
-                <ChangeMyoshiProgramToast
-                    t={t}
-                    onCancel={(e) => {
+            toast("My推しの配信に切り替わりました！", {
+                action: {
+                    label: "元に戻す",
+                    onClick: (e) => {
                         e.stopPropagation();
                         setOmitProgramIds((prev) => [...prev, ...(data.program ? [data.program.id] : [])]); // 除外リストに追加
                         setHoloTvProgram(holoTvState.program); // 元に戻す
-                        return toast.dismiss(t.id);
-                    }}
-                />
-            ));
+                    },
+                },
+            });
         }
     }, [recomendProgramFetcher.data]);
 

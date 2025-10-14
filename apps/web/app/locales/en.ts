@@ -10,6 +10,7 @@ export default {
     notification: "Notification",
     notification_empty: "No notifications",
     no_live: "There are no programs currently being streamed",
+    login_or_signup: "Login / Sign Up",
     error: {
         word: "Error",
     },
@@ -97,15 +98,34 @@ export default {
     account_menu: {
         login: "Login",
         logout: "Logout",
+        settings: "Settings",
     },
     settings: {
         title: "Settings",
+        description: "Customize it to your liking!",
         account: {
             setting_name: "Account",
+            setting_description: "You can check and change your account information.",
+            account_info: "Account Information",
+            change_password: "Change Password",
+            change_password_description: "Send an email to change your password.",
+            change_password_button: "Send",
+            change_password_button_sent: "Sent ({{count}})",
+            change_password_toast: "An email to change your password has been sent.",
+            change_password_toast_error: "Failed to send an email to change your password.",
+            is_not_db_user: "This account cannot change the password",
+            is_not_db_user_description: "It cannot be used because you are logged in with a social account.",
+            manage: "Manage",
+            logout_description: "Log out of this app.",
+            delete_account: "Delete Account",
+            delete_account_description:
+                "If you delete your account, all registration information will be deleted. This action cannot be undone.",
+            delete_account_confirm: "Are you sure you want to delete your account? This action cannot be undone.",
+            delete_account_button: "Delete Account",
         },
         notification: {
             title: "Notification settings - HoloYotei",
-            setting_name: "Notification",
+            setting_name: "Notification Settings",
             setting_description: "You can customize the notifications you receive.",
             guerrilla_stream: "Guerrilla Stream",
             guerrilla_stream_description:

@@ -1,10 +1,10 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRevalidator, Await } from "react-router";
 
-import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "../routes/_index/MyoshiList";
-import { TalentList, TalentListSkeleton } from "../routes/_index/TalentList";
-import { TotalLiveViewrsWidget } from "../routes/_index/TotalLiveViewrsWidget";
-import { TalentData } from "../routes/_index/TalentItem";
+import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "./MyoshiList";
+import { TalentList, TalentListSkeleton } from "./TalentList";
+import { TotalLiveViewrsWidget } from "./TotalLiveViewrsWidget";
+import { TalentData } from "./TalentItem";
 import { clsx } from "clsx";
 import { useBreakpoint } from "~/hooks/useBreakpoint";
 

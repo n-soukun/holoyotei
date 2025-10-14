@@ -26,7 +26,7 @@ import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
 import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 export interface BaseVideoItemProps {
     id: number;

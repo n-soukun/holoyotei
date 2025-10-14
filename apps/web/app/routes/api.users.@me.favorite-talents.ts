@@ -1,23 +1,21 @@
 import { z } from "zod";
-import { User } from "@holoyotei/db";
 import { prisma } from "../lib/prisma";
 import { sessionStorage } from "../modules/sessions.server";
 
 import type { Route } from "./+types/api.users.@me.favorite-talents";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
-    let sessionUser: User | null = null;
-    if (session.has("user")) {
-        sessionUser = session.get("user")!;
-    } else {
+    if (!session.has("user")) {
         throw new Response("Unauthorized", { status: 401 });
     }
 
+    const userId = session.get("user")!.id;
+
     const user = await prisma.user.findUnique({
-        where: { id: sessionUser.id },
+        where: { id: userId },
         include: {
             favoriteTalents: {
                 include: {
@@ -26,7 +24,12 @@ export async function loader({ request }: Route.LoaderArgs) {
             },
         },
     });
-    const talents = user?.favoriteTalents.map((f) => f.talent) || [];
+
+    if (!user) {
+        throw new Response("Internal Server Error", { status: 500 });
+    }
+
+    const talents = user.favoriteTalents.map((f) => f.talent);
 
     return {
         talents,
@@ -37,15 +40,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export async function action({ request }: Route.ActionArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
-    let sessionUser: User | null = null;
-    if (session.has("user")) {
-        sessionUser = session.get("user")!;
-    } else {
+    if (!session.has("user")) {
         return new Response("Unauthorized", { status: 401 });
     }
+
+    const userId = session.get("user")!.id;
 
     switch (request.method) {
         case "POST": {
@@ -68,13 +70,13 @@ export async function action({ request }: Route.ActionArgs) {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const [_, updatedUser] = await prisma.$transaction([
                 prisma.user.update({
-                    where: { id: sessionUser.id },
+                    where: { id: userId },
                     data: {
                         favoriteTalents: { deleteMany: {} },
                     },
                 }),
                 prisma.user.update({
-                    where: { id: sessionUser.id },
+                    where: { id: userId },
                     data: {
                         favoriteTalents: {
                             create: idList.map((id, i) => ({ order: i, talentId: id })),

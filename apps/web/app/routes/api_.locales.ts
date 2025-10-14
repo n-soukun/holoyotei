@@ -9,6 +9,7 @@ import { env } from "../config/env";
 import { prisma } from "../lib/prisma";
 
 import type { Route } from "./+types/api_.locales";
+import { localeCookie } from "~/middlewares/i18next";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const url = new URL(request.url);
@@ -69,22 +70,15 @@ export const action = async ({ request }: Route.ActionArgs) => {
 
     let user: User | null = null;
     if (session.has("user")) {
-        user = session.get("user")!;
+        const userId = session.get("user")!.id;
         user = await prisma.user.update({
-            where: { id: user.id },
+            where: { id: userId },
             data: { locale: lng },
         });
         session.set("user", user);
     }
 
-    const cookie = createCookie("lng", {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-        secure: env.NODE_ENV === "production",
-        maxAge: 365 * 24 * 60 * 60,
-    });
-    const serializedCookie = await cookie.serialize(lng);
+    const serializedCookie = await localeCookie.serialize(lng);
 
     return new Response(null, {
         status: 303,

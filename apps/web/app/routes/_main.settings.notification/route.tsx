@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { User } from "@holoyotei/db";
+import { redirect } from "react-router";
 
 import { sessionStorage } from "../../modules/sessions.server";
 import { NotificationSettingForm } from "./form";
@@ -8,6 +9,7 @@ import { prisma } from "../../lib/prisma";
 
 import type { Route } from "./+types/route";
 import { getInstance } from "~/middlewares/i18next";
+import { SettingHeader } from "~/components/SettingHeader";
 
 export const meta = ({ loaderData }: Route.MetaArgs) => {
     return [
@@ -24,35 +26,28 @@ export const meta = ({ loaderData }: Route.MetaArgs) => {
 };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-    let { t } = getInstance(context);
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
-    let user: User | null = null;
-    if (session.has("user")) {
-        user = session.get("user")!;
+    if (!session.has("user")) {
+        throw redirect("/login");
     }
+
+    const userId = session.get("user")!.id;
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
 
     if (!user) {
-        return new Response(null, {
-            status: 302,
-            headers: {
-                Location: "/login",
-            },
-        });
+        return getErrorResponse(500);
     }
 
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-
-    if (!dbUser) {
-        return getErrorResponse(401);
-    }
-
+    // meta情報
+    let { t } = getInstance(context);
     const title = t("settings.notification.title");
     const description = t("description");
 
     return {
-        user: dbUser,
+        user: user,
         title,
         description,
     };
@@ -65,21 +60,19 @@ export type LoaderData = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
-    let user: User | null = null;
-    if (session.has("user")) {
-        user = session.get("user")!;
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
+
+    if (!session.has("user")) {
+        throw getErrorResponse(401);
     }
 
-    if (!user) {
-        return getErrorResponse(401);
-    }
+    const userId = session.get("user")!.id;
 
     const formData = await request.formData();
 
     await prisma.user.update({
-        where: { id: user.id },
+        where: { id: userId },
         data: {
             notificationGerira: formData.get("notification_gerira") === "true",
             notificationGeriraMode: formData.get("notification_gerira_mode")?.toString() ?? "all",
@@ -88,24 +81,22 @@ export async function action({ request }: Route.ActionArgs) {
         },
     });
 
-    return Response.json(
-        {
-            message: "OK",
-            status: "success",
-        },
-        { status: 200 }
-    );
+    return {
+        message: "OK",
+        status: "success",
+    };
 }
 
 export default function Settings({ loaderData }: Route.ComponentProps) {
     const { t } = useTranslation();
     return (
-        <div className=" mx-auto max-w-lg px-4">
-            <div className=" mt-4 text-foreground text-xl font-bold">{t("settings.notification.setting_name")}</div>
-            <div className=" mt-4 text-gray-800 dark:text-zinc-200 text-base">
-                {t("settings.notification.setting_description")}
-            </div>
-            <div className=" mt-8">
+        <div className="w-full">
+            <SettingHeader
+                title={t("settings.notification.setting_name")}
+                description={t("settings.notification.setting_description")}
+                color="orange"
+            />
+            <div className=" px-4 mt-8  mx-auto max-w-lg ">
                 <NotificationSettingForm user={loaderData.user} />
             </div>
         </div>

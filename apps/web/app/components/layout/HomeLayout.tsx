@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import { Header } from "../Header";
 import { useEffect, useState } from "react";
 import { HomeSideBar } from "../HomeSideBar";
-import { TalentData } from "../../routes/_index/TalentItem";
+import { TalentData } from "../HomeSideBar/TalentItem";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
     theme?: "light" | "dark";

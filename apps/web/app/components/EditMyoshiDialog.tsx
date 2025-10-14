@@ -20,9 +20,9 @@ import { Talent } from "@holoyotei/db";
 import { SortableList } from "./SortableList";
 import { Button } from "./ui/button";
 import { AddTalentPopover } from "./AddTalentPopover";
-import toast from "react-hot-toast";
-import { set } from "zod";
+import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { IoAddCircle } from "react-icons/io5";
 
 type TalentItemData = {
     id: number;
@@ -141,7 +141,7 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                     <DialogDescription>{t("talent_list.myoshi_description")}</DialogDescription>
                 </DialogHeader>
                 {myFavoritFetcher.state === "loading" ? (
-                    <div>Loading...</div>
+                    <div className=" h-[218px] bg-gray-100 dark:bg-zinc-900 rounded-lg animate-pulse"></div>
                 ) : myFavoritFetcher.data ? (
                     <div>
                         <div className=" flex items-center justify-between">
@@ -151,7 +151,10 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                                 <span className=" text-sm">/ 5</span>
                             </div>
                             <AddTalentPopover onClose={() => {}} onSelected={handleAddTalent}>
-                                <Button disabled={favoriteTalents.length >= 5}>{t("button_text.add")}</Button>
+                                <Button variant="secondary" disabled={favoriteTalents.length >= 5}>
+                                    <IoAddCircle />
+                                    {t("button_text.add")}
+                                </Button>
                             </AddTalentPopover>
                         </div>
                         <SortableList
@@ -168,7 +171,7 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                 )}
                 <DialogFooter className=" justify-end gap-2">
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary">
+                        <Button type="button" variant="ghost">
                             {t("button_text.cancel")}
                         </Button>
                     </DialogClose>

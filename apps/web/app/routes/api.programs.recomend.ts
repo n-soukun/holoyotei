@@ -101,6 +101,9 @@ export async function loader({ request }: Route.LoaderArgs) {
                 NOT: {
                     id: omitProgramIds ? { in: omitProgramIds } : undefined,
                 },
+                concurrentViewers: {
+                    not: null,
+                },
             },
             include: {
                 talent: true,
