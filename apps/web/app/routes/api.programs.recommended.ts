@@ -1,6 +1,6 @@
 import { prisma } from "~/lib/prisma";
 import { sessionStorage } from "~/modules/sessions.server";
-import type { Route } from "./+types/api.programs.recomend";
+import type { Route } from "./+types/api.programs.recommended";
 import { ProgramWithTalent } from "~/atoms/holotv.atom";
 
 export async function loader({ request }: Route.LoaderArgs) {

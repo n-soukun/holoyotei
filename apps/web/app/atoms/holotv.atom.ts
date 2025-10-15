@@ -10,12 +10,16 @@ export type ProgramWithTalent = Pick<Program, ProgramPickKeys> & {
 
 export interface HoloTvState {
     program: ProgramWithTalent | null;
+    isFavorite: boolean;
     isPlaying: boolean;
+    omit: number[];
 }
 
 export const holoTvAtom = atom<HoloTvState>({
     program: null,
+    isFavorite: false,
     isPlaying: false,
+    omit: [],
 });
 
 export const holoTvPlayingAtom = atom(

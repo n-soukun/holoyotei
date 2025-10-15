@@ -10,6 +10,7 @@ import { getFormattedDate, useFormattedDate } from "../../hooks/useFormattedDate
 import { SectionTitle } from "../../components/SectionTitle";
 import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 function getMessage(talent: TalentData, t: TFunction): string | undefined {
     let message;
@@ -65,7 +66,7 @@ export const DummyMyoshiList = ({ className, open = true }: { className?: string
     return (
         <div
             className={clsx(
-                "relative transition-all duration-100 ease-in-out",
+                "relative transition-[width,padding] duration-100 ease-in-out",
                 !open && "w-[60px] overflow-hidden",
                 className
             )}
@@ -118,6 +119,7 @@ export const DummyMyoshiList = ({ className, open = true }: { className?: string
 export const MyoshiList = ({ className, talents, onChange, open = true }: MyoshiListProps) => {
     const { t, i18n } = useTranslation();
     const isJP = i18n.language === "ja";
+    const { syncProgram } = useHoloTV();
 
     const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -131,6 +133,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
         });
         if (res.ok) {
             setIsEditOpen(false);
+            syncProgram();
             if (onChange) {
                 onChange();
             }
@@ -140,8 +143,8 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
     return (
         <div
             className={clsx(
-                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-all duration-100 ease-in-out",
-                !open && "w-[60px] overflow-hidden",
+                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
+                !open && "w-[60px] overflow-hidden px-1.5",
                 className
             )}
         >

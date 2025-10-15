@@ -65,8 +65,8 @@ export async function action({ request }: Route.ActionArgs) {
         .map((str) => parseInt(str, 10))
         .filter((id) => Number.isInteger(id));
 
-    // 0件または5件を超える場合はエラー
-    if (idList.length === 0 || idList.length > 5) {
+    // 5件を超える場合はエラー
+    if (idList.length > 5) {
         return new Response("Bad Request", { status: 400 });
     }
 

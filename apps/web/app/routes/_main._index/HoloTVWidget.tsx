@@ -4,7 +4,7 @@ import clsx from "clsx";
 import ReactPlayer from "react-player";
 import { useFetcher, useRevalidator } from "react-router";
 
-import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom, ProgramWithTalent } from "../../atoms/holotv.atom";
+import { ProgramWithTalent } from "../../atoms/holotv.atom";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
 import { DateText } from "../../components/DateText";
 import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
@@ -13,8 +13,8 @@ import { MiniSpinner } from "../../components/MiniSpinner";
 import { TalentHoverCard } from "~/components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 
-import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recomend";
-import { toast } from "sonner";
+import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recommended";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -172,41 +172,8 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
 
 export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     const recomendProgramFetcher = useFetcher<RecomendProgramLoaderData>();
-    const [omitProgramIds, setOmitProgramIds] = useState<number[]>([]); //除外する番組IDリスト
-    const holoTvState = useAtomValue(holoTvAtom);
-    const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
-    const [playling, setPlaying] = useAtom(holoTvPlayingAtom);
 
-    // 初回レンダリング時に推薦番組を取得
-    useEffect(() => {
-        recomendProgramFetcher.load("/api/programs/recomend");
-    }, []);
-
-    useEffect(() => {
-        if (!recomendProgramFetcher.data) return;
-        const data = recomendProgramFetcher.data;
-        if (data.program?.id === holoTvState.program?.id) return;
-        if (omitProgramIds.includes(data.program?.id || 0)) return; //既に除外リストにある場合はスキップ
-        if (holoTvState.program != null && !data.isFavorite) return; //現在の番組があり、推薦番組がMy推しでない場合はスキップ
-        setHoloTvProgram(data.program);
-        if (data.isFavorite && holoTvState.program != null) {
-            toast("My推しの配信に切り替わりました！", {
-                action: {
-                    label: "元に戻す",
-                    onClick: (e) => {
-                        e.stopPropagation();
-                        setOmitProgramIds((prev) => [...prev, ...(data.program ? [data.program.id] : [])]); // 除外リストに追加
-                        setHoloTvProgram(holoTvState.program); // 元に戻す
-                    },
-                },
-            });
-        }
-    }, [recomendProgramFetcher.data]);
-
-    const handleEnded = () => {
-        setPlaying(false);
-        recomendProgramFetcher.load(`/api/programs/recomend?omit=${holoTvState.program?.id}`); //現在の番組を除外して推薦を取得
-    };
+    const { program, isPlaying, setPlaying } = useHoloTV(true);
 
     if (recomendProgramFetcher.state !== "idle") {
         return <HoloTVWidgetSkeleton className={className} />;
@@ -214,16 +181,16 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
 
     return (
         <div className={clsx("w-full aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
-            {holoTvState.program && holoTvState.program.status === 0 ? (
-                <ScheduledProgramWidget program={holoTvState.program} />
+            {program && program.status === 0 ? (
+                <ScheduledProgramWidget program={program} />
             ) : isClient ? (
                 <ReactPlayer
-                    url={holoTvState.program?.url}
+                    url={program?.url}
                     controls
                     width="100%"
                     height="100%"
                     muted
-                    playing={playling}
+                    playing={isPlaying}
                     config={{
                         youtube: {
                             onUnstarted: () => {
@@ -234,7 +201,6 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
                     pip={true}
                     stopOnUnmount={false}
                     onReady={() => setPlaying(true)}
-                    onEnded={handleEnded}
                     onPause={() => setPlaying(false)}
                     onPlay={() => setPlaying(true)}
                 />

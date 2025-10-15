@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useSetAtom } from "jotai";
 import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
@@ -8,7 +8,6 @@ import ReactPlayer from "react-player";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
-import { holoTvAtom, holoTvPlayingAtom, holoTvProgramAtom } from "~/atoms/holotv.atom";
 import { useFormattedDate } from "~/hooks/useFormattedDate";
 import { useFormattedNumber } from "~/hooks/useFormattedNumber";
 import { useEffect, useRef, useState, MouseEventHandler } from "react";
@@ -25,8 +24,7 @@ import {
 import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
-import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id";
-import { toast } from "sonner";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface BaseVideoItemProps {
     id: number;
@@ -304,7 +302,8 @@ interface VideoDropdownProps {
 const VideoDropdown = (props: VideoDropdownProps) => {
     const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
 
-    const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
+    // const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
+    const { setProgramById } = useHoloTV();
 
     const handleClickNewTab: MouseEventHandler = (e) => {
         e.stopPropagation();
@@ -323,14 +322,7 @@ const VideoDropdown = (props: VideoDropdownProps) => {
 
     const handleClickHoloTv: MouseEventHandler = async (e) => {
         e.stopPropagation();
-        const res = await fetch(`/api/programs/${props.programId}`);
-        if (!res.ok) {
-            toast.error("番組情報の取得に失敗しました");
-            return;
-        }
-        const data = (await res.json()) as ProgramsItemLoaderData;
-        setHoloTvProgram(data);
-
+        await setProgramById(props.programId);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -382,7 +374,7 @@ const VideoDropdown = (props: VideoDropdownProps) => {
 export const WideVideoItem = (props: BaseVideoItemProps) => {
     const isLive = props.actualStartTime !== null && !props.actualEndTime;
     const isScheduled = !props.actualStartTime;
-    const holoTvState = useAtomValue(holoTvAtom);
+    const { program: holoTvProgram, isPlaying: holoTvIsPlaying } = useHoloTV();
     const { t } = useTranslation();
     const getFormattedDate = useFormattedDate();
     const formatNum = useFormattedNumber();
@@ -403,8 +395,8 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                 src={props.thumbnail}
                 url={props.url}
                 isPlaying={
-                    holoTvState.program?.scheduledStartTime && holoTvState.program?.url === props.url
-                        ? holoTvState.isPlaying
+                    holoTvProgram?.scheduledStartTime && holoTvProgram?.url === props.url
+                        ? holoTvIsPlaying
                             ? "playing"
                             : "paused"
                         : undefined
@@ -495,7 +487,7 @@ export const WideVideoItemSkeleton = ({
 export const TallVideoItem = (props: BaseVideoItemProps) => {
     const isLive = props.actualStartTime !== null && !props.actualEndTime;
     const isScheduled = !props.actualStartTime;
-    const holoTvState = useAtomValue(holoTvAtom);
+    const { program: holoTvProgram, isPlaying: holoTvIsPlaying } = useHoloTV();
     const { t } = useTranslation();
     const getFormattedDate = useFormattedDate();
     const formatNum = useFormattedNumber();
@@ -514,8 +506,8 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 src={props.thumbnail}
                 url={props.url}
                 isPlaying={
-                    holoTvState.program?.scheduledStartTime && holoTvState.program?.url === props.url
-                        ? holoTvState.isPlaying
+                    holoTvProgram?.scheduledStartTime && holoTvProgram?.url === props.url
+                        ? holoTvIsPlaying
                             ? "playing"
                             : "paused"
                         : undefined
@@ -593,7 +585,7 @@ export const TallVideoItemSkeleton = ({ className }: Pick<BaseVideoItemProps, "c
 };
 
 export const VideoItem = (props: VideoItemProps) => {
-    const setPlaying = useSetAtom(holoTvPlayingAtom);
+    const { setPlaying } = useHoloTV();
 
     const handleClick = () => {
         setPlaying(false);

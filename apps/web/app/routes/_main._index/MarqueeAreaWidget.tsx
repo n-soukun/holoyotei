@@ -1,13 +1,11 @@
 import { clsx } from "clsx";
-import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { holoTvPlayingAtom, holoTvProgramAtom } from "~/atoms/holotv.atom";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export const MarqueeAreaWidget = () => {
     const { t } = useTranslation();
-    const holoTvProgram = useAtomValue(holoTvProgramAtom);
-    const setPlaying = useSetAtom(holoTvPlayingAtom);
+    const { program: holoTvProgram, setPlaying } = useHoloTV();
     const [isAnimating, setIsAnimating] = useState(false);
     const [key, setKey] = useState(0);
     const contentRef = useRef<string>("");
@@ -52,7 +50,9 @@ export const MarqueeAreaWidget = () => {
                         holoTvProgram && holoTvProgram.status === 1 ? "bg-red-500" : "bg-gray-400 dark:bg-zinc-600"
                     )}
                 ></div>
-                <span className="ml-1">{holoTvProgram ? t("marquee_area.live") : t("marquee_area.offline")} </span>
+                <span className="ml-1">
+                    {holoTvProgram?.status == 1 ? t("marquee_area.live") : t("marquee_area.offline")}{" "}
+                </span>
             </div>
             <div className="relative min-w-0 grow">
                 <div className=" absolute top-1/2 left-0 -translate-y-1/2 w-full overflow-hidden">

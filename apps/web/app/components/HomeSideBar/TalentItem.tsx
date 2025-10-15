@@ -1,13 +1,12 @@
-import { useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { FaTrash } from "react-icons/fa";
 import { RxDragHandleDots2 } from "react-icons/rx";
 
-import { holoTvPlayingAtom } from "../../atoms/holotv.atom";
 import { ScrollableText } from "../../components/ScrollableText";
 import { TalentHoverCard } from "../../components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface TalentData {
     id: number;
@@ -39,7 +38,7 @@ export interface TalentItemProps {
 }
 
 export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted }: TalentItemProps) => {
-    const setPlaying = useSetAtom(holoTvPlayingAtom);
+    const { setPlaying } = useHoloTV();
     const ref = useRef<HTMLDivElement>(null);
     const anchorRef = useRef<HTMLAnchorElement>(null);
     const { t } = useTranslation();
