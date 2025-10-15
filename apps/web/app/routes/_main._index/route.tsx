@@ -205,7 +205,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     return (
         <div className=" w-full xl:flex-row flex-col flex gap-4 pb-4">
             <div className=" w-full">
-                <div className="mb-4 w-full max-w-full shrink-0 ">
+                <div className="mb-4 w-full max-w-full">
                     <MarqueeAreaWidget />
                     <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
                 </div>

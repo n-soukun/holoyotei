@@ -213,7 +213,7 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     }
 
     return (
-        <div className={clsx("aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
+        <div className={clsx("w-full aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
             {holoTvState.program && holoTvState.program.status === 0 ? (
                 <ScheduledProgramWidget program={holoTvState.program} />
             ) : isClient ? (

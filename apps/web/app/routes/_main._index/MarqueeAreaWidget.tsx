@@ -44,7 +44,7 @@ export const MarqueeAreaWidget = () => {
     }, [content]);
 
     return (
-        <div className=" w-full h-12 bg-gray-200 dark:bg-zinc-800 lg:rounded-t-2xl flex items-center gap-2 px-2">
+        <div className="w-full h-12 bg-gray-200 dark:bg-zinc-800 lg:rounded-t-2xl flex items-center gap-2 px-2">
             <div className=" flex items-center border px-2 py-1 rounded-lg border-border shrink-0 text-sm font-bold select-none">
                 <div
                     className={clsx(
@@ -54,18 +54,20 @@ export const MarqueeAreaWidget = () => {
                 ></div>
                 <span className="ml-1">{holoTvProgram ? t("marquee_area.live") : t("marquee_area.offline")} </span>
             </div>
-            <div className="relative flex-1 overflow-hidden">
-                <a
-                    key={key}
-                    className={clsx(
-                        " block truncate",
-                        isAnimating && "animate-marquee-slide",
-                        link && " hover:underline cursor-pointer"
-                    )}
-                    onClick={handleClickLink}
-                >
-                    {content}
-                </a>
+            <div className="relative min-w-0 grow">
+                <div className=" absolute top-1/2 left-0 -translate-y-1/2 w-full overflow-hidden">
+                    <a
+                        key={key}
+                        className={clsx(
+                            " block truncate",
+                            isAnimating && "animate-marquee-slide",
+                            link && " hover:underline cursor-pointer"
+                        )}
+                        onClick={handleClickLink}
+                    >
+                        {content}
+                    </a>
+                </div>
             </div>
         </div>
     );
