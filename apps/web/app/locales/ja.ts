@@ -1,5 +1,6 @@
 import { register } from "module";
 import { C } from "node_modules/react-router/dist/development/index-react-server-client-BIz4AUNd.mjs";
+import { off } from "process";
 
 export default {
     language: "言語",
@@ -40,6 +41,16 @@ export default {
         currently_streaming: "配信中の番組",
         currently_appearing: "出演中の番組",
         up_next: "次の予定",
+    },
+    marquee_area: {
+        live: "ライブ",
+        offline: "オフライン",
+        out_of_order: "調整中・・・",
+        next_program: "次の配信はこちら！",
+    },
+    tab_text: {
+        recomend_programs: "おすすめ番組",
+        show_chat: "チャットを表示",
     },
     video_info: {
         live: "ライブ",

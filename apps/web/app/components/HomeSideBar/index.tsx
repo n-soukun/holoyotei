@@ -14,12 +14,23 @@ interface HomeSideBarProps {
     myoshi: Promise<TalentData[]> | undefined;
     recomended: Promise<TalentData[]>;
     totalViewers: Promise<number>;
+    size?: "short" | "full";
 }
 
-export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi, recomended, totalViewers }) => {
+export const HomeSideBar: React.FC<HomeSideBarProps> = ({
+    open: _open,
+    size: _size,
+    onClose,
+    myoshi,
+    recomended,
+    totalViewers,
+}) => {
     const revalidator = useRevalidator();
 
     const { lg } = useBreakpoint();
+
+    let compoOpen = lg ? _size === "full" : true;
+    let open = lg ? false : _open;
 
     const handleCloseMenu = () => {
         onClose();
@@ -48,12 +59,18 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi,
                         e.stopPropagation();
                     }}
                 >
-                    <div className="w-64">
+                    <div
+                        className={clsx(
+                            " transition-[width] duration-100 ease-in-out",
+                            compoOpen ? "w-64" : "w-[60px]"
+                        )}
+                    >
                         {myoshi ? (
                             <Suspense fallback={<MyoshiListSkeleton className="mb-4" />}>
                                 <Await resolve={myoshi}>
                                     {(data) => (
                                         <MyoshiList
+                                            open={compoOpen}
                                             className=" mb-4"
                                             talents={data}
                                             onChange={() => revalidator.revalidate()}
@@ -62,10 +79,12 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi,
                                 </Await>
                             </Suspense>
                         ) : (
-                            <DummyMyoshiList className="mb-4" />
+                            <DummyMyoshiList className="mb-4" open={compoOpen} />
                         )}
                         <Suspense fallback={<TalentListSkeleton />}>
-                            <Await resolve={recomended}>{(data) => <TalentList talents={data} />}</Await>
+                            <Await resolve={recomended}>
+                                {(data) => <TalentList talents={data} open={compoOpen} />}
+                            </Await>
                         </Suspense>
                         <Suspense
                             fallback={
@@ -73,7 +92,7 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({ open, onClose, myoshi,
                             }
                         >
                             <Await resolve={totalViewers}>
-                                {(data) => <TotalLiveViewrsWidget viewers={data} className="mt-4" />}
+                                {(data) => <TotalLiveViewrsWidget viewers={data} open={compoOpen} className="mt-4" />}
                             </Await>
                         </Suspense>
                     </div>

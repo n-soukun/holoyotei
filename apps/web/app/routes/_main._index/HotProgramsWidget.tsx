@@ -2,35 +2,58 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
+import React, { useState } from "react";
+import { useAtomValue } from "jotai";
+import { holoTvProgramAtom } from "~/atoms/holotv.atom";
+import { TabList } from "~/components/TabList";
+import { ChatWidget } from "./ChatWidget";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
 }
 
 export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const [activeTab, setActiveTab] = useState("recommended");
+    const holoTvProgram = useAtomValue(holoTvProgramAtom);
+
+    const TabItems = [{ title: t("tab_text.recomend_programs"), key: "recommended" }];
+
+    if (holoTvProgram && holoTvProgram.status === 1) {
+        TabItems.push({ title: t("tab_text.show_chat"), key: "chat" });
+    }
+
     return (
-        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
-            {programs.slice(0, 3).map((program, i) => (
-                <VideoItem
-                    key={i}
-                    id={program.id}
-                    size="wide"
-                    url={program.url}
-                    title={program.title}
-                    thumbnail={program.thumbnail}
-                    talentId={program.talent?.id || 0}
-                    talentName={i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""}
-                    talentIcon={program.talent?.icon ?? ""}
-                    youtubeChannelUrl={program.talent?.youtubeChannelUrl}
-                    scheduledStartTime={new Date(program.scheduledStartTime)}
-                    actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
-                    actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
-                    viewers={program.concurrentViewers || program.viewCount || 0}
-                    duration={program.duration ?? undefined}
-                    topicId={program.topicId}
-                />
-            ))}
+        <div className="flex flex-col max-w-[480px]">
+            <TabList tabs={TabItems} activeTabKey={activeTab} onTabClick={setActiveTab} className=" mb-4" />
+            {activeTab === "chat" && holoTvProgram && holoTvProgram.status === 1 ? (
+                <ChatWidget videoId={holoTvProgram.videoId} className=" grow" />
+            ) : (
+                <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
+                    {programs.slice(0, 3).map((program, i) => (
+                        <VideoItem
+                            key={i}
+                            id={program.id}
+                            size="wide"
+                            url={program.url}
+                            title={program.title}
+                            thumbnail={program.thumbnail}
+                            talentId={program.talent?.id || 0}
+                            talentName={
+                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                            }
+                            talentIcon={program.talent?.icon ?? ""}
+                            youtubeChannelUrl={program.talent?.youtubeChannelUrl}
+                            scheduledStartTime={new Date(program.scheduledStartTime)}
+                            actualStartTime={program.actualStartTime ? new Date(program.actualStartTime) : null}
+                            actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
+                            viewers={program.concurrentViewers || program.viewCount || 0}
+                            duration={program.duration ?? undefined}
+                            topicId={program.topicId}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

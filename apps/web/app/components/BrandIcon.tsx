@@ -1,5 +1,5 @@
-import LogoBlack from "../assets/holoyotei_alpha_black.png";
-import LogoWhite from "../assets/holoyotei_alpha_white.png";
+import LogoBlack from "../assets/holoyotei_black.svg";
+import LogoWhite from "../assets/holoyotei_white.svg";
 
 export interface BrandIconProps {
     width?: number;

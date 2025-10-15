@@ -13,7 +13,7 @@ export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivEl
 
 export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
-    const { cxl, lg } = useBreakpoint();
+    const { xl, lg } = useBreakpoint();
     return (
         <div
             className={clsx("cxl:p-3.5 p-0 rounded-lg overflow-hidden cxl:bg-gray-100 dark:cxl:bg-zinc-900", className)}
@@ -28,7 +28,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
             </SectionTitle>
             <div
                 className={clsx(
-                    cxl ? "h-[500px] grid-cols-1" : "md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
+                    xl ? "h-[500px] grid-cols-1" : "md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
                     " mt-3.5 grid  auto-rows-fr gap-4"
                 )}
             >
@@ -36,7 +36,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                     <VideoItem
                         key={i}
                         className=" cxl:h-20"
-                        size={cxl ? "wide" : "tall"}
+                        size={xl ? "wide" : "tall"}
                         id={program.id}
                         lineClamp="1"
                         url={program.url}

@@ -9,11 +9,13 @@ import { SectionTitle } from "../../components/SectionTitle";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 import { useAuthFetcher } from "../../hooks/useAuthFetcher";
 import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
+import { IoAdd } from "react-icons/io5";
 
 export interface MyoshiListProps {
     className?: string;
     talents: TalentData[];
     onChange?: () => void;
+    open?: boolean;
 }
 
 export interface TalentSimpleData {
@@ -23,13 +25,20 @@ export interface TalentSimpleData {
     icon: string;
 }
 
-export const DummyMyoshiList = ({ className }: { className?: string }) => {
+export const DummyMyoshiList = ({ className, open = true }: { className?: string; open?: boolean }) => {
     const { login } = useAuthFetcher();
     return (
-        <div className="relative ">
-            <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 select-none", "dark:bg-zinc-900", className)}>
-                <div className="m-1.5 flex gap-3">
+        <div
+            className={clsx(
+                "relative transition-all duration-100 ease-in-out",
+                !open && "w-[60px] overflow-hidden",
+                className
+            )}
+        >
+            <div className={clsx("w-full p-2 rounded-lg bg-gray-100 select-none", "dark:bg-zinc-900")}>
+                <div className="m-1.5">
                     <SectionTitle
+                        open={open}
                         className="grow"
                         icon={<FaHeart />}
                         bgGradient="from-pink-500 to-rose-400 dark:from-pink-600 dark:to-rose-500"
@@ -52,24 +61,26 @@ export const DummyMyoshiList = ({ className }: { className?: string }) => {
                     "dark:bg-zinc-900/70 dark:text-zinc-200"
                 )}
             >
-                <Trans
-                    i18nKey="talent_list.myoshi_login"
-                    components={{
-                        login: (
-                            <button className=" text-blue-600 hover:underline" onClick={login}>
-                                <Trans i18nKey="account_menu.login" />
-                            </button>
-                        ),
-                        // For English
-                        space: <span className="mr-1"></span>,
-                    }}
-                />
+                {open && (
+                    <Trans
+                        i18nKey="talent_list.myoshi_login"
+                        components={{
+                            login: (
+                                <button className=" text-blue-600 hover:underline" onClick={login}>
+                                    <Trans i18nKey="account_menu.login" />
+                                </button>
+                            ),
+                            // For English
+                            space: <span className="mr-1"></span>,
+                        }}
+                    />
+                )}
             </div>
         </div>
     );
 };
 
-export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) => {
+export const MyoshiList = ({ className, talents, onChange, open = true }: MyoshiListProps) => {
     const { t, i18n } = useTranslation();
     const isJP = i18n.language === "ja";
 
@@ -93,10 +104,16 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
     };
 
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
-            <div className="m-1.5 flex gap-3">
+        <div
+            className={clsx(
+                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-all duration-100 ease-in-out",
+                !open && "w-[60px] overflow-hidden",
+                className
+            )}
+        >
+            <div className="m-1.5">
                 <SectionTitle
-                    className="grow"
+                    open={open}
                     icon={<FaHeart />}
                     bgGradient="from-pink-500 to-rose-400 dark:from-pink-600 dark:to-rose-500"
                 >
@@ -148,7 +165,7 @@ export const MyoshiList = ({ className, talents, onChange }: MyoshiListProps) =>
                             )}
                             onClick={() => setIsEditOpen(true)}
                         >
-                            あなたの推しを追加しましょう！
+                            {open ? "あなたの推しを追加しましょう！" : <IoAdd />}
                         </button>
                     )}
                 </div>

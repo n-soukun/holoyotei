@@ -39,6 +39,16 @@ export default {
         currently_appearing: "Currently Appearing",
         up_next: "Up Next",
     },
+    marquee_area: {
+        live: "LIVE",
+        offline: "OFFLINE",
+        out_of_order: "Out of order...",
+        next_program: "Next program here!",
+    },
+    tab_text: {
+        recomend_programs: "Recommended",
+        show_chat: "Show Chat",
+    },
     video_info: {
         live: "LIVE",
         upcoming: "UPCOMING",

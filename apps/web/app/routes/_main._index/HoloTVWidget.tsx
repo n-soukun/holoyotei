@@ -213,7 +213,7 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     }
 
     return (
-        <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
+        <div className={clsx("aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
             {holoTvState.program && holoTvState.program.status === 0 ? (
                 <ScheduledProgramWidget program={holoTvState.program} />
             ) : isClient ? (
@@ -247,7 +247,7 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
 
 export const HoloTVWidgetSkeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
-        <div className={clsx("aspect-video lg:rounded-2xl overflow-hidden", className)} {...props}>
+        <div className={clsx("aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
             <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800 animate-pulse"></div>
         </div>
     );

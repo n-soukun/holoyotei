@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from "react";
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
@@ -23,6 +23,9 @@ import { SPOnly } from "~/components/SPOnly";
 import { getInstance } from "~/middlewares/i18next";
 
 import { Route } from "./+types/route";
+import { holoTvProgramAtom } from "~/atoms/holotv.atom";
+import { clsx } from "clsx";
+import { MarqueeAreaWidget } from "./MarqueeAreaWidget";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>;
@@ -184,6 +187,8 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export default function Index({ loaderData }: Route.ComponentProps) {
+    // const holoTvProgram = useAtomValue(holoTvProgramAtom);
+    const holoTvProgram = null;
     const setTopic = useSetAtom(topicAtom);
     const { topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
     const revalidator = useRevalidator();
@@ -198,61 +203,64 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     }, [topics, setTopic]);
 
     return (
-        <div>
-            <Suspense
-                fallback={
-                    <div className=" flex gap-4">
-                        <HoloTVWidgetSkeleton className="w-[640px] shrink-0" />
-                        <div className=" xl:block hidden">
-                            <HotProgramsWidgetSkeleton />
-                        </div>
-                    </div>
-                }
-            >
-                <Await resolve={hotPrograms}>
-                    {(value) => (
-                        <div className=" flex gap-4 lg:px-4">
-                            <HoloTVWidget className="w-full cxl:max-w-[640px] max-w-full max-h-[360px] shrink-0 aspect-video" />
-                            <div className=" cxl:block hidden">
+        <div className=" w-full xl:flex-row flex-col flex gap-4 pb-4">
+            <div className=" w-full">
+                <div className="mb-4 w-full max-w-full shrink-0 ">
+                    <MarqueeAreaWidget />
+                    <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
+                </div>
+                <div className=" lg:p-0 px-4">
+                    {isMobile({ tablet: true }) ? (
+                        <SPOnly>
+                            <div className=" mb-4 flex justify-center">
+                                <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
+                                    <AdmaxAD
+                                        admaxId="48c7fbe16c0204b4d99af49ab405093f"
+                                        width={320}
+                                        height={50}
+                                        type="banner"
+                                    />
+                                </div>
+                            </div>
+                        </SPOnly>
+                    ) : (
+                        <SPOnly pc={true}>
+                            <div className=" mb-4 flex justify-center">
+                                <div className=" w-[468px] h-[60px] bg-slate-100 dark:bg-zinc-900">
+                                    <AdmaxAD
+                                        admaxId="4b59eaa6baf81b1599f1ab17fcce4b3b"
+                                        width={468}
+                                        height={60}
+                                        type="banner"
+                                    />
+                                </div>
+                            </div>
+                        </SPOnly>
+                    )}
+                    <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
+                        <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
+                    </Suspense>
+                    <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
+                        <Await resolve={scheduledPrograms}>
+                            {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
+                        </Await>
+                    </Suspense>
+                </div>
+            </div>
+            <div className=" xl:max-w-[480px] shrink-0 lg:p-0 px-4">
+                <Suspense fallback={<HotProgramsWidgetSkeleton className="mb-4 xl:block hidden" />}>
+                    <Await resolve={hotPrograms}>
+                        {(value) => (
+                            <div className="mb-4 xl:block hidden w-full">
                                 <HotProgramsWidget programs={value} />
                             </div>
-                        </div>
-                    )}
-                </Await>
-            </Suspense>
-            <div className="p-4">
-                {isMobile({ tablet: true }) && (
-                    <SPOnly>
-                        <div className=" mb-4 flex justify-center">
-                            <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
-                                <AdmaxAD
-                                    admaxId="48c7fbe16c0204b4d99af49ab405093f"
-                                    width={320}
-                                    height={50}
-                                    type="banner"
-                                />
-                            </div>
-                        </div>
-                    </SPOnly>
-                )}
-                <div className="cxl:flex-row flex-col flex gap-4">
-                    <div className=" w-full cxl:max-w-[640px] max-w-full shrink-0">
-                        <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
-                            <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
-                        </Suspense>
-                        <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
-                            <Await resolve={scheduledPrograms}>
-                                {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
-                            </Await>
-                        </Suspense>
-                    </div>
-                    <div>
-                        <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
-                            <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
-                        </Suspense>
-                        <Footer className="mt-4 sticky top-4" />
-                    </div>
-                </div>
+                        )}
+                    </Await>
+                </Suspense>
+                <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
+                    <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
+                </Suspense>
+                <Footer className="mt-4 sticky top-4" />
             </div>
         </div>
     );

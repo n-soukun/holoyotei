@@ -8,18 +8,26 @@ import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 export interface TalentListProps {
     className?: string;
     talents: TalentData[];
+    open?: boolean;
 }
 
-export const TalentList = ({ className, talents }: TalentListProps) => {
+export const TalentList = ({ className, talents, open = true }: TalentListProps) => {
     const { t, i18n } = useTranslation();
     const isJP = i18n.language === "ja";
 
     const formateDate = useFormattedDate();
 
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
+        <div
+            className={clsx(
+                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-all duration-100 ease-in-out",
+                !open && "w-[60px] overflow-hidden",
+                className
+            )}
+        >
             <div className="m-1.5">
                 <SectionTitle
+                    open={open}
                     icon={<FaStar />}
                     bgGradient="from-sky-500 to-blue-400 dark:from-sky-600 dark:to-blue-500"
                 >
