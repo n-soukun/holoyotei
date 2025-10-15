@@ -1,15 +1,50 @@
 import { clsx } from "clsx";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
-import { FaHeart } from "react-icons/fa";
-import type { Talent } from "@holoyotei/db";
-
-import { useFormattedDate } from "../../hooks/useFormattedDate";
-import { SectionTitle } from "../../components/SectionTitle";
-import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
-import { useAuthFetcher } from "../../hooks/useAuthFetcher";
-import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
 import { IoAdd } from "react-icons/io5";
+import { FaHeart } from "react-icons/fa";
+
+import { useAuthFetcher } from "../../hooks/useAuthFetcher";
+import { getFormattedDate, useFormattedDate } from "../../hooks/useFormattedDate";
+import { SectionTitle } from "../../components/SectionTitle";
+import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
+import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
+
+function getMessage(talent: TalentData, t: TFunction): string | undefined {
+    let message;
+    if (talent.isLive) {
+        message = talent.programTitle ?? "";
+    } else if (talent.colabo?.isLive) {
+        message = talent.colabo?.title ?? "";
+    } else if (talent.scheduledAt || talent.colabo?.scheduledAt) {
+        const programs = [{ title: talent.programTitle, scheduledAt: talent.scheduledAt, isColabo: false }];
+        if (talent.colabo) {
+            programs.push({
+                title: talent.colabo.title,
+                scheduledAt: talent.colabo.scheduledAt,
+                isColabo: true,
+            });
+        }
+
+        // 早い方を表示
+        programs.sort((a, b) => {
+            if (!a.scheduledAt) return 1;
+            if (!b.scheduledAt) return -1;
+            return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+        });
+        if (programs[0].isColabo) {
+            message = t("video_info.scheduled_colabo", {
+                value: getFormattedDate(new Date(programs[0].scheduledAt!), "short", t),
+            });
+        } else {
+            message = t("video_info.scheduled_stream", {
+                value: getFormattedDate(new Date(programs[0].scheduledAt!), "short", t),
+            });
+        }
+    }
+    return message;
+}
 
 export interface MyoshiListProps {
     className?: string;
@@ -131,31 +166,19 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
             <div className=" mt-1.5">
                 <div className="flex flex-col">
                     {talents.length > 0 ? (
-                        talents.map((talent, i) => (
-                            <TalentItem
-                                key={i}
-                                id={talent.id}
-                                name={isJP ? talent.nameJp : talent.nameEn}
-                                icon={talent.icon}
-                                message={
-                                    talent.isLive
-                                        ? talent.programTitle || ""
-                                        : talent.colabo?.isLive
-                                        ? talent.colabo?.title || ""
-                                        : talent.scheduledAt
-                                        ? t("video_info.scheduled_stream", {
-                                              value: formateDate(new Date(talent.scheduledAt), "short"),
-                                          })
-                                        : talent.colabo?.scheduledAt
-                                        ? t("video_info.scheduled_colabo", {
-                                              value: formateDate(new Date(talent.colabo?.scheduledAt), "short"),
-                                          })
-                                        : undefined
-                                }
-                                status={talent.isLive ? "live" : talent.colabo?.isLive ? "online" : "offline"}
-                                url={talent.url}
-                            />
-                        ))
+                        talents.map((talent, i) => {
+                            return (
+                                <TalentItem
+                                    key={i}
+                                    id={talent.id}
+                                    name={isJP ? talent.nameJp : talent.nameEn}
+                                    icon={talent.icon}
+                                    message={getMessage(talent, t)}
+                                    status={talent.isLive ? "live" : talent.colabo?.isLive ? "online" : "offline"}
+                                    url={talent.url}
+                                />
+                            );
+                        })
                     ) : (
                         <button
                             className={clsx(
