@@ -3,16 +3,17 @@ import { sessionStorage } from "../modules/sessions.server";
 import { env } from "../config/env";
 
 import type { Route } from "./+types/api.users.@me";
-import { data, redirect } from "react-router";
+import { data } from "react-router";
 import { getManagementToken } from "~/modules/managementToken.server";
 import { refreshTokenCookie } from "~/modules/refreshToken.server";
+import { getErrorResponse } from "~/utils/errorResponses";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const cookie = request.headers.get("Cookie");
     const session = await sessionStorage.getSession(cookie);
 
     if (!session.has("user")) {
-        throw new Response("Unauthorized", { status: 401 });
+        throw getErrorResponse(401);
     }
 
     const userId = session.get("user")!.id;
@@ -28,12 +29,12 @@ export async function action({ request }: Route.ActionArgs) {
     const cookie = request.headers.get("Cookie");
     const session = await sessionStorage.getSession(cookie);
 
+    if (!session.has("user")) {
+        throw getErrorResponse(401);
+    }
+
     if (request.method === "DELETE") {
         try {
-            if (!session.has("user")) {
-                throw new Response("Unauthorized", { status: 401 });
-            }
-
             const user = session.get("user")!;
 
             //---- auth0からユーザーデータを削除 ----//
@@ -49,7 +50,7 @@ export async function action({ request }: Route.ActionArgs) {
             });
             if (!res.ok) {
                 console.error("Failed to fetch user from Auth0:", await res.text());
-                throw new Response("Internal Server Error", { status: 500 });
+                throw getErrorResponse(500);
             }
             const users = await res.json();
 
@@ -64,7 +65,7 @@ export async function action({ request }: Route.ActionArgs) {
                 });
                 if (!res.ok) {
                     console.error("Failed to delete user from Auth0:", await res.text());
-                    throw new Response("Internal Server Error", { status: 500 });
+                    throw getErrorResponse(500);
                 }
             }
 
@@ -75,11 +76,11 @@ export async function action({ request }: Route.ActionArgs) {
                 });
             } catch (error) {
                 console.error("Failed to delete user from DB:", error);
-                throw new Response("Internal Server Error", { status: 500 });
+                throw getErrorResponse(500);
             }
         } catch (error) {
             console.error("Error during user deletion:", error);
-            throw new Response("Internal Server Error", { status: 500 });
+            throw getErrorResponse(500);
         }
 
         const headers = new Headers();
@@ -100,5 +101,5 @@ export async function action({ request }: Route.ActionArgs) {
         );
     }
 
-    throw new Response("Method Not Allowed", { status: 405 });
+    throw getErrorResponse(500);
 }

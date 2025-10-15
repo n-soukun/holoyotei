@@ -1,7 +1,12 @@
 import { atom } from "jotai";
 import type { Program, Talent } from "@holoyotei/db";
 
-export type ProgramWithTalent = Program & { talent?: Talent | null };
+type ProgramPickKeys = "id" | "videoId" | "title" | "status" | "url" | "scheduledStartTime" | "topicId";
+type TalentPickKeys = "id" | "nameJp" | "nameEn" | "icon" | "youtubeChannelUrl";
+
+export type ProgramWithTalent = Pick<Program, ProgramPickKeys> & {
+    talent?: Pick<Talent, TalentPickKeys> | null;
+};
 
 export interface HoloTvState {
     program: ProgramWithTalent | null;

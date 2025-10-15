@@ -119,7 +119,6 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
     const { t, i18n } = useTranslation();
     const isJP = i18n.language === "ja";
 
-    const formateDate = useFormattedDate();
     const [isEditOpen, setIsEditOpen] = useState(false);
 
     const handleSave = async (idList: number[]) => {

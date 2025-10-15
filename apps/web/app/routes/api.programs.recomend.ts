@@ -1,7 +1,7 @@
 import { prisma } from "~/lib/prisma";
 import { sessionStorage } from "~/modules/sessions.server";
 import type { Route } from "./+types/api.programs.recomend";
-import { Program } from "@holoyotei/db";
+import { ProgramWithTalent } from "~/atoms/holotv.atom";
 
 export async function loader({ request }: Route.LoaderArgs) {
     // 現在放送中の番組を取得
@@ -16,7 +16,26 @@ export async function loader({ request }: Route.LoaderArgs) {
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
     const userId = session.has("user") ? session.get("user")?.id : null;
 
-    let recomendProgram: Program | null = null;
+    const programSelect = {
+        id: true,
+        videoId: true,
+        title: true,
+        status: true,
+        url: true,
+        scheduledStartTime: true,
+        topicId: true,
+        talent: {
+            select: {
+                id: true,
+                nameJp: true,
+                nameEn: true,
+                icon: true,
+                youtubeChannelUrl: true,
+            },
+        },
+    };
+
+    let recomendProgram: ProgramWithTalent | null = null;
     let isFavorite = false;
     if (userId) {
         const preferenceTalents = await prisma.favoriteTalentsOnUsers.findMany({
@@ -34,9 +53,7 @@ export async function loader({ request }: Route.LoaderArgs) {
                                     id: omitProgramIds ? { in: omitProgramIds } : undefined,
                                 },
                             },
-                            include: {
-                                talent: true,
-                            },
+                            select: programSelect,
                             orderBy: {
                                 scheduledStartTime: "asc",
                             },
@@ -49,9 +66,7 @@ export async function loader({ request }: Route.LoaderArgs) {
                                     id: omitProgramIds ? { in: omitProgramIds } : undefined,
                                 },
                             },
-                            include: {
-                                talent: true,
-                            },
+                            select: programSelect,
                             orderBy: {
                                 scheduledStartTime: "asc",
                             },
@@ -105,9 +120,7 @@ export async function loader({ request }: Route.LoaderArgs) {
                     not: null,
                 },
             },
-            include: {
-                talent: true,
-            },
+            select: programSelect,
             orderBy: [{ status: "desc" }, { concurrentViewers: "desc" }, { scheduledStartTime: "asc" }],
         });
     }

@@ -4,6 +4,7 @@ import { authenticator } from "../modules/auth.server";
 import type { Route } from "./+types/auth.auth0.callback";
 import { sessionStorage } from "../modules/sessions.server";
 import { refreshTokenCookie } from "~/modules/refreshToken.server";
+import { getErrorResponse } from "~/utils/errorResponses";
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
     try {
@@ -33,11 +34,14 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
             return redirect("/login?error=auth0");
         }
     } catch (error) {
-        if (error instanceof Response) throw error;
+        if (error instanceof Response) {
+            console.error("Auth0 callback error:", await error.text());
+            throw getErrorResponse(500);
+        }
         if (error instanceof Error) {
             console.error(error.message);
         }
 
-        throw error;
+        throw getErrorResponse(500);
     }
 };

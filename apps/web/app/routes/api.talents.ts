@@ -1,5 +1,3 @@
-import { bearerAuth } from "../middlewares/bearerAuth";
-import { TalentCreateInputSchema } from "@holoyotei/db/zod";
 import { prisma } from "../lib/prisma";
 import { strToBoolean } from "../utils/zod";
 
@@ -18,6 +16,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
             isGroup: isGroup,
             isGraduated: isGraduated,
         },
+        select: {
+            id: true,
+            nameJp: true,
+            nameEn: true,
+            icon: true,
+        },
         orderBy: locale === "ja" ? { nameJp: "asc" } : { nameEn: "asc" }, // 日本語名順 or 英語名順
     });
 
@@ -28,32 +32,3 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
-
-export async function action({ request }: Route.ActionArgs) {
-    const authResult = bearerAuth(request);
-    if (!authResult) {
-        return new Response("Unauthorized", { status: 401 });
-    }
-
-    switch (request.method) {
-        case "POST":
-        case "PUT": {
-            const data = await request.json();
-            const result = TalentCreateInputSchema.safeParse(data);
-            if (!result.success) {
-                console.error(result.error);
-                return new Response("Bad Request", { status: 400 });
-            }
-            const talent = await prisma.talent.create({
-                data: { ...result.data },
-            });
-            if (talent.createdAt === talent.updatedAt) {
-                return Response.json(talent, { status: 201 });
-            } else {
-                return Response.json(talent, { status: 200 });
-            }
-        }
-        default:
-            return new Response("Method Not Allowed", { status: 405 });
-    }
-}

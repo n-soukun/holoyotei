@@ -2,13 +2,14 @@ import { env } from "../config/env";
 import { sessionStorage } from "~/modules/sessions.server";
 
 import type { Route } from "./+types/auth.logout";
+import { getErrorResponse } from "~/utils/errorResponses";
 
 export const action = async ({ request }: Route.ActionArgs) => {
     const cookie = request.headers.get("Cookie");
     const session = await sessionStorage.getSession(cookie);
 
     if (!session.has("user")) {
-        throw new Response("Unauthorized", { status: 401 });
+        throw getErrorResponse(401);
     }
 
     const userEmail = session.get("user")!.email;
@@ -36,7 +37,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
                 error: "NOT_FOUND_USER",
             };
         } else {
-            throw new Response("Failed to send change password email", { status: 500 });
+            throw getErrorResponse(500);
         }
     }
 
