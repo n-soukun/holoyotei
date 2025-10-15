@@ -44,8 +44,8 @@ export const MarqueeAreaWidget = () => {
     }, [content]);
 
     return (
-        <div className="w-full h-12 bg-gray-200 dark:bg-zinc-800 lg:rounded-t-2xl flex items-center gap-2 px-2">
-            <div className=" flex items-center border px-2 py-1 rounded-lg border-border shrink-0 text-sm font-bold select-none">
+        <div className="w-full h-12 bg-gray-100 dark:bg-zinc-900 lg:rounded-t-2xl flex items-center gap-2 px-2">
+            <div className=" flex items-center bg-card border border-border px-2 py-1 rounded-lg shrink-0 text-sm font-bold select-none">
                 <div
                     className={clsx(
                         " w-2 h-2 rounded-full ",

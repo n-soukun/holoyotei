@@ -71,7 +71,7 @@ export const DummyMyoshiList = ({ className, open = true }: { className?: string
             )}
         >
             <div className={clsx("w-full p-2 rounded-lg bg-gray-100 select-none", "dark:bg-zinc-900")}>
-                <div className="m-1.5">
+                <div className={clsx("m-1.5", !open && "mx-2")}>
                     <SectionTitle
                         open={open}
                         className="grow"
@@ -146,7 +146,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
                 className
             )}
         >
-            <div className="m-1.5">
+            <div className={clsx("m-1.5", !open && "mx-2")}>
                 <SectionTitle
                     open={open}
                     icon={<FaHeart />}
