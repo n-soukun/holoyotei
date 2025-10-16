@@ -130,7 +130,6 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-    console.log("リクエスト: ", event.request.url);
     event.respondWith(
         (async () => {
             const preloadResponse = await event.preloadResponse;

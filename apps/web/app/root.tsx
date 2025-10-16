@@ -45,6 +45,7 @@ export const links: LinksFunction = () => [
 export const handle = { i18n: ["translation"] };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
+    const nonce = context.nonce;
     const { getTheme } = await themeSessionResolver(request);
     let theme = getTheme();
     let locale = getLocale(context);
@@ -86,7 +87,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     const totalLiveViewersAsync = getTotalLiveViewers();
 
     return data(
-        { locale, theme, user, myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync },
+        { nonce, locale, theme, user, myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync },
         { headers }
     );
 }
@@ -118,7 +119,7 @@ export default function AppWithProviders() {
 }
 
 function App() {
-    const { locale, theme: dataTheme } = useLoaderData<typeof loader>();
+    const { locale, theme: dataTheme, nonce } = useLoaderData<typeof loader>();
     const [theme] = useTheme();
 
     let { i18n } = useTranslation();
@@ -130,19 +131,20 @@ function App() {
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <Meta />
                 <PreventFlashOnWrongTheme ssrTheme={Boolean(dataTheme)} />
-                <Links />
+                <Links nonce={nonce} />
             </head>
             <body>
                 <Outlet />
                 <Toaster position="top-center" theme={theme ?? undefined} />
-                <ScrollRestoration />
-                <Scripts />
+                <ScrollRestoration nonce={nonce} />
+                <Scripts nonce={nonce} />
             </body>
         </html>
     );
 }
 
 export function ErrorBoundary() {
+    const { nonce } = useLoaderData<typeof loader>();
     const error = useRouteError();
     console.error(error);
     return (
@@ -150,7 +152,7 @@ export function ErrorBoundary() {
             <head>
                 <title>Oh no!</title>
                 <Meta />
-                <Links />
+                <Links nonce={nonce} />
             </head>
             <body>
                 <div className=" flex flex-col h-screen items-center justify-center">
@@ -166,7 +168,7 @@ export function ErrorBoundary() {
                         </div>
                     </div>
                 </div>
-                <Scripts />
+                <Scripts nonce={nonce} />
             </body>
         </html>
     );

@@ -4,14 +4,12 @@
  * For more information, see https://remix.run/file-conventions/entry.server
  */
 
-import type { AppLoadContext, EntryContext, RouterContextProvider } from "react-router";
+import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 import { renderToPipeableStream } from "react-dom/server";
-import { createInstance } from "i18next";
-import { I18nextProvider, initReactI18next } from "react-i18next";
-import * as i18n from "./config/i18n";
+import { I18nextProvider } from "react-i18next";
 import { PassThrough } from "node:stream";
-import { getInstance, getLocale } from "./middlewares/i18next";
+import { getInstance } from "./middlewares/i18next";
 
 const ABORT_DELAY = 5000;
 
@@ -33,12 +31,13 @@ export default async function handleRequest(
 ) {
     return new Promise((resolve, reject) => {
         let shellRendered = false;
+        const nonce = routerContext.nonce;
         const { pipe, abort } = renderToPipeableStream(
             <I18nextProvider i18n={getInstance(routerContext)}>
-                <ServerRouter context={entryContext} url={request.url} />
+                <ServerRouter context={entryContext} url={request.url} nonce={nonce} />
             </I18nextProvider>,
             {
-                nonce: "secretnoncevalue",
+                nonce: nonce,
                 onShellReady() {
                     shellRendered = true;
                     const body = new PassThrough();

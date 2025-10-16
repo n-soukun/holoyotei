@@ -7,6 +7,7 @@ export interface AdmaxADProps {
     width: number;
     height: number;
     type: "banner" | "switch";
+    nonce: string;
 }
 
 type AdmaxAdType = {
@@ -14,7 +15,7 @@ type AdmaxAdType = {
     type: string; // PC/SP切替広告なら"switch"
 };
 
-export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type }: AdmaxADProps) => {
+export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type, nonce }: AdmaxADProps) => {
     const location = useLocation();
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -37,6 +38,7 @@ export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type }
         // 外部JSを読み込んで広告リストを実際に表示
         const tag = document.createElement("script");
         tag.src = "https://adm.shinobi.jp/st/t.js";
+        tag.nonce = `nonce-${nonce}`;
         tag.async = true;
         document.body.appendChild(tag);
         // アンマウント時にJSタグと広告情報を削除
@@ -107,6 +109,7 @@ export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type }
 
     return (
         <div
+            nonce={"nonce-" + nonce}
             ref={containerRef}
             id={tagId}
             className="admax-ads"

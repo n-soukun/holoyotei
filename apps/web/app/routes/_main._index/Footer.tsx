@@ -1,15 +1,23 @@
 import { useTranslation } from "react-i18next";
 import { AdmaxAD } from "../../components/AdmaxAD";
 
-export interface FooterProps extends React.HTMLAttributes<HTMLDivElement> {}
+export interface FooterProps extends React.HTMLAttributes<HTMLDivElement> {
+    nonce: string;
+}
 
-export const Footer = ({ className, ...props }: FooterProps) => {
+export const Footer = ({ nonce, className, ...props }: FooterProps) => {
     const { t } = useTranslation();
     return (
         <div className={className} {...props}>
             <div className="flex justify-center">
                 <div className="flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-slate-900">
-                    <AdmaxAD admaxId="70bfbb606ae14226207ec3b03674218d" width={300} height={250} type="banner" />
+                    <AdmaxAD
+                        nonce={nonce}
+                        admaxId="70bfbb606ae14226207ec3b03674218d"
+                        width={300}
+                        height={250}
+                        type="banner"
+                    />
                 </div>
             </div>
             <div className=" mt-4 text-center">

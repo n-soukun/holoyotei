@@ -1,6 +1,3 @@
-import LogoBlack from "../assets/holoyotei_alpha_black.png";
-import LogoWhite from "../assets/holoyotei_alpha_white.png";
-import { AdmaxAD } from "./AdmaxAD";
 import { AccountMenu } from "./AccountMenu";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -15,7 +12,6 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Header = ({ className, theme, onMenuClick, ...props }: HeaderProps) => {
-    const { t } = useTranslation();
     const [pc, setPc] = useState(false);
 
     useEffect(() => {

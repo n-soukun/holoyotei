@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
@@ -16,15 +16,14 @@ import { LiveProgramsWidget, LiveProgramsWidgetSkeleton } from "./LiveProgramsWi
 import { ScheduledProgramsWidget, ScheduledProgramsWidgetSkeleton } from "./ScheduledProgramsWidget";
 import { EndedProgramsWidget, EndedProgramsWidgetSkeleton } from "./EndedProgramsWidget";
 import { Footer } from "./Footer";
-import { HoloTVWidget, HoloTVWidgetSkeleton } from "./HoloTVWidget";
+import { HoloTVWidget } from "./HoloTVWidget";
 import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidget";
 import { AdmaxAD } from "~/components/AdmaxAD";
 import { SPOnly } from "~/components/SPOnly";
 import { getInstance } from "~/middlewares/i18next";
 
 import { Route } from "./+types/route";
-import { holoTvProgramAtom } from "~/atoms/holotv.atom";
-import { clsx } from "clsx";
+
 import { MarqueeAreaWidget } from "./MarqueeAreaWidget";
 
 export const meta: MetaFunction = ({ data: _data }) => {
@@ -154,6 +153,7 @@ async function createHotProgramsFeed(
 }
 
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
+    const nonce = context.nonce;
     const { t } = getInstance(context);
     const title = t("title");
     const description = t("description");
@@ -173,6 +173,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
     // ライブ配信の視聴者数上位3つを抜き出す
     const hotProgramsFeedAsync = createHotProgramsFeed(hotProgramsAsync, scheduledProgramsAsync);
     return {
+        nonce,
         title,
         description,
         livePrograms: liveProgramsAsync,
@@ -190,7 +191,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     // const holoTvProgram = useAtomValue(holoTvProgramAtom);
     const holoTvProgram = null;
     const setTopic = useSetAtom(topicAtom);
-    const { topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
+    const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
     const revalidator = useRevalidator();
     useFocusReturns(() => {
         revalidator.revalidate();
@@ -215,6 +216,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                             <div className=" mb-4 flex justify-center">
                                 <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
                                     <AdmaxAD
+                                        nonce={nonce}
                                         admaxId="48c7fbe16c0204b4d99af49ab405093f"
                                         width={320}
                                         height={50}
@@ -228,6 +230,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                             <div className=" mb-4 flex justify-center">
                                 <div className=" w-[468px] h-[60px] bg-slate-100 dark:bg-zinc-900">
                                     <AdmaxAD
+                                        nonce={nonce}
                                         admaxId="4b59eaa6baf81b1599f1ab17fcce4b3b"
                                         width={468}
                                         height={60}
@@ -260,7 +263,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
                     <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
                 </Suspense>
-                <Footer className="mt-4 sticky top-4" />
+                <Footer nonce={nonce} className="mt-4 sticky top-4" />
             </div>
         </div>
     );
