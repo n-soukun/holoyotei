@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, createCookie, type LoaderFunctionArgs } from "@remix-run/node";
+import { createCookie } from "react-router";
 import { cacheHeader } from "pretty-cache-header";
 import { z } from "zod";
 
@@ -8,7 +8,10 @@ import { User } from "@holoyotei/db";
 import { env } from "../config/env";
 import { prisma } from "../lib/prisma";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+import type { Route } from "./+types/api_.locales";
+import { localeCookie } from "~/middlewares/i18next";
+
+export async function loader({ request }: Route.LoaderArgs) {
     const url = new URL(request.url);
 
     // `resources` is only available server-side, but TS doesn't know so we have
@@ -50,7 +53,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return Response.json(namespaces[ns], { headers });
 }
 
-export const action = async ({ request, context }: ActionFunctionArgs) => {
+export const action = async ({ request }: Route.ActionArgs) => {
     // セッション情報を取得
     const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 
@@ -67,22 +70,15 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
 
     let user: User | null = null;
     if (session.has("user")) {
-        user = session.get("user")!;
+        const userId = session.get("user")!.id;
         user = await prisma.user.update({
-            where: { id: user.id },
+            where: { id: userId },
             data: { locale: lng },
         });
         session.set("user", user);
     }
 
-    const cookie = createCookie("lng", {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-        secure: env.NODE_ENV === "production",
-        maxAge: 365 * 24 * 60 * 60,
-    });
-    const serializedCookie = await cookie.serialize(lng);
+    const serializedCookie = await localeCookie.serialize(lng);
 
     return new Response(null, {
         status: 303,

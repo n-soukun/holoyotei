@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createRequestHandler } from "@remix-run/express";
+import { createRequestHandler } from "@react-router/express";
 import express from "express";
 
 // notice that the result of `remix vite:build` is "just a module"

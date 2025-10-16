@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useSetAtom } from "jotai";
 import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
@@ -8,7 +8,6 @@ import ReactPlayer from "react-player";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
-import { holoTvAtom, holoTvPlayingAtom } from "~/atoms/holotv.atom";
 import { useFormattedDate } from "~/hooks/useFormattedDate";
 import { useFormattedNumber } from "~/hooks/useFormattedNumber";
 import { useEffect, useRef, useState, MouseEventHandler } from "react";
@@ -20,11 +19,15 @@ import {
     IoNotifications,
     IoNotificationsOutline,
     IoArrowRedoCircleOutline,
+    IoPlay,
 } from "react-icons/io5";
 import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
+import { useHoloTV } from "~/hooks/useHoloTV";
+
 export interface BaseVideoItemProps {
+    id: number;
     title: string;
     thumbnail: string;
     talentId: number;
@@ -289,13 +292,18 @@ export const Thumbnail = (props: ThumbnailProps) => {
 };
 
 interface VideoDropdownProps {
+    programId: number;
     url: string;
     topicId?: string | null;
     notifyShow: boolean;
+    isLive: boolean;
 }
 
 const VideoDropdown = (props: VideoDropdownProps) => {
     const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
+
+    // const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
+    const { setProgramById } = useHoloTV();
 
     const handleClickNewTab: MouseEventHandler = (e) => {
         e.stopPropagation();
@@ -311,6 +319,13 @@ const VideoDropdown = (props: VideoDropdownProps) => {
             setSubscription("subscribe");
         }
     };
+
+    const handleClickHoloTv: MouseEventHandler = async (e) => {
+        e.stopPropagation();
+        await setProgramById(props.programId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -345,6 +360,12 @@ const VideoDropdown = (props: VideoDropdownProps) => {
                         )}
                     </DropdownMenuItem>
                 )}
+                {props.isLive && (
+                    <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickHoloTv}>
+                        <IoPlay />
+                        ホロTVで再生する
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );
@@ -353,7 +374,7 @@ const VideoDropdown = (props: VideoDropdownProps) => {
 export const WideVideoItem = (props: BaseVideoItemProps) => {
     const isLive = props.actualStartTime !== null && !props.actualEndTime;
     const isScheduled = !props.actualStartTime;
-    const holoTvState = useAtomValue(holoTvAtom);
+    const { program: holoTvProgram, isPlaying: holoTvIsPlaying } = useHoloTV();
     const { t } = useTranslation();
     const getFormattedDate = useFormattedDate();
     const formatNum = useFormattedNumber();
@@ -374,8 +395,8 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                 src={props.thumbnail}
                 url={props.url}
                 isPlaying={
-                    holoTvState.program?.scheduledStartTime && holoTvState.program?.url === props.url
-                        ? holoTvState.isPlaying
+                    holoTvProgram?.scheduledStartTime && holoTvProgram?.url === props.url
+                        ? holoTvIsPlaying
                             ? "playing"
                             : "paused"
                         : undefined
@@ -397,7 +418,13 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                             {props.talentName}
                         </div>
                     </div>
-                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
+                    <VideoDropdown
+                        programId={props.id}
+                        isLive={isLive}
+                        notifyShow={isScheduled}
+                        url={props.url}
+                        topicId={props.topicId}
+                    />
                 </div>
                 <div className={`text-base/5 font-bold ${lineClamp}`}>{props.title}</div>
                 <div className="flex text-xs/[14px] text-gray-700 dark:text-zinc-300">
@@ -460,7 +487,7 @@ export const WideVideoItemSkeleton = ({
 export const TallVideoItem = (props: BaseVideoItemProps) => {
     const isLive = props.actualStartTime !== null && !props.actualEndTime;
     const isScheduled = !props.actualStartTime;
-    const holoTvState = useAtomValue(holoTvAtom);
+    const { program: holoTvProgram, isPlaying: holoTvIsPlaying } = useHoloTV();
     const { t } = useTranslation();
     const getFormattedDate = useFormattedDate();
     const formatNum = useFormattedNumber();
@@ -479,14 +506,15 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 src={props.thumbnail}
                 url={props.url}
                 isPlaying={
-                    holoTvState.program?.scheduledStartTime && holoTvState.program?.url === props.url
-                        ? holoTvState.isPlaying
+                    holoTvProgram?.scheduledStartTime && holoTvProgram?.url === props.url
+                        ? holoTvIsPlaying
                             ? "playing"
                             : "paused"
                         : undefined
                 }
                 isLive={isLive}
                 isScheduled={isScheduled}
+                duration={props.duration}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2">
@@ -501,33 +529,34 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                         <div className="text-gray-700 dark:text-zinc-300 text-xs/4">
                             <div onClick={handleChannelClick}>{props.talentName}</div>
                             <div className=" text-xs/4">
-                                {isLive ? (
-                                    props.viewers && props.viewers > 0 ? (
-                                        t("video_info.watching_now", {
-                                            value: formatNum(props.viewers),
-                                        })
-                                    ) : (
-                                        t("video_info.started_at", {
-                                            value: getFormattedDate(props.actualStartTime!, "relative"),
-                                        })
-                                    )
-                                ) : isScheduled ? (
-                                    t("video_info.scheduled_at", {
-                                        full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                    })
-                                ) : (
-                                    <>
-                                        <DateText
-                                            date={props.actualEndTime ?? props.scheduledStartTime}
-                                            type="relative"
-                                        />
-                                        に配信済み
-                                    </>
-                                )}
+                                {isLive
+                                    ? props.viewers && props.viewers > 0
+                                        ? t("video_info.watching_now", {
+                                              value: formatNum(props.viewers),
+                                          })
+                                        : t("video_info.started_at", {
+                                              value: getFormattedDate(props.actualStartTime!, "relative"),
+                                          })
+                                    : isScheduled
+                                    ? t("video_info.scheduled_at", {
+                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                      })
+                                    : t("video_info.ended_stream", {
+                                          value: getFormattedDate(
+                                              props.actualEndTime ?? props.scheduledStartTime,
+                                              "relative"
+                                          ),
+                                      })}
                             </div>
                         </div>
                     </div>
-                    <VideoDropdown notifyShow={isScheduled} url={props.url} topicId={props.topicId} />
+                    <VideoDropdown
+                        programId={props.id}
+                        isLive={isLive}
+                        notifyShow={isScheduled}
+                        url={props.url}
+                        topicId={props.topicId}
+                    />
                 </div>
             </div>
         </div>
@@ -556,7 +585,7 @@ export const TallVideoItemSkeleton = ({ className }: Pick<BaseVideoItemProps, "c
 };
 
 export const VideoItem = (props: VideoItemProps) => {
-    const setPlaying = useSetAtom(holoTvPlayingAtom);
+    const { setPlaying } = useHoloTV();
 
     const handleClick = () => {
         setPlaying(false);

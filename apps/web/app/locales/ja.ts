@@ -1,3 +1,7 @@
+import { register } from "module";
+import { C } from "node_modules/react-router/dist/development/index-react-server-client-BIz4AUNd.mjs";
+import { off } from "process";
+
 export default {
     language: "言語",
     theme: "テーマ",
@@ -9,11 +13,14 @@ export default {
     notification: "通知",
     notification_empty: "通知はありません",
     no_live: "現在配信中の番組はありません",
+    login_or_signup: "ログイン / 新規登録",
     error: {
         word: "エラー",
     },
     talent_list: {
         myoshi: "My推し",
+        myoshi_description: "My推しに登録すると、配信開始の通知などを受け取ることができます。",
+        register_count: "登録数",
         myoshi_login: "<login>ログイン</login>して推しを登録しよう！",
         recommend: "おすすめ",
         search_member: "ホロメンを検索",
@@ -35,6 +42,16 @@ export default {
         currently_appearing: "出演中の番組",
         up_next: "次の予定",
     },
+    marquee_area: {
+        live: "ライブ",
+        offline: "オフライン",
+        out_of_order: "調整中・・・",
+        next_program: "次の配信はこちら！",
+    },
+    tab_text: {
+        recomend_programs: "おすすめ番組",
+        show_chat: "チャットを表示",
+    },
     video_info: {
         live: "ライブ",
         upcoming: "配信予定",
@@ -44,6 +61,7 @@ export default {
         scheduled_at: "{{full_date}}に開始",
         scheduled_stream: "{{value}}に配信予定",
         scheduled_colabo: "{{value}}に出演予定",
+        ended_stream: "{{value}}に配信済み",
         starting_soon: "まもなく開始",
         notification_subscribed: "登録済み",
         subscribe_notification: "通知を受け取る",
@@ -93,32 +111,54 @@ export default {
     account_menu: {
         login: "ログイン",
         logout: "ログアウト",
+        settings: "設定",
     },
     settings: {
         title: "設定",
+        description: "あなた好みにカスタマイズしましょう！",
         account: {
             setting_name: "アカウント",
+            setting_description: "アカウント情報の確認・変更ができます",
+            account_info: "アカウント情報",
+            change_password: "パスワード変更",
+            change_password_description: "パスワード変更用のメールを送信します",
+            change_password_button: "送信",
+            change_password_button_sent: "送信しました（{{count}}）",
+            change_password_toast: "パスワード変更用のメールを送信しました。",
+            change_password_toast_error: "パスワード変更用のメールの送信に失敗しました。",
+            is_not_db_user: "このアカウントはパスワードを変更できません",
+            is_not_db_user_description: "ソーシャルアカウントでログインしているため、利用できません。",
+            manage: "管理",
+            logout_description: "このアプリからログアウトします。",
+            delete_account: "アカウントを削除",
+            delete_account_description:
+                "アカウントを削除すると、登録情報がすべて削除されます。この操作は取り消せません。",
+            delete_account_confirm: "本当にアカウントを削除しますか？この操作は取り消せません。",
+            delete_account_button: "退会する",
         },
         notification: {
             title: "通知設定 - ホロよてい",
-            setting_name: "通知",
-            setting_description: "受け取る通知をカスタマイズできます。",
+            setting_name: "通知設定",
+            setting_description: "受け取る通知をカスタマイズできます",
             guerrilla_stream: "ゲリラ配信",
-            guerrilla_stream_description: "枠の登録から配信開始まで15分未満の配信をお知らせします。",
-            notification_mode: "通知する範囲",
-            notification_mode_description: "通知する範囲を選択してください。",
+            guerrilla_stream_description: "枠の登録から配信開始まで15分未満の配信を通知します",
+            notification_mode: "通知対象",
+            notification_mode_description: "通知を送信するタレントを絞り込みます",
             notification_mode_all: "すべて",
             notification_mode_myoshi: "My推しのみ",
             myoshi: "My推し",
-            myoshi_description: "推しの配信に関する情報をお知らせします。",
+            myoshi_description: "My推しに関わる情報を通知します",
             myoshi_stream_start: "配信開始",
-            myoshi_stream_start_description: "My推しの配信が開始された際に通知します。",
+            myoshi_stream_start_description: "配信が始まったら通知します",
             myoshi_stream_create: "配信枠の作成",
-            myoshi_stream_create_description: "My推しの配信枠が作成された際に通知します。",
+            myoshi_stream_create_description: "配信がスケジュールされたら通知します",
         },
         save_alert: "保存していない変更があります。",
     },
     screen_reader: {
         talent_icon: "{{name}}のアイコン",
+    },
+    alert: {
+        unsaved_changes: "保存していない変更があります。よろしいですか？",
     },
 };

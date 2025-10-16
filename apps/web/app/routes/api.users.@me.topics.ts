@@ -1,8 +1,9 @@
-import { ActionFunctionArgs } from "@remix-run/node";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { sessionStorage } from "../modules/sessions.server";
 import { getErrorResponse } from "../utils/errorResponses";
+
+import type { Route } from "./+types/api.users.@me.topics";
 
 const setSubscriptionRequestScheme = z.object({
     topicId: z.string(),
@@ -11,15 +12,15 @@ const setSubscriptionRequestScheme = z.object({
 
 export type ActionData = { message: string; status: "success" | "error" };
 
-export async function action({ request }: ActionFunctionArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
+export async function action({ request }: Route.ActionArgs) {
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
     if (!session.has("user")) {
-        return getErrorResponse(401);
+        throw getErrorResponse(401);
     }
 
-    const user = session.get("user")!;
+    const userId = session.get("user")!.id;
 
     switch (request.method) {
         case "POST": {
@@ -30,12 +31,12 @@ export async function action({ request }: ActionFunctionArgs) {
             });
             if (!result.success) {
                 console.error(result.error);
-                return getErrorResponse(400);
+                throw getErrorResponse(400);
             }
 
             if (result.data.mode === "subscribe") {
                 await prisma.user.update({
-                    where: { id: user.id },
+                    where: { id: userId },
                     data: {
                         topics: {
                             connect: { id: result.data.topicId },
@@ -44,7 +45,7 @@ export async function action({ request }: ActionFunctionArgs) {
                 });
             } else if (result.data.mode === "unsubscribe") {
                 await prisma.user.update({
-                    where: { id: user.id },
+                    where: { id: userId },
                     data: {
                         topics: {
                             disconnect: { id: result.data.topicId },
@@ -52,20 +53,15 @@ export async function action({ request }: ActionFunctionArgs) {
                     },
                 });
             } else {
-                return getErrorResponse(400);
+                throw getErrorResponse(400);
             }
 
-            return Response.json(
-                {
-                    message: "OK",
-                    status: "success",
-                },
-                {
-                    status: 200,
-                }
-            );
+            return {
+                message: "OK",
+                status: "success",
+            };
         }
         default:
-            return getErrorResponse(405);
+            throw getErrorResponse(405);
     }
 }

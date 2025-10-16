@@ -1,4 +1,4 @@
-import { TalentData } from "../routes/_index/TalentItem";
+import { TalentData } from "../components/HomeSideBar/TalentItem";
 import { prisma } from "../lib/prisma";
 import { Program } from "@holoyotei/db";
 
@@ -51,6 +51,13 @@ export async function getRecommendedTalents(size: number = 15, omitTalentIds: nu
                 isLive,
             };
         });
+
+    // dbソートだとconcurrentViewersがnullの配信が上に来てしまうため、ここで再ソート
+    recommendedTalents = recommendedTalents.sort((a, b) => {
+        const aViewers = livePrograms.find((p) => p.talentId === a.id)?.concurrentViewers ?? -1;
+        const bViewers = livePrograms.find((p) => p.talentId === b.id)?.concurrentViewers ?? -1;
+        return bViewers - aViewers;
+    });
 
     if (recommendedTalents.length < size) {
         const recomendTalents = await prisma.talent.findMany({

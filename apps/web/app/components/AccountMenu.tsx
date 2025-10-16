@@ -19,8 +19,16 @@ import {
     DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
-import { useFetcher } from "@remix-run/react";
-import { IoEllipsisVertical, IoLanguage, IoLogInOutline, IoLogOutOutline, IoSunnyOutline } from "react-icons/io5";
+import { useFetcher, useNavigate } from "react-router";
+import {
+    IoEllipsisVertical,
+    IoLanguage,
+    IoLogInOutline,
+    IoLogOutOutline,
+    IoSettings,
+    IoSettingsOutline,
+    IoSunnyOutline,
+} from "react-icons/io5";
 import clsx from "clsx";
 import { useSwitchLocal } from "~/hooks/useSwitchLocal";
 import { NotificationPopover } from "./NotificationPopover";
@@ -33,6 +41,7 @@ export const AccountMenu = () => {
     const fetcher = useFetcher();
     const switchLocal = useSwitchLocal();
     const [theme, setTheme] = useTheme();
+    const navigate = useNavigate();
 
     const handleLogin = () => {
         fetcher.submit(new FormData(), { method: "post", action: "/auth/auth0" });
@@ -51,6 +60,10 @@ export const AccountMenu = () => {
 
     const handleLanguageChange = (code: string) => {
         switchLocal(code);
+    };
+
+    const handleSettings = () => {
+        navigate("/settings");
     };
 
     const settingItems = (
@@ -138,17 +151,25 @@ export const AccountMenu = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                     <DropdownMenuLabel className="flex items-center gap-2">
-                        <Avatar className=" w-4 h-4">
+                        <Avatar className=" w-8 h-8">
                             <AvatarImage src={user.icon ?? ""} />
                             <AvatarFallback>{user.name.slice(0, 1).toUpperCase()}</AvatarFallback>
                         </Avatar>
-                        {user.name}
+                        <div>
+                            <div>{user.name}</div>
+                            <div className=" text-muted-foreground font-normal text-xs">{user.email}</div>
+                        </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {settingItems}
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem className="flex items-center gap-2" onClick={handleSettings}>
+                        <IoSettingsOutline />
+                        <Trans i18nKey="account_menu.settings" />
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem
-                        className="flex items-center gap-2 text-red-500 focus:bg-red-50 dark:focus:bg-red-950 focus:text-red-500"
+                        className="flex items-center gap-2 text-red-600 dark:text-red-400 focus:bg-red-400/10 dark:focus:bg-red-600/10 focus:text-red-600 dark:focus:text-red-400"
                         onClick={handleLogout}
                     >
                         <IoLogOutOutline />

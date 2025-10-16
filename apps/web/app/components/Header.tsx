@@ -2,11 +2,12 @@ import LogoBlack from "../assets/holoyotei_alpha_black.png";
 import LogoWhite from "../assets/holoyotei_alpha_white.png";
 import { AdmaxAD } from "./AdmaxAD";
 import { AccountMenu } from "./AccountMenu";
-import { Link } from "@remix-run/react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { IoMenu } from "react-icons/io5";
+import { BrandIcon } from "./BrandIcon";
 
 export interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
     theme: "light" | "dark";
@@ -45,48 +46,21 @@ export const Header = ({ className, theme, onMenuClick, ...props }: HeaderProps)
             {...props}
         >
             <button
-                className=" lg:hidden block mr-2 p-2 rounded-full transition-colors duration-100 hover:bg-slate-200 dark:hover:bg-zinc-700"
+                className=" block mr-2 p-2 rounded-full transition-colors duration-100 hover:bg-slate-200 dark:hover:bg-zinc-700"
                 onClick={handleMenuClick}
             >
                 <IoMenu size={24} />
             </button>
             <div className="  flex flex-col select-none">
-                <div
-                    className={clsx(
-                        " lg:block hidden",
-                        "mb-1 mx-auto text-center text-xs text-gray-600  font-bold tracking-wider",
-                        "dark:text-zinc-400"
-                    )}
-                >
-                    {t("catchphrase")}
-                </div>
                 {/* 36:11 */}
                 <Link
                     to={"/"}
                     className=" focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded"
                 >
-                    {theme === "light" ? (
-                        <img
-                            src={LogoBlack}
-                            alt="holoyotei"
-                            className={"lg:w-[256px] lg:h-[78px] w-[108px] h-[33px]"}
-                        />
-                    ) : (
-                        <img
-                            src={LogoWhite}
-                            alt="holoyotei"
-                            className={"lg:w-[256px] lg:h-[78px] w-[108px] h-[33px]"}
-                        />
-                    )}
+                    <BrandIcon height={pc ? 42 : 32} theme={theme} />
                 </Link>
             </div>
-            <div className=" grow ml-4 items-center justify-center">
-                {pc && (
-                    <div className=" m-auto w-[728px] h-[90px] bg-slate-100">
-                        <AdmaxAD admaxId="b90492cd6be3f07112d2ee1b8a322cee" width={728} height={90} type="banner" />
-                    </div>
-                )}
-            </div>
+            <div className=" grow ml-4 items-center justify-center"></div>
             <AccountMenu />
         </header>
     );

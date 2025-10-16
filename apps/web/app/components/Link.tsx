@@ -1,11 +1,10 @@
-import { useSetAtom } from "jotai";
 import { MouseEventHandler } from "react";
-import { holoTvPlayingAtom } from "../atoms/holotv.atom";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {}
 
 export const Link = (props: LinkProps) => {
-    const setPlaying = useSetAtom(holoTvPlayingAtom);
+    const { setPlaying } = useHoloTV();
 
     const handleClick: MouseEventHandler<HTMLAnchorElement> = (e) => {
         props.onClick?.(e);

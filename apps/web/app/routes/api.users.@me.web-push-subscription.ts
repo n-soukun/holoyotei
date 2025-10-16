@@ -1,8 +1,9 @@
-import { ActionFunctionArgs } from "@remix-run/node";
 import { z } from "zod";
 import { sessionStorage } from "../modules/sessions.server";
 import { getErrorResponse } from "../utils/errorResponses";
 import { prisma } from "../lib/prisma";
+
+import type { Route } from "./+types/api.users.@me.web-push-subscription";
 
 const setSubscriptionRequestScheme = z.object({
     endpoint: z.string(),
@@ -12,15 +13,15 @@ const setSubscriptionRequestScheme = z.object({
 
 export type ActionData = { message: string; status: "success" | "error" };
 
-export async function action({ request }: ActionFunctionArgs) {
-    // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
+export async function action({ request }: Route.ActionArgs) {
+    const cookie = request.headers.get("Cookie");
+    const session = await sessionStorage.getSession(cookie);
 
     if (!session.has("user")) {
-        return getErrorResponse(401);
+        throw getErrorResponse(401);
     }
 
-    const user = session.get("user")!;
+    const userId = session.get("user")!.id;
 
     switch (request.method) {
         case "POST": {
@@ -32,32 +33,27 @@ export async function action({ request }: ActionFunctionArgs) {
             });
             if (!result.success) {
                 console.error(result.error);
-                return getErrorResponse(400);
+                throw getErrorResponse(400);
             }
 
             await prisma.webPushSubscription.upsert({
                 where: { endpoint: result.data.endpoint },
                 create: {
                     ...result.data,
-                    userId: user.id,
+                    userId: userId,
                 },
                 update: {
                     ...result.data,
-                    userId: user.id,
+                    userId: userId,
                 },
             });
 
-            return Response.json(
-                {
-                    message: "OK",
-                    status: "success",
-                },
-                {
-                    status: 200,
-                }
-            );
+            return {
+                message: "OK",
+                status: "success",
+            };
         }
         default:
-            return getErrorResponse(405);
+            throw getErrorResponse(405);
     }
 }

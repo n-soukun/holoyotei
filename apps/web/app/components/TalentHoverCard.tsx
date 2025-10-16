@@ -98,11 +98,11 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                             {t("talent_info.currently_appearing")}
                                         </div>
                                     ) : (
-                                        <div className=" flex text-gray-700 text-xs font-bold">
+                                        <div className=" flex text-gray-700 dark:text-zinc-300 text-xs font-bold">
                                             {t("talent_info.up_next")}
                                         </div>
                                     )}
-                                    <div className=" mt-2 flex items-center bg-gray-100 dark:bg-zinc-900 rounded-lg overflow-hidden">
+                                    <div className=" mt-2 flex items-center bg-gray-100 dark:bg-zinc-800 rounded-lg overflow-hidden">
                                         <div className=" group shrink-0 relative w-20 h-20 overflow-hidden">
                                             <img
                                                 src={data.latestProgram.thumbnail}

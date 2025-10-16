@@ -10,11 +10,14 @@ export default {
     notification: "Notification",
     notification_empty: "No notifications",
     no_live: "There are no programs currently being streamed",
+    login_or_signup: "Login / Sign Up",
     error: {
         word: "Error",
     },
     talent_list: {
         myoshi: "My OSHI",
+        myoshi_description: "You can receive notifications such as when your favorite starts streaming.",
+        register_count: "Registered",
         myoshi_login: "<login>Login</login><space> </space>to register your favorite!",
         recommend: "recommendation",
         search_member: "Search for Holomen",
@@ -36,6 +39,16 @@ export default {
         currently_appearing: "Currently Appearing",
         up_next: "Up Next",
     },
+    marquee_area: {
+        live: "LIVE",
+        offline: "OFFLINE",
+        out_of_order: "Out of order...",
+        next_program: "Next program here!",
+    },
+    tab_text: {
+        recomend_programs: "Recommended",
+        show_chat: "Show Chat",
+    },
     video_info: {
         live: "LIVE",
         upcoming: "UPCOMING",
@@ -45,6 +58,7 @@ export default {
         scheduled_at: "Scheduled for {{full_date}}",
         scheduled_stream: "Scheduled for {{value}}",
         scheduled_colabo: "Appearing {{value}}",
+        ended_stream: "Finished at {{value}}",
         starting_soon: "Starting soon",
         notification_subscribed: "Subscribed",
         subscribe_notification: "Get Notified",
@@ -94,15 +108,34 @@ export default {
     account_menu: {
         login: "Login",
         logout: "Logout",
+        settings: "Settings",
     },
     settings: {
         title: "Settings",
+        description: "Customize it to your liking!",
         account: {
             setting_name: "Account",
+            setting_description: "You can check and change your account information.",
+            account_info: "Account Information",
+            change_password: "Change Password",
+            change_password_description: "Send an email to change your password.",
+            change_password_button: "Send",
+            change_password_button_sent: "Sent ({{count}})",
+            change_password_toast: "An email to change your password has been sent.",
+            change_password_toast_error: "Failed to send an email to change your password.",
+            is_not_db_user: "This account cannot change the password",
+            is_not_db_user_description: "It cannot be used because you are logged in with a social account.",
+            manage: "Manage",
+            logout_description: "Log out of this app.",
+            delete_account: "Delete Account",
+            delete_account_description:
+                "If you delete your account, all registration information will be deleted. This action cannot be undone.",
+            delete_account_confirm: "Are you sure you want to delete your account? This action cannot be undone.",
+            delete_account_button: "Delete Account",
         },
         notification: {
             title: "Notification settings - HoloYotei",
-            setting_name: "Notification",
+            setting_name: "Notification Settings",
             setting_description: "You can customize the notifications you receive.",
             guerrilla_stream: "Guerrilla Stream",
             guerrilla_stream_description:
@@ -122,5 +155,8 @@ export default {
     },
     screen_reader: {
         talent_icon: "{{name}}'s icon",
+    },
+    alert: {
+        unsaved_changes: "There are unsaved changes. Are you sure you want to leave?",
     },
 };

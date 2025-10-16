@@ -1,0 +1,187 @@
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "./ui/dialog";
+
+import { useEffect, useState } from "react";
+import { useFetcher } from "react-router";
+import { RxDragHandleDots2 } from "react-icons/rx";
+import { FaTrash } from "react-icons/fa";
+
+import { LoaderData as MyFavoriteLoaderData } from "../routes/api.users.@me.favorite-talents";
+import { LoaderData as TalentLoaderData } from "../routes/api.talents.$id";
+import { Talent } from "@holoyotei/db";
+import { SortableList } from "./SortableList";
+import { Button } from "./ui/button";
+import { AddTalentPopover } from "./AddTalentPopover";
+import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { IoAddCircle } from "react-icons/io5";
+
+type TalentItemData = {
+    id: number;
+    nameJp: string;
+    nameEn: string;
+    icon: string;
+};
+
+interface TalentItemProps {
+    talent: TalentItemData;
+    onDelete?: (talentId: number) => void;
+}
+
+const TalentItem: React.FC<TalentItemProps> = ({ talent, onDelete }) => {
+    const { t, i18n } = useTranslation();
+    const isJP = i18n.language === "ja";
+    const handleDelete = () => {
+        if (onDelete) {
+            onDelete(talent.id);
+        }
+    };
+    return (
+        <div className=" flex items-center border border-border rounded-lg p-2 bg-card">
+            <RxDragHandleDots2 />
+            <img src={talent.icon} alt={talent.nameEn} className="inline-block w-8 h-8 rounded-full mx-2" />
+            <div className=" grow">{isJP ? talent.nameJp : talent.nameEn}</div>
+            <button
+                className=" ml-1.5 p-2 text-xs text-gray-400 hover:text-red-500 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition-colors duration-100 "
+                onClick={handleDelete}
+            >
+                <FaTrash />
+            </button>
+        </div>
+    );
+};
+
+export interface EditMyoshiDialogProps {
+    children?: React.ReactNode;
+    open?: boolean;
+    onSave?: (idList: number[]) => void;
+    onOpenChange?: (isOpen: boolean) => void;
+}
+
+export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditMyoshiDialogProps) => {
+    const { t } = useTranslation();
+    const [_open, setOpen] = useState(false);
+    const [favoriteTalents, setFavoriteTalents] = useState<TalentItemData[]>([]);
+
+    const myFavoritFetcher = useFetcher<MyFavoriteLoaderData>();
+
+    const loadFavoriteTalents = () => {
+        myFavoritFetcher.load("/api/users/@me/favorite-talents").then(() => {
+            setFavoriteTalents(myFavoritFetcher.data ? myFavoritFetcher.data.talents : []);
+        });
+    };
+
+    useEffect(() => {
+        loadFavoriteTalents();
+    }, []);
+
+    useEffect(() => {
+        if (_open) {
+            loadFavoriteTalents();
+        }
+    }, [_open]);
+
+    useEffect(() => {
+        if (typeof open === "boolean") {
+            setOpen(open);
+        }
+    }, [open]);
+
+    const handleOpenChange = (isOpen: boolean) => {
+        setOpen(isOpen);
+        if (onOpenChange) {
+            onOpenChange(isOpen);
+        }
+    };
+
+    const handleFavoriteTalentsChange = (items: { id: string; component: React.ReactNode }[]) => {
+        const newFavoriteTalents = items
+            .map((item) => favoriteTalents.find((t) => t.id.toString() === item.id))
+            .filter((t): t is Talent => t !== undefined);
+        setFavoriteTalents(newFavoriteTalents);
+    };
+
+    const handleAddTalent = async (talentId: number) => {
+        const res = await fetch("/api/talents/" + talentId);
+        if (res.ok) {
+            const talent = (await res.json()) as TalentLoaderData;
+            if (talent && !favoriteTalents.find((t) => t.id === talent.id) && favoriteTalents.length < 5) {
+                setFavoriteTalents([...favoriteTalents, talent]);
+            } else if (favoriteTalents.length >= 5) {
+                toast.error("My推しは5人までです");
+            }
+        }
+    };
+
+    const handleDeleteTalent = (talentId: number) => {
+        setFavoriteTalents(favoriteTalents.filter((t) => t.id !== talentId));
+    };
+
+    const handleSave = () => {
+        if (onSave) {
+            onSave(favoriteTalents.map((t) => t.id));
+        }
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={_open} onOpenChange={handleOpenChange}>
+            {children && <DialogTrigger asChild>{children}</DialogTrigger>}
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{t("talent_list.myoshi")}</DialogTitle>
+                    <DialogDescription>{t("talent_list.myoshi_description")}</DialogDescription>
+                </DialogHeader>
+                {myFavoritFetcher.state === "loading" ? (
+                    <div className=" h-[218px] bg-gray-100 dark:bg-zinc-900 rounded-lg animate-pulse"></div>
+                ) : myFavoritFetcher.data ? (
+                    <div>
+                        <div className=" flex items-center justify-between">
+                            <div>
+                                <span className=" mr-2">{t("talent_list.register_count")}</span>
+                                <span className=" text-lg mr-1">{favoriteTalents.length}</span>
+                                <span className=" text-sm">/ 5</span>
+                            </div>
+                            <AddTalentPopover onClose={() => {}} onSelected={handleAddTalent}>
+                                <Button variant="secondary" disabled={favoriteTalents.length >= 5}>
+                                    <IoAddCircle />
+                                    {t("button_text.add")}
+                                </Button>
+                            </AddTalentPopover>
+                        </div>
+                        <SortableList
+                            className="mt-4 flex flex-col gap-2"
+                            items={favoriteTalents.map((t) => ({
+                                id: t.id.toString(),
+                                component: <TalentItem talent={t} onDelete={handleDeleteTalent} />,
+                            }))}
+                            onChange={handleFavoriteTalentsChange}
+                        />
+                    </div>
+                ) : (
+                    <div>No data</div>
+                )}
+                <DialogFooter className=" justify-end gap-2">
+                    <DialogClose asChild>
+                        <Button type="button" variant="ghost">
+                            {t("button_text.cancel")}
+                        </Button>
+                    </DialogClose>
+                    <DialogClose asChild>
+                        <Button type="button" variant="default" onClick={handleSave}>
+                            {t("button_text.save")}
+                        </Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+};

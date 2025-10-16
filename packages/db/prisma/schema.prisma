@@ -127,7 +127,7 @@ model WebPushSubscription {
   p256dh    String
   auth      String
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -143,9 +143,9 @@ model WebPushTopic {
 }
 
 model FavoriteTalentsOnUsers {
-  user     User   @relation(fields: [userId], references: [id])
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId   String
-  talent   Talent @relation(fields: [talentId], references: [id])
+  talent   Talent @relation(fields: [talentId], references: [id], onDelete: Cascade)
   talentId Int
 
   order Int

@@ -1,13 +1,26 @@
 import React, { PropsWithChildren, useEffect, useState } from "react";
 
-export const SPOnly: React.FC<PropsWithChildren> = ({ children }) => {
+interface SPOnlyProps {
+    pc?: boolean;
+    children: React.ReactNode;
+}
+
+export const SPOnly: React.FC<SPOnlyProps> = ({ pc = false, children }) => {
     const [sp, setSp] = useState(false);
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth < 1024) {
-                setSp(true);
+            if (pc) {
+                if (window.innerWidth >= 1024) {
+                    setSp(true);
+                } else {
+                    setSp(false);
+                }
             } else {
-                setSp(false);
+                if (window.innerWidth < 1024) {
+                    setSp(true);
+                } else {
+                    setSp(false);
+                }
             }
         };
         handleResize();

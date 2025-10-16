@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link as RemixLink } from "@remix-run/react";
+import { Link as RemixLink } from "react-router";
 import { useState } from "react";
 import { IoNotifications, IoNotificationsOutline, IoSettingsOutline } from "react-icons/io5";
 import clsx from "clsx";
