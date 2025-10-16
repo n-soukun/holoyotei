@@ -23,6 +23,7 @@ import { getRecommendedTalents } from "./services/getRecomendedTalents";
 import { getTotalLiveViewers } from "./services/getTotalLiveViewers";
 import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18next";
 import { restoreSession } from "./modules/refreshToken.server";
+import { HoloTVProvider } from "./hooks/useHoloTV";
 
 export const middleware = [i18nextMiddleware];
 
@@ -113,7 +114,9 @@ export default function AppWithProviders() {
     useChangeLanguage(locale);
     return (
         <ThemeProvider specifiedTheme={theme} themeAction="/api/themes">
-            <App />
+            <HoloTVProvider>
+                <App />
+            </HoloTVProvider>
         </ThemeProvider>
     );
 }

@@ -3,10 +3,9 @@ import { useTranslation } from "react-i18next";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
 import React, { useState } from "react";
-import { useAtomValue } from "jotai";
-import { holoTvProgramAtom } from "~/atoms/holotv.atom";
 import { TabList } from "~/components/TabList";
 import { ChatWidget } from "./ChatWidget";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -15,7 +14,7 @@ export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElem
 export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const [activeTab, setActiveTab] = useState("recommended");
-    const holoTvProgram = useAtomValue(holoTvProgramAtom);
+    const { program: holoTvProgram } = useHoloTV();
 
     const TabItems = [{ title: t("tab_text.recomend_programs"), key: "recommended" }];
 
@@ -40,7 +39,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}

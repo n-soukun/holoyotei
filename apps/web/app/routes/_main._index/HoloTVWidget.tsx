@@ -4,7 +4,6 @@ import clsx from "clsx";
 import ReactPlayer from "react-player";
 import { useFetcher, useRevalidator } from "react-router";
 
-import { ProgramWithTalent } from "../../atoms/holotv.atom";
 import { IoAlertCircle, IoNotifications, IoNotificationsOutline } from "react-icons/io5";
 import { DateText } from "../../components/DateText";
 import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
@@ -14,7 +13,7 @@ import { TalentHoverCard } from "~/components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 
 import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recommended";
-import { useHoloTV } from "~/hooks/useHoloTV";
+import { useHoloTV, type ProgramWithTalent } from "~/hooks/useHoloTV";
 
 export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -78,8 +77,8 @@ const NoticeButton = (props: NoticeButtonProps) => {
                 {reqStatus === "error"
                     ? t("error.word")
                     : subStatus === "subscribed"
-                    ? t("video_info.notification_subscribed")
-                    : t("video_info.subscribe_notification")}
+                      ? t("video_info.notification_subscribed")
+                      : t("video_info.subscribe_notification")}
             </div>
         </button>
     );
@@ -173,7 +172,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
 export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     const recomendProgramFetcher = useFetcher<RecomendProgramLoaderData>();
 
-    const { program, isPlaying, setPlaying } = useHoloTV(true);
+    const { program, isPlaying, setPlaying } = useHoloTV();
 
     if (recomendProgramFetcher.state !== "idle") {
         return <HoloTVWidgetSkeleton className={className} />;

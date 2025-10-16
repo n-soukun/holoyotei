@@ -1,7 +1,7 @@
 import { prisma } from "~/lib/prisma";
 import { sessionStorage } from "~/modules/sessions.server";
 import type { Route } from "./+types/api.programs.recommended";
-import { ProgramWithTalent } from "~/atoms/holotv.atom";
+import type { ProgramWithTalent } from "../hooks/useHoloTV";
 
 export async function loader({ request }: Route.LoaderArgs) {
     // 現在放送中の番組を取得
