@@ -38,7 +38,7 @@ export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type, 
         // 外部JSを読み込んで広告リストを実際に表示
         const tag = document.createElement("script");
         tag.src = "https://adm.shinobi.jp/st/t.js";
-        tag.nonce = `nonce-${nonce}`;
+        tag.nonce = nonce ?? "no-nonce";
         tag.async = true;
         document.body.appendChild(tag);
         // アンマウント時にJSタグと広告情報を削除
@@ -109,7 +109,7 @@ export const AdmaxAD: React.FC<AdmaxADProps> = ({ admaxId, width, height, type, 
 
     return (
         <div
-            nonce={"nonce-" + nonce}
+            nonce={nonce}
             ref={containerRef}
             id={tagId}
             className="admax-ads"

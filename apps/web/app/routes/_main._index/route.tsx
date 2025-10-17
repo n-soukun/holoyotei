@@ -188,8 +188,6 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export default function Index({ loaderData }: Route.ComponentProps) {
-    // const holoTvProgram = useAtomValue(holoTvProgramAtom);
-    const holoTvProgram = null;
     const setTopic = useSetAtom(topicAtom);
     const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
     const revalidator = useRevalidator();
