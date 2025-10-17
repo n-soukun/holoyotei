@@ -209,7 +209,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
                 </div>
                 <div className=" lg:p-0 px-4">
-                    {isMobile({ tablet: true }) ? (
+                    {/*{isMobile({ tablet: true }) ? (
                         <SPOnly>
                             <div className=" mb-4 flex justify-center">
                                 <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
@@ -237,7 +237,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                                 </div>
                             </div>
                         </SPOnly>
-                    )}
+                    )}*/}
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
                         <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
                     </Suspense>
