@@ -64,7 +64,15 @@ app.use((req, res, next) => {
 app.use(
     "/ads",
     helmet({
-        contentSecurityPolicy: false, // 完全無効化
+        contentSecurityPolicy: {
+            useDefaults: false,
+            directives: {
+                "default-src": ["*"],
+                "script-src": ["*", "'unsafe-inline'", "'unsafe-eval'", "data:", "blob:"],
+                "img-src": ["*", "data:"],
+                "style-src": ["*", "'unsafe-inline'"],
+            },
+        },
     })
 );
 
