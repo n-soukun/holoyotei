@@ -32,6 +32,7 @@ app.use(
                     "'unsafe-inline'", // 広告タグはほぼ必須
                     "'unsafe-eval'", // 広告や外部ウィジェットが eval を使う場合あり
                     "https:",
+                    "https://pb.shinobi.jp",
                 ],
                 imgSrc: [
                     "'self'",
