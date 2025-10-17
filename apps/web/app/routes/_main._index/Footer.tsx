@@ -10,7 +10,7 @@ export const Footer = ({ nonce, className, ...props }: FooterProps) => {
     return (
         <div className={className} {...props}>
             <div className="flex justify-center">
-                <div className="flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-slate-900">
+                <div className="flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-zinc-900">
                     {/*<AdmaxAD
                         nonce={nonce}
                         admaxId="70bfbb606ae14226207ec3b03674218d"
