@@ -19,6 +19,9 @@ app.use((req, res, next) => {
 //contentSecurityPolicyに設定
 app.use(
     helmet({
+        frameguard: {
+            action: "sameorigin",
+        },
         contentSecurityPolicy: {
             directives: {
                 defaultSrc: ["'self'"],
@@ -43,6 +46,9 @@ app.use(
                 frameSrc: ["'self'", "https:"],
                 connectSrc: ["'self'", "https:"],
             },
+        },
+        referrerPolicy: {
+            policy: "strict-origin-when-cross-origin",
         },
     })
 );
