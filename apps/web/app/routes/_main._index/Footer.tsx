@@ -15,7 +15,7 @@ export const Footer = ({ nonce, className, ...props }: FooterProps) => {
                         src="/ads/pc-300x250.html"
                         width="300"
                         height="250"
-                        style={{ border: "none" }}
+                        className=" border-none"
                         title="ads"
                     ></iframe>
                 </div>

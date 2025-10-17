@@ -24,6 +24,7 @@ import { getTotalLiveViewers } from "./services/getTotalLiveViewers";
 import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18next";
 import { restoreSession } from "./modules/refreshToken.server";
 import { HoloTVProvider } from "./hooks/useHoloTV";
+import { NonceProvider } from "./hooks/useNonce";
 
 export const middleware = [i18nextMiddleware];
 
@@ -95,7 +96,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function AppWithProviders() {
     const { t } = useTranslation();
-    const { locale, theme, user } = useLoaderData<typeof loader>();
+    const { locale, theme, user, nonce } = useLoaderData<typeof loader>();
     // Service Worker 登録処理
     useServiceWorker(user !== null);
 
@@ -113,11 +114,13 @@ export default function AppWithProviders() {
 
     useChangeLanguage(locale);
     return (
-        <ThemeProvider specifiedTheme={theme} themeAction="/api/themes">
-            <HoloTVProvider>
-                <App />
-            </HoloTVProvider>
-        </ThemeProvider>
+        <NonceProvider value={nonce}>
+            <ThemeProvider specifiedTheme={theme} themeAction="/api/themes">
+                <HoloTVProvider>
+                    <App />
+                </HoloTVProvider>
+            </ThemeProvider>
+        </NonceProvider>
     );
 }
 

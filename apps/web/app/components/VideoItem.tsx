@@ -25,6 +25,7 @@ import { MiniSpinner } from "./MiniSpinner";
 import { TalentHoverCard } from "./TalentHoverCard";
 
 import { useHoloTV } from "~/hooks/useHoloTV";
+import { useNonce } from "~/hooks/useNonce";
 
 export interface BaseVideoItemProps {
     id: number;
@@ -56,6 +57,7 @@ export interface NoticeButtonProps {
 }
 
 export const NoticeButton = (props: NoticeButtonProps) => {
+    const nonce = useNonce();
     const { t } = useTranslation();
     const { status, setSubscription, reset } = useWebPushSubscriber(props.topicId);
     const noticeButtonRef = useRef<HTMLButtonElement>(null);
@@ -128,6 +130,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
             <div
                 ref={textRef}
                 className=" text-nowrap text-xs font-normal overflow-hidden transition-all duration-100 ease-in-out"
+                nonce={nonce}
                 style={{
                     width: textSize !== null ? (noticeButtonHover ? `${textSize}px` : "0px") : "fit-content",
                 }}
@@ -136,8 +139,8 @@ export const NoticeButton = (props: NoticeButtonProps) => {
                     {reqStatus === "error"
                         ? t("error.word")
                         : subStatus === "subscribed"
-                        ? t("video_info.notification_subscribed")
-                        : t("video_info.subscribe_notification")}
+                          ? t("video_info.notification_subscribed")
+                          : t("video_info.subscribe_notification")}
                 </span>
             </div>
         </button>
@@ -538,15 +541,15 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                                               value: getFormattedDate(props.actualStartTime!, "relative"),
                                           })
                                     : isScheduled
-                                    ? t("video_info.scheduled_at", {
-                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                      })
-                                    : t("video_info.ended_stream", {
-                                          value: getFormattedDate(
-                                              props.actualEndTime ?? props.scheduledStartTime,
-                                              "relative"
-                                          ),
-                                      })}
+                                      ? t("video_info.scheduled_at", {
+                                            full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                        })
+                                      : t("video_info.ended_stream", {
+                                            value: getFormattedDate(
+                                                props.actualEndTime ?? props.scheduledStartTime,
+                                                "relative"
+                                            ),
+                                        })}
                             </div>
                         </div>
                     </div>

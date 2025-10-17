@@ -8,7 +8,7 @@ import { getRecommendedTalents } from "~/services/getRecomendedTalents";
 import { getTotalLiveViewers } from "~/services/getTotalLiveViewers";
 import { sessionStorage } from "~/modules/sessions.server";
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
     const cookie = request.headers.get("Cookie");
     const session = await sessionStorage.getSession(cookie);
 

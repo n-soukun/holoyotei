@@ -33,11 +33,12 @@ export interface TalentItemProps {
     icon: string;
     status: TalentStatus;
     url: string;
+    nonce?: string;
     isEditing?: boolean;
     onDeleted?: () => void;
 }
 
-export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted }: TalentItemProps) => {
+export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted, nonce }: TalentItemProps) => {
     const { setPlaying } = useHoloTV();
     const ref = useRef<HTMLDivElement>(null);
     const anchorRef = useRef<HTMLAnchorElement>(null);
@@ -117,14 +118,14 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                               "group-focus-visible:shadow-md group-focus-visible:shadow-red-100 dark:group-focus-visible:shadow-red-900 ",
                           ]
                         : status === "online"
-                        ? [
-                              "hover:shadow-md hover:shadow-green-100 dark:hover:shadow-green-900",
-                              "group-focus-visible:shadow-md group-focus-visible:shadow-green-100 dark:group-focus-visible:shadow-green-900",
-                          ]
-                        : [
-                              "hover:shadow-md hover:shadow-sky-100 dark:hover:shadow-sky-900",
-                              "group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 dark:group-focus-visible:shadow-sky-900",
-                          ]
+                          ? [
+                                "hover:shadow-md hover:shadow-green-100 dark:hover:shadow-green-900",
+                                "group-focus-visible:shadow-md group-focus-visible:shadow-green-100 dark:group-focus-visible:shadow-green-900",
+                            ]
+                          : [
+                                "hover:shadow-md hover:shadow-sky-100 dark:hover:shadow-sky-900",
+                                "group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 dark:group-focus-visible:shadow-sky-900",
+                            ]
                 )}
             >
                 {isEditing && (

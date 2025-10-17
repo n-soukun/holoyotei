@@ -4,6 +4,7 @@ import { DndContext, closestCenter, useSensors, MouseSensor, useSensor, TouchSen
 import { arrayMove, SortableContext, useSortable } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
+import { useNonce } from "~/hooks/useNonce";
 
 export interface SortableItemProps {
     className?: string;
@@ -12,6 +13,7 @@ export interface SortableItemProps {
 }
 
 export const SortableItem = ({ item, className, itemClass }: SortableItemProps) => {
+    const nonce = useNonce();
     const { isDragging, setActivatorNodeRef, attributes, listeners, setNodeRef, transform, transition } = useSortable({
         id: item.id,
     });
@@ -19,6 +21,7 @@ export const SortableItem = ({ item, className, itemClass }: SortableItemProps) 
         <div
             ref={setNodeRef}
             className={clsx(" relative", className, isDragging ? "z-50" : "z-0")}
+            nonce={nonce}
             style={{
                 touchAction: "none",
                 transform: CSS.Transform.toString(transform),
@@ -28,6 +31,7 @@ export const SortableItem = ({ item, className, itemClass }: SortableItemProps) 
             <div
                 ref={setActivatorNodeRef}
                 className={clsx("mdi mdi-drag", itemClass)}
+                nonce={nonce}
                 style={{
                     cursor: isDragging ? "grabbing" : "grab",
                 }}

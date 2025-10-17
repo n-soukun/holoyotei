@@ -16,6 +16,10 @@ app.use((req, res, next) => {
     next();
 });
 
+const yt3 = "https://yt3.ggpht.com"; // YouTube Channel Icons
+const ytimg = "https://i.ytimg.com"; // YouTube Thumbnail Images
+const lh3 = "https://lh3.googleusercontent.com"; // Google Profile Images
+
 //contentSecurityPolicyに設定
 app.use(
     helmet({
@@ -29,23 +33,12 @@ app.use(
                 scriptSrc: [
                     "'self'",
                     (req, res) => `'nonce-${res.locals.nonce}'`, // ここで nonce を記載
-                    "'unsafe-inline'", // 広告タグはほぼ必須
-                    "'unsafe-eval'", // 広告や外部ウィジェットが eval を使う場合あり
-                    "https:",
-                    "https://pb.shinobi.jp",
+                    "https://www.youtube.com",
                 ],
-                imgSrc: [
-                    "'self'",
-                    "data:",
-                    "https:", // 広告画像なども含め広めに許可
-                ],
-                styleSrc: [
-                    "'self'",
-                    "'unsafe-inline'", // 広告のインラインスタイル対応
-                    "https:",
-                ],
-                frameSrc: ["'self'", "https:"],
-                connectSrc: ["'self'", "https:"],
+                imgSrc: ["'self'", "data:", lh3, yt3, ytimg, "https:"],
+                styleSrc: ["'self'", "'unsafe-inline'", (req, res) => `'nonce-${res.locals.nonce}'`, "https:"],
+                frameSrc: ["'self'", "https://www.youtube.com"],
+                connectSrc: ["'self'", "https://www.youtube.com"],
             },
         },
         referrerPolicy: {
@@ -67,6 +60,13 @@ app.use((req, res, next) => {
     );
     next();
 });
+
+app.use(
+    "/ads",
+    helmet({
+        contentSecurityPolicy: false, // 完全無効化
+    })
+);
 
 app.use(express.static("build/client"));
 

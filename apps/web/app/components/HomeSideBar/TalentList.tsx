@@ -46,10 +46,10 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
                                 talent.isLive
                                     ? talent.programTitle || ""
                                     : talent.scheduledAt
-                                    ? t("video_info.scheduled_stream", {
-                                          value: formateDate(new Date(talent.scheduledAt), "short"),
-                                      })
-                                    : undefined
+                                      ? t("video_info.scheduled_stream", {
+                                            value: formateDate(new Date(talent.scheduledAt), "short"),
+                                        })
+                                      : undefined
                             }
                             status={talent.isLive ? "live" : "offline"}
                             url={talent.url}

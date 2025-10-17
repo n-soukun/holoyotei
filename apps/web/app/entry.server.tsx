@@ -10,6 +10,7 @@ import { renderToPipeableStream } from "react-dom/server";
 import { I18nextProvider } from "react-i18next";
 import { PassThrough } from "node:stream";
 import { getInstance } from "./middlewares/i18next";
+import { NonceProvider } from "./hooks/useNonce";
 
 const ABORT_DELAY = 5000;
 
