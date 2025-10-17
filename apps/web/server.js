@@ -71,6 +71,7 @@ app.use(
                 "script-src": ["*", "'unsafe-inline'", "'unsafe-eval'", "data:", "blob:"],
                 "img-src": ["*", "data:"],
                 "style-src": ["*", "'unsafe-inline'"],
+                "frame-src": ["*"],
             },
         },
     })
