@@ -35,7 +35,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}
