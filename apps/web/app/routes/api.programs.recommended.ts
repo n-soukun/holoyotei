@@ -125,6 +125,20 @@ export async function loader({ request }: Route.LoaderArgs) {
         });
     }
 
+    if (recomendProgram === null) {
+        // 一番早く配信が始まる番組を推薦
+        recomendProgram = await prisma.program.findFirst({
+            where: {
+                status: { in: [0, 1] },
+                NOT: {
+                    id: omitProgramIds ? { in: omitProgramIds } : undefined,
+                },
+            },
+            select: programSelect,
+            orderBy: [{ scheduledStartTime: "asc" }],
+        });
+    }
+
     return {
         program: recomendProgram,
         isFavorite,

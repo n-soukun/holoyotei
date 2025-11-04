@@ -77,8 +77,8 @@ const NoticeButton = (props: NoticeButtonProps) => {
                 {reqStatus === "error"
                     ? t("error.word")
                     : subStatus === "subscribed"
-                      ? t("video_info.notification_subscribed")
-                      : t("video_info.subscribe_notification")}
+                    ? t("video_info.notification_subscribed")
+                    : t("video_info.subscribe_notification")}
             </div>
         </button>
     );
@@ -150,12 +150,12 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                     </div>
                     <div className="flex items-center space-x-4">
                         <div>
-                            {program.scheduledStartTime.getTime() - now.getTime() < 60_000 ? (
+                            {new Date(program.scheduledStartTime).getTime() - now.getTime() < 60_000 ? (
                                 <span className=" text-sm">まもなく配信開始</span>
                             ) : (
                                 <>
                                     <span className=" font-semibold">
-                                        <DateText date={program.scheduledStartTime} type="relative" />
+                                        <DateText date={new Date(program.scheduledStartTime)} type="relative" />
                                     </span>
                                     <span className=" text-sm">に配信予定</span>
                                 </>
