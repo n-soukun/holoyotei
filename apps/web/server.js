@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { createRequestHandler } from "@react-router/express";
+import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { randomBytes } from "crypto";
@@ -46,6 +47,20 @@ app.use(
         },
     })
 );
+
+// public/staticを他ドメインから読み込めるように設定
+app.use(
+    "/static",
+    // ヘッダーを上書きして他ドメインから読み込めるように
+    (req, res, next) => {
+        res.removeHeader("Cross-Origin-Resource-Policy");
+        res.removeHeader("Cross-Origin-Embedder-Policy");
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+        next();
+    },
+    express.static(path.join(process.cwd(), "public/static"))
+);
+app.use("/static", cors(), express.static("public/static"));
 
 // サービスワーカーファイルにはCSPを適用しない
 app.use("/sw.js", (req, res, next) => {
