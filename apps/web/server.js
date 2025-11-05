@@ -57,10 +57,9 @@ app.use(
         res.removeHeader("Cross-Origin-Embedder-Policy");
         res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
         next();
-    },
-    express.static(path.join(process.cwd(), "public/static"))
+    }
 );
-app.use("/static", cors(), express.static("public/static"));
+app.use("/static", cors());
 
 // サービスワーカーファイルにはCSPを適用しない
 app.use("/sw.js", (req, res, next) => {
