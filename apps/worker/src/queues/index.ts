@@ -1,5 +1,6 @@
 import { Queue, Worker } from "bullmq";
 
+import { deleteOldProgramsQueue, deleteOldProgramsWorker } from "./deleteOldPrograms.js";
 import { everyHourQueue, everyHourWorker } from "./everyHour.js";
 import { everyMinutesQueue, everyMinutesWorker } from "./everyMinutes.js";
 import { fetchHololiveMembersQueue, fetchHololiveMembersWorker } from "./fetchHololiveMembers.js";
@@ -14,6 +15,7 @@ import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./syncTalentsInfo.j
 import { updateSubscribesQueue, updateSubscribesWorker } from "./updateSubscribes.js";
 
 export const queues: Queue[] = [
+    deleteOldProgramsQueue,
     fetchHololiveMembersQueue,
     fetchYouTubeChannelFeedQueue,
     fetchYouTubeChannelInfoQueue,
@@ -29,6 +31,7 @@ export const queues: Queue[] = [
 ];
 
 export const workers: Worker[] = [
+    deleteOldProgramsWorker,
     fetchHololiveMembersWorker,
     fetchYouTubeChannelFeedWorker,
     fetchYouTubeVideoInfoWorker,

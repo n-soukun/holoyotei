@@ -3,6 +3,7 @@ import { workers } from "./queues/index.js";
 import { everyHourQueue } from "./queues/everyHour.js";
 import { everyMinutesQueue } from "./queues/everyMinutes.js";
 import { updateSubscribesQueue } from "./queues/updateSubscribes.js";
+import { deleteOldProgramsQueue } from "./queues/deleteOldPrograms.js";
 
 const log: Logger<ILogObj> = new Logger({
     name: "worker",
@@ -33,6 +34,9 @@ async function startEveryJob() {
 
     // 1日ごとに実行
     await updateSubscribesQueue.upsertJobScheduler("every-day-update-subscribes", {
+        pattern: "0 0 0 * * *",
+    });
+    await deleteOldProgramsQueue.upsertJobScheduler("every-day-delete-old-programs", {
         pattern: "0 0 0 * * *",
     });
 }
