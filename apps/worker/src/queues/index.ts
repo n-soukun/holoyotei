@@ -4,9 +4,11 @@ import { deleteOldProgramsQueue, deleteOldProgramsWorker } from "./deleteOldProg
 import { everyHourQueue, everyHourWorker } from "./everyHour.js";
 import { everyMinutesQueue, everyMinutesWorker } from "./everyMinutes.js";
 import { fetchHololiveMembersQueue, fetchHololiveMembersWorker } from "./fetchHololiveMembers.js";
+import { fetchTwitchStreamsQueue, fetchTwitchStreamsWorker } from "./fetchTwitchStreams.js";
 import { fetchYouTubeChannelFeedQueue, fetchYouTubeChannelFeedWorker } from "./fetchYouTubeChannelFeed.js";
 import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoWorker } from "./fetchYouTubeChannelInfo.js";
 import { fetchYouTubeVideoInfoQueue, fetchYouTubeVideoInfoWorker } from "./fetchYouTubeVideoInfo.js";
+import { registTwitchChannelQueue, registTwitchChannelWorker } from "./registTwitchChannel.js";
 import { sendNotificationsQueue, sendNotificationsWorker } from "./sendNotifications.js";
 import { subscribeYouTubeChannelFeedQueue, subscribeYouTubeChannelFeedWorker } from "./subscribeYouTubeChannelFeed.js";
 import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./syncLiveSchedule.js";
@@ -17,6 +19,7 @@ import { updateSubscribesQueue, updateSubscribesWorker } from "./updateSubscribe
 export const queues: Queue[] = [
     deleteOldProgramsQueue,
     fetchHololiveMembersQueue,
+    fetchTwitchStreamsQueue,
     fetchYouTubeChannelFeedQueue,
     fetchYouTubeChannelInfoQueue,
     fetchYouTubeVideoInfoQueue,
@@ -28,11 +31,13 @@ export const queues: Queue[] = [
     everyHourQueue,
     everyMinutesQueue,
     sendNotificationsQueue,
+    registTwitchChannelQueue,
 ];
 
 export const workers: Worker[] = [
     deleteOldProgramsWorker,
     fetchHololiveMembersWorker,
+    fetchTwitchStreamsWorker,
     fetchYouTubeChannelFeedWorker,
     fetchYouTubeVideoInfoWorker,
     fetchYouTubeChannelInfoWorker,
@@ -44,4 +49,5 @@ export const workers: Worker[] = [
     everyHourWorker,
     everyMinutesWorker,
     sendNotificationsWorker,
+    registTwitchChannelWorker,
 ];

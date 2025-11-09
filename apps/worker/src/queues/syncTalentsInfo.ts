@@ -19,7 +19,11 @@ export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
 export const syncTalentsInfoWorker = new Worker(
     "syncTalentsInfo",
     async (_) => {
-        const channels = await prisma.youTubeChannel.findMany();
+        const channels = await prisma.youTubeChannel.findMany({
+            where: {
+                platform: "YouTube",
+            },
+        });
 
         const jobList = [];
         const chankSize = 50;
@@ -49,8 +53,8 @@ export const syncTalentsInfoWorker = new Worker(
         for (const talent of talents) {
             // 一番登録者が多いチャンネルを代表にする
             const mainChannel = talent.ytChannels.reduce((prev, current) => {
-                return (prev.subscriberCount ?? 0) > (current.subscriberCount ?? 0) ? prev : current;
-            });
+                return (prev?.subscriberCount ?? 0) > (current.subscriberCount ?? 0) ? prev : current;
+            }, talent.ytChannels[0]);
             if (!mainChannel) {
                 continue;
             }

@@ -18,15 +18,17 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
 
     const TabItems = [{ title: t("tab_text.recomend_programs"), key: "recommended" }];
 
-    if (holoTvProgram && holoTvProgram.status === 1) {
+    let showChatTab = false;
+    if (holoTvProgram && holoTvProgram.status === 1 && holoTvProgram.platform === "YouTube") {
+        showChatTab = true;
         TabItems.push({ title: t("tab_text.show_chat"), key: "chat" });
     }
 
     return (
         <div className="flex flex-col max-w-[480px]">
             <TabList tabs={TabItems} activeTabKey={activeTab} onTabClick={setActiveTab} className=" mb-4" />
-            {activeTab === "chat" && holoTvProgram && holoTvProgram.status === 1 ? (
-                <ChatWidget videoId={holoTvProgram.videoId} className=" grow" />
+            {activeTab === "chat" && showChatTab ? (
+                <ChatWidget videoId={holoTvProgram!.videoId} className=" grow" />
             ) : (
                 <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
                     {programs.slice(0, 3).map((program, i) => (

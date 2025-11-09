@@ -2,6 +2,7 @@ import { prisma } from "~/lib/prisma";
 import { sessionStorage } from "~/modules/sessions.server";
 import type { Route } from "./+types/api.programs.recommended";
 import type { ProgramWithTalent } from "../hooks/useHoloTV";
+import { platform } from "os";
 
 export async function loader({ request }: Route.LoaderArgs) {
     // 現在放送中の番組を取得
@@ -33,6 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
                 youtubeChannelUrl: true,
             },
         },
+        platform: true,
     };
 
     let recomendProgram: ProgramWithTalent | null = null;

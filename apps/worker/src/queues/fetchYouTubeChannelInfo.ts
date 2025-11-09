@@ -66,7 +66,12 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
             };
 
             await prisma.youTubeChannel.upsert({
-                where: { channelId: channel.id },
+                where: {
+                    platform_channelId: {
+                        platform: "YouTube",
+                        channelId: channel.id,
+                    },
+                },
                 create: createData,
                 update: createData,
             });

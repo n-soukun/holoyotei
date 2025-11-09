@@ -60,6 +60,9 @@ export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
             job.log("Step2 Done");
         } else {
             const channels = await prisma.youTubeChannel.findMany({
+                where: {
+                    platform: "YouTube",
+                },
                 select: {
                     id: true,
                     channelId: true,

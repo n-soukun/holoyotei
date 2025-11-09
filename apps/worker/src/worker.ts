@@ -4,6 +4,7 @@ import { everyHourQueue } from "./queues/everyHour.js";
 import { everyMinutesQueue } from "./queues/everyMinutes.js";
 import { updateSubscribesQueue } from "./queues/updateSubscribes.js";
 import { deleteOldProgramsQueue } from "./queues/deleteOldPrograms.js";
+import { fetchTwitchStreamsQueue } from "./queues/fetchTwitchStreams.js";
 
 const log: Logger<ILogObj> = new Logger({
     name: "worker",
@@ -27,6 +28,12 @@ async function startEveryJob() {
     await everyMinutesQueue.upsertJobScheduler("every-minutes-schedule", {
         pattern: "0 * * * * *",
     });
+
+    //15分ごとに実行
+    await fetchTwitchStreamsQueue.upsertJobScheduler("every-15-minutes-fetch-twitch-streams", {
+        pattern: "0 */15 * * * *",
+    });
+
     // 1時間ごとに実行
     await everyHourQueue.upsertJobScheduler("every-hour-schedule", {
         pattern: "0 0 * * * *",

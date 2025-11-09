@@ -53,6 +53,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                     videoId: {
                         in: deletedItems,
                     },
+                    platform: "YouTube",
                 },
             });
         }
@@ -67,7 +68,12 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             const colaboTalentsHandle = item.snippet?.description?.match(/@\w+/g) ?? [];
             const [channel, colaboChannels] = await prisma.$transaction([
                 prisma.youTubeChannel.findUnique({
-                    where: { channelId: item.snippet!.channelId! },
+                    where: {
+                        platform_channelId: {
+                            channelId: item.snippet!.channelId!,
+                            platform: "YouTube",
+                        },
+                    },
                     include: { talent: true },
                 }),
                 prisma.youTubeChannel.findMany({
@@ -75,6 +81,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                         customUrl: {
                             in: colaboTalentsHandle.map((s) => s.trim().toLocaleLowerCase()),
                         },
+                        platform: "YouTube",
                     },
                     include: { talent: true },
                 }),
@@ -139,11 +146,19 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 },
             };
 
+            if (item.id === undefined || item.id === null) {
+                job.log(`[WARN] 動画IDが不明なためスキップします`);
+                continue;
+            }
+
             // 前のデータを取得してからDBに保存
             const [oldProgram, newProgram] = await prisma.$transaction([
                 prisma.program.findUnique({
                     where: {
-                        videoId: item.id ?? "<unknown>",
+                        platform_videoId: {
+                            platform: "YouTube",
+                            videoId: item.id,
+                        },
                     },
                     select: {
                         status: true,
@@ -151,7 +166,10 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 }),
                 prisma.program.upsert({
                     where: {
-                        videoId: item.id ?? "<unknown>",
+                        platform_videoId: {
+                            platform: "YouTube",
+                            videoId: item.id,
+                        },
                     },
                     create: {
                         ...createData,

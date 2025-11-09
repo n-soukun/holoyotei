@@ -2,6 +2,8 @@ import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
 import { subscribeYouTubeChannelFeedQueue } from "./subscribeYouTubeChannelFeed.js";
+import * as twitch from "@holoyotei/twitch";
+import env from "../env.js";
 
 export interface updateSubscribesJobData {
     maxChannels?: number;
@@ -27,17 +29,23 @@ export const updateSubscribesQueueEvents = new QueueEvents("updateSubscribes", {
 export const updateSubscribesWorker = new Worker<updateSubscribesJobData>(
     "updateSubscribes",
     async (job) => {
-        const channels = await prisma.youTubeChannel.findMany();
+        /*-- YouTubeチャンネルの購読を更新 --*/
+        job.log("YouTubeチャンネルを取得中...");
+        const channels = await prisma.youTubeChannel.findMany({
+            where: {
+                platform: "YouTube",
+            },
+        });
 
         // for debug
         if (job.data.maxChannels) {
             channels.splice(job.data.maxChannels);
         }
 
-        job.log(`Find ${channels.length} channels`);
+        job.log(`${channels.length}件のチャンネルを取得しました。`);
 
         // PubSubHubBub に登録
-        job.log("Subscribe channels...");
+        job.log("チャンネルを購読キューに追加中...");
         await Promise.all(
             channels.map((channel, i) =>
                 subscribeYouTubeChannelFeedQueue.add(
@@ -49,8 +57,75 @@ export const updateSubscribesWorker = new Worker<updateSubscribesJobData>(
                 )
             )
         );
+        job.log("チャンネルの購読キューへの追加が完了しました。");
 
-        job.log("Finish");
+        /*--- Twitchチャンネルの購読を更新 ---*/
+        job.log("Twitchチャンネルを取得中...");
+        const twitchChannels = await prisma.youTubeChannel.findMany({
+            where: {
+                platform: "Twitch",
+            },
+        });
+
+        job.log(`${twitchChannels.length}件のTwitchチャンネルを取得しました。`);
+
+        // 既存の購読を取得
+        let twitchSubscriptions: twitch.GetEventSubSubscriptionsResponse["data"] = [];
+        let subscriptionsRes = await twitch.getEventSubSubscriptions();
+        if (subscriptionsRes.total > subscriptionsRes.data.length) {
+            twitchSubscriptions = [...subscriptionsRes.data];
+            while (subscriptionsRes.pagination.cursor) {
+                subscriptionsRes = await twitch.getEventSubSubscriptions({
+                    after: subscriptionsRes.pagination.cursor,
+                });
+                twitchSubscriptions.push(...subscriptionsRes.data);
+            }
+        }
+
+        job.log(`既存のTwitch購読を${twitchSubscriptions.length}件取得しました。`);
+
+        // Twitchチャンネルごとに購読を確認・更新
+        for (const channel of twitchChannels) {
+            const hasOnlineSubscription = twitchSubscriptions.some((sub) => {
+                return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.online";
+            });
+            if (!hasOnlineSubscription) {
+                job.log(`チャンネルID ${channel.channelId} のオンライン購読が存在しません。新規購読を作成します。`);
+                await twitch.createEventSubSubscription({
+                    type: "stream.online",
+                    version: "1",
+                    condition: {
+                        broadcaster_user_id: channel.channelId,
+                    },
+                    transport: {
+                        method: "webhook",
+                        callback: `https://${env.API_HOST}/callback/eventsub`,
+                        secret: env.TWITCH_EVENTSUB_SECRET,
+                    },
+                });
+                job.log(`チャンネルID ${channel.channelId} のオンライン購読を作成しました。`);
+            }
+
+            const hasOfflineSubscription = twitchSubscriptions.some((sub) => {
+                return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.offline";
+            });
+            if (!hasOfflineSubscription) {
+                job.log(`チャンネルID ${channel.channelId} のオフライン購読が存在しません。新規購読を作成します。`);
+                await twitch.createEventSubSubscription({
+                    type: "stream.offline",
+                    version: "1",
+                    condition: {
+                        broadcaster_user_id: channel.channelId,
+                    },
+                    transport: {
+                        method: "webhook",
+                        callback: `https://${env.API_HOST}/callback/eventsub`,
+                        secret: env.TWITCH_EVENTSUB_SECRET,
+                    },
+                });
+                job.log(`チャンネルID ${channel.channelId} のオフライン購読を作成しました。`);
+            }
+        }
     },
     {
         connection,
