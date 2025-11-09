@@ -50,6 +50,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                             viewers={program.concurrentViewers || program.viewCount || 0}
                             duration={program.duration ?? undefined}
+                            isEmbeddable={program.isEmbeddable}
                             topicId={program.topicId}
                         />
                     ))}

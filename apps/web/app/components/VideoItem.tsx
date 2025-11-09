@@ -40,6 +40,7 @@ export interface BaseVideoItemProps {
     actualEndTime: Date | null;
     viewers?: number;
     duration?: number;
+    isEmbeddable?: boolean;
     className?: string;
     lineClamp?: "1" | "2";
     url: string;
@@ -219,6 +220,7 @@ export interface ThumbnailProps {
     isLive?: boolean;
     isScheduled?: boolean;
     duration?: number;
+    isEmbeddable?: boolean;
     className?: string;
     topicId?: string | null;
 }
@@ -232,12 +234,12 @@ export const Thumbnail = (props: ThumbnailProps) => {
     return (
         <div ref={ref} className=" group">
             <div className={clsx("relative aspect-video rounded-lg overflow-hidden", props.className)}>
-                {props.isScheduled ? (
-                    <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
-                ) : (
+                {!props.isScheduled && props.isEmbeddable ? (
                     <Preview url={props.url}>
                         <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
                     </Preview>
+                ) : (
+                    <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
                 )}
                 <div
                     className={clsx(
@@ -299,7 +301,7 @@ interface VideoDropdownProps {
     url: string;
     topicId?: string | null;
     notifyShow: boolean;
-    isLive: boolean;
+    isEmbeddable?: boolean;
 }
 
 const VideoDropdown = (props: VideoDropdownProps) => {
@@ -363,7 +365,7 @@ const VideoDropdown = (props: VideoDropdownProps) => {
                         )}
                     </DropdownMenuItem>
                 )}
-                {props.isLive && (
+                {props.isEmbeddable && (
                     <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickHoloTv}>
                         <IoPlay />
                         ホロTVで再生する
@@ -407,6 +409,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                 isLive={isLive}
                 isScheduled={isScheduled}
                 duration={props.duration}
+                isEmbeddable={props.isEmbeddable}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2 w-full">
@@ -423,7 +426,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                     </div>
                     <VideoDropdown
                         programId={props.id}
-                        isLive={isLive}
+                        isEmbeddable={isLive && props.isEmbeddable}
                         notifyShow={isScheduled}
                         url={props.url}
                         topicId={props.topicId}
@@ -518,6 +521,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 isLive={isLive}
                 isScheduled={isScheduled}
                 duration={props.duration}
+                isEmbeddable={props.isEmbeddable}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2">
@@ -555,7 +559,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                     </div>
                     <VideoDropdown
                         programId={props.id}
-                        isLive={isLive}
+                        isEmbeddable={isLive && props.isEmbeddable}
                         notifyShow={isScheduled}
                         url={props.url}
                         topicId={props.topicId}

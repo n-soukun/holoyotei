@@ -29,6 +29,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
                 },
             },
             platform: true,
+            isEmbeddable: true,
         },
     });
 

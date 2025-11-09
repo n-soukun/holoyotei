@@ -44,6 +44,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                             actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                             viewers={program.concurrentViewers || program.viewCount || 0}
                             duration={program.duration ?? undefined}
+                            isEmbeddable={program.isEmbeddable}
                             topicId={program.topicId}
                         />
                     ))}

@@ -6,7 +6,16 @@ import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id"
 import { LoaderData as ProgramsStatusLoaderData } from "~/routes/api.programs.$id.status";
 import { LoaderData as RecomendProgramLoaderData } from "~/routes/api.programs.recommended";
 
-type ProgramPickKeys = "id" | "videoId" | "title" | "status" | "url" | "scheduledStartTime" | "topicId" | "platform";
+type ProgramPickKeys =
+    | "id"
+    | "videoId"
+    | "title"
+    | "status"
+    | "url"
+    | "scheduledStartTime"
+    | "topicId"
+    | "platform"
+    | "isEmbeddable";
 type TalentPickKeys = "id" | "nameJp" | "nameEn" | "icon" | "youtubeChannelUrl";
 
 export type ProgramWithTalent = Pick<Program, ProgramPickKeys> & {

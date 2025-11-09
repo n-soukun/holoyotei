@@ -35,7 +35,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
 
         // YouTubeDataAPIから動画一覧を取得
         const response = await youtubeClient.videos.list({
-            part: ["snippet", "statistics", "id", "liveStreamingDetails", "contentDetails"],
+            part: ["snippet", "statistics", "status", "id", "liveStreamingDetails", "contentDetails"],
             id: job.data.videoIdList,
         });
         const videoList = response.data.items;
@@ -140,6 +140,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 actualEndTime: nullableDate(item.liveStreamingDetails?.actualEndTime),
                 concurrentViewers: nullableNumber(item.liveStreamingDetails?.concurrentViewers),
                 viewCount: nullableNumber(item.statistics?.viewCount),
+                isEmbeddable: item.status?.embeddable ?? true,
                 duration: duration,
                 talent: {
                     connect: { id: talent.id },
@@ -191,7 +192,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
 
             //-- トピックの作成 --//
             if (!oldProgram) {
-                const topicName = "program-" + newProgram.id;
+                const topicName = "program-YouTube_" + newProgram.id;
                 await prisma.webPushTopic.create({
                     data: {
                         topic: topicName,

@@ -34,7 +34,7 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
                         thumbnail={program.thumbnail}
                         talentId={program.talent?.id || 0}
                         talentName={
-                            i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                            i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
                         }
                         talentIcon={program.talent?.icon ?? ""}
                         youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -43,6 +43,7 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
                         actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                         viewers={program.concurrentViewers || program.viewCount || 0}
                         duration={program.duration ?? undefined}
+                        isEmbeddable={program.isEmbeddable}
                         topicId={program.topicId}
                     />
                 ))}

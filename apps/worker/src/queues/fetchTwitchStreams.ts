@@ -76,10 +76,10 @@ export const fetchTwitchStreamsWorker = new Worker(
                         topic: {
                             connectOrCreate: {
                                 where: {
-                                    topic: `program-tw_${stream.id}`,
+                                    topic: `program-Twitch_${stream.id}`,
                                 },
                                 create: {
-                                    topic: `program-tw_${stream.id}`,
+                                    topic: `program-Twitch_${stream.id}`,
                                 },
                             },
                         },
@@ -115,6 +115,7 @@ export const fetchTwitchStreamsWorker = new Worker(
                     status: 2, // 終了
                     actualEndTime: new Date(),
                     duration: Math.floor((Date.now() - (program.actualStartTime?.getTime() || Date.now())) / 1000),
+                    isEmbeddable: false,
                 },
             });
         }
