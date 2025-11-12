@@ -12,7 +12,7 @@ import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 import { useHoloTV } from "~/hooks/useHoloTV";
 
-function getMessage(talent: TalentData, t: TFunction): string | undefined {
+function createMessage(talent: TalentData, t: TFunction): string | undefined {
     let message;
     if (talent.isLive) {
         message = talent.programTitle ?? "";
@@ -175,7 +175,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
                                     id={talent.id}
                                     name={isJP ? talent.nameJp : talent.nameEn}
                                     icon={talent.icon}
-                                    message={getMessage(talent, t)}
+                                    message={createMessage(talent, t)}
                                     status={talent.isLive ? "live" : talent.colabo?.isLive ? "online" : "offline"}
                                     url={talent.url}
                                 />

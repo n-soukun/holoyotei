@@ -144,8 +144,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                             <div
                                 className={clsx(
                                     "absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full",
-                                    "bg-red-500 border-2 border-white",
-                                    "dark:border-zinc-900"
+                                    "bg-red-500 border-2 border-card"
                                 )}
                             ></div>
                         )}
@@ -153,8 +152,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                             <div
                                 className={clsx(
                                     "absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full",
-                                    "bg-green-500 border-2 border-white",
-                                    "dark:border-zinc-900"
+                                    "bg-green-500 border-2 border-card"
                                 )}
                             ></div>
                         )}

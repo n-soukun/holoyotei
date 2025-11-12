@@ -29,6 +29,11 @@ export const updateSubscribesQueueEvents = new QueueEvents("updateSubscribes", {
 export const updateSubscribesWorker = new Worker<updateSubscribesJobData>(
     "updateSubscribes",
     async (job) => {
+        if (env.API_HOST === "localhost") {
+            job.log("ローカルホスト環境のため、購読の更新をスキップします。");
+            return;
+        }
+
         /*-- YouTubeチャンネルの購読を更新 --*/
         job.log("YouTubeチャンネルを取得中...");
         const channels = await prisma.youTubeChannel.findMany({
