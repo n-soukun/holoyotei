@@ -13,7 +13,6 @@ import { hydrateRoot } from "react-dom/client";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { getInitialNamespaces } from "remix-i18next/client";
 import { defaultNS, fallbackLng, supportedLngs } from "./config/i18n";
-import { NonceProvider } from "./hooks/useNonce";
 
 async function main() {
     // eslint-disable-next-line import/no-named-as-default-member
@@ -46,16 +45,13 @@ async function main() {
         });
 
     startTransition(() => {
-        const nonce = (document.querySelector("script[nonce]") as Element & { nonce: string })?.nonce ?? null;
         hydrateRoot(
             document,
-            <NonceProvider value={nonce}>
-                <I18nextProvider i18n={i18next}>
-                    <StrictMode>
-                        <HydratedRouter />
-                    </StrictMode>
-                </I18nextProvider>
-            </NonceProvider>
+            <I18nextProvider i18n={i18next}>
+                <StrictMode>
+                    <HydratedRouter />
+                </StrictMode>
+            </I18nextProvider>
         );
     });
 }

@@ -47,7 +47,7 @@ export const links: LinksFunction = () => [
 export const handle = { i18n: ["translation"] };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-    const nonce = context.nonce;
+    const nonce = context.nonce ?? "";
     const { getTheme } = await themeSessionResolver(request);
     let theme = getTheme();
     let locale = getLocale(context);

@@ -10,7 +10,6 @@ import { renderToPipeableStream } from "react-dom/server";
 import { I18nextProvider } from "react-i18next";
 import { PassThrough } from "node:stream";
 import { getInstance } from "./middlewares/i18next";
-import { NonceProvider } from "./hooks/useNonce";
 
 const ABORT_DELAY = 5000;
 
@@ -34,11 +33,9 @@ export default async function handleRequest(
         let shellRendered = false;
         const nonce = routerContext.nonce;
         const { pipe, abort } = renderToPipeableStream(
-            <NonceProvider value={nonce}>
-                <I18nextProvider i18n={getInstance(routerContext)}>
-                    <ServerRouter context={entryContext} url={request.url} nonce={nonce} />
-                </I18nextProvider>
-            </NonceProvider>,
+            <I18nextProvider i18n={getInstance(routerContext)}>
+                <ServerRouter context={entryContext} url={request.url} nonce={nonce} />
+            </I18nextProvider>,
             {
                 nonce: nonce,
                 onShellReady() {
