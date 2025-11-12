@@ -56,6 +56,13 @@ export const fetchYouTubeChannelFeedWorker = new Worker<
             });
             const parsed = parser.parse(body);
 
+            if (parsed.feed.entry === undefined || Array.isArray(parsed.feed.entry) === false) {
+                return {
+                    channelId: data.channelId,
+                    videoIds: [],
+                };
+            }
+
             const entris = parsed.feed.entry.slice(0, 5); // 最新の5件だけ取得
             const videoIds = entris.map((entry: any) => entry["yt:videoId"]);
 
