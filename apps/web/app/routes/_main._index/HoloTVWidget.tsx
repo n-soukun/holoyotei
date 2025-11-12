@@ -1,4 +1,3 @@
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { MouseEventHandler, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import ReactPlayer from "react-player";
@@ -77,8 +76,8 @@ const NoticeButton = (props: NoticeButtonProps) => {
                 {reqStatus === "error"
                     ? t("error.word")
                     : subStatus === "subscribed"
-                    ? t("video_info.notification_subscribed")
-                    : t("video_info.subscribe_notification")}
+                      ? t("video_info.notification_subscribed")
+                      : t("video_info.subscribe_notification")}
             </div>
         </button>
     );

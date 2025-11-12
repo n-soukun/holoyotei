@@ -34,9 +34,11 @@ export default async function handleRequest(
         let shellRendered = false;
         const nonce = routerContext.nonce;
         const { pipe, abort } = renderToPipeableStream(
-            <I18nextProvider i18n={getInstance(routerContext)}>
-                <ServerRouter context={entryContext} url={request.url} nonce={nonce} />
-            </I18nextProvider>,
+            <NonceProvider value={nonce}>
+                <I18nextProvider i18n={getInstance(routerContext)}>
+                    <ServerRouter context={entryContext} url={request.url} nonce={nonce} />
+                </I18nextProvider>
+            </NonceProvider>,
             {
                 nonce: nonce,
                 onShellReady() {

@@ -46,13 +46,16 @@ async function main() {
         });
 
     startTransition(() => {
+        const nonce = (document.querySelector("script[nonce]") as Element & { nonce: string })?.nonce ?? null;
         hydrateRoot(
             document,
-            <I18nextProvider i18n={i18next}>
-                <StrictMode>
-                    <HydratedRouter />
-                </StrictMode>
-            </I18nextProvider>
+            <NonceProvider value={nonce}>
+                <I18nextProvider i18n={i18next}>
+                    <StrictMode>
+                        <HydratedRouter />
+                    </StrictMode>
+                </I18nextProvider>
+            </NonceProvider>
         );
     });
 }
