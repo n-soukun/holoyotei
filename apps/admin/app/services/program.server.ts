@@ -33,7 +33,11 @@ export async function findProgramById(programId: number) {
 }
 
 export async function deleteProgram(programId: number) {
-  return prisma.program.delete({
+  const program = await prisma.program.delete({
     where: { id: programId },
+  });
+
+  await prisma.webPushTopic.deleteMany({
+    where: { topic: `program-${program.platform}_${programId}` },
   });
 }

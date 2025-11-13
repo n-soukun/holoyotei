@@ -44,7 +44,10 @@ export async function findTalentById(talentId: number) {
 }
 
 export async function deleteTalent(talentId: number) {
-  return prisma.talent.delete({
+  await prisma.talent.delete({
     where: { id: talentId },
+  });
+  await prisma.webPushTopic.deleteMany({
+    where: { topic: `talent-${talentId}` },
   });
 }
