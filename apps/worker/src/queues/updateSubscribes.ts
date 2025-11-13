@@ -131,6 +131,22 @@ export const updateSubscribesWorker = new Worker<updateSubscribesJobData>(
                 job.log(`チャンネルID ${channel.channelId} のオフライン購読を作成しました。`);
             }
         }
+
+        // 不要な購読の削除
+        for (const sub of twitchSubscriptions) {
+            const isChannelInDB = twitchChannels.some(
+                (channel) => channel.channelId === sub.condition.broadcaster_user_id
+            );
+            if (!isChannelInDB) {
+                job.log(
+                    `チャンネルID ${sub.condition.broadcaster_user_id} の購読は不要です。購読ID ${sub.id} を削除します。`
+                );
+                await twitch.deleteEventSubSubscription({
+                    id: sub.id,
+                });
+                job.log(`購読ID ${sub.id} を削除しました。`);
+            }
+        }
     },
     {
         connection,
