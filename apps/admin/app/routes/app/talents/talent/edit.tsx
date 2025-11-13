@@ -26,8 +26,8 @@ export default async function TalentEditPage({
   const defaultValues = {
     nameJp: loaderData.talent.nameJp,
     nameEn: loaderData.talent.nameEn,
-    birthday: loaderData.talent.birthday,
-    debut: loaderData.talent.debut,
+    birthday: loaderData.talent.birthday.toISOString().split("T")[0],
+    debut: loaderData.talent.debut.toISOString().split("T")[0],
     youtubeChannelUrl: loaderData.talent.youtubeChannelUrl ?? undefined,
     isGraduated: loaderData.talent.isGraduated,
     isGroup: loaderData.talent.isGroup,
@@ -81,8 +81,8 @@ export async function action({ params, request }: Route.ActionArgs) {
   const createTalentData: Prisma.TalentUpdateInput = {
     nameJp: talentData.nameJp,
     nameEn: talentData.nameEn,
-    birthday: talentData.birthday,
-    debut: talentData.debut,
+    birthday: new Date(talentData.birthday),
+    debut: new Date(talentData.debut),
     icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url ?? "",
     banner: youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl ?? "",
     youtubeChannelUrl: talentData.youtubeChannelUrl,

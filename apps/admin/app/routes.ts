@@ -11,6 +11,10 @@ export default [
       route("/app/talents/:talentId", "routes/app/talents/talent/layout.tsx", [
         index("routes/app/talents/talent/index.tsx"),
         route(
+          "/app/talents/:talentId/delete",
+          "routes/app/talents/talent/delete.ts"
+        ),
+        route(
           "/app/talents/:talentId/programs",
           "routes/app/talents/talent/programs.tsx"
         ),
@@ -35,7 +39,10 @@ export default [
         ),
       ]),
     ]),
-    route("/app/programs", "routes/app/programs/index.tsx"),
+    route("/app/programs", "routes/app/programs/layout.tsx", [
+      index("routes/app/programs/index.tsx"),
+      route("/app/programs/:programId", "routes/app/programs/program.tsx"),
+    ]),
   ]),
   route("/auth/auth0", "routes/auth/auth0.ts"),
   route("/auth/auth0/callback", "routes/auth/auth0.callback.ts"),

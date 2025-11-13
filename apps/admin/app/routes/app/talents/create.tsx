@@ -1,4 +1,6 @@
-import { redirect } from "react-router";
+import { redirect, useSubmit } from "react-router";
+import type z from "zod";
+
 import type { Prisma } from "@holoyotei/db";
 
 import type { Route } from "./+types/create";
@@ -11,6 +13,18 @@ export const handle = {
 };
 
 export default async function TalentCreatePage() {
+  const submit = useSubmit();
+
+  const handleCreate = async (data: z.infer<typeof formSchema>) => {
+    await submit(
+      { data: JSON.stringify(data) },
+      {
+        method: "post",
+        action: `/app/talents/create`,
+      }
+    );
+  };
+
   return (
     <div>
       <PageHeader
@@ -19,7 +33,7 @@ export default async function TalentCreatePage() {
       />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
-          <TalentForm />
+          <TalentForm onSubmit={handleCreate} />
         </div>
       </div>
     </div>
@@ -30,7 +44,9 @@ export async function action({ request }: Route.ActionArgs) {
   const { fetchYTChannelFromURL } = await import("~/services/youtube.server");
   const { createTalent } = await import("~/services/talents.server");
 
-  const json = await request.json();
+  const formData = await request.formData();
+  const json = JSON.parse(formData.get("data") as string);
+  console.log("Received form data:", json);
   const result = formSchema.safeParse(json);
   if (!result.success) {
     return new Response(JSON.stringify({ errors: result.error.format() }), {
@@ -60,8 +76,8 @@ export async function action({ request }: Route.ActionArgs) {
   const createTalentData: Prisma.TalentCreateInput = {
     nameJp: talentData.nameJp,
     nameEn: talentData.nameEn,
-    birthday: talentData.birthday,
-    debut: talentData.debut,
+    birthday: new Date(talentData.birthday),
+    debut: new Date(talentData.debut),
     icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url ?? "",
     banner: youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl ?? "",
     youtubeChannelUrl: talentData.youtubeChannelUrl,

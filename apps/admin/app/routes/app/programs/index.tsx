@@ -10,10 +10,6 @@ export async function loader() {
   return { programs };
 }
 
-export const handle = {
-  breadcrumb: "プログラム一覧",
-};
-
 export default function TalentsIndexRoute({
   loaderData,
 }: Route.ComponentProps) {

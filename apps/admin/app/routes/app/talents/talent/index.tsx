@@ -97,7 +97,12 @@ export default function TalentPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button variant="destructive">削除</Button>
+              <form
+                method="post"
+                action={`/app/talents/${params.talentId}/delete`}
+              >
+                <Button variant="destructive">削除</Button>
+              </form>
             </CardContent>
           </Card>
         </div>

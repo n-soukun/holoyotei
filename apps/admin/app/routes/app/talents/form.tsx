@@ -17,8 +17,8 @@ import { Switch } from "~/components/ui/switch";
 export const formSchema = z.object({
   nameJp: z.string().min(1, "Name (JP) is required"),
   nameEn: z.string().min(1, "Name (EN) is required"),
-  birthday: z.date(),
-  debut: z.date(),
+  birthday: z.string(),
+  debut: z.string(),
   youtubeChannelUrl: z.url(),
   isGraduated: z.boolean(),
   isGroup: z.boolean(),
@@ -35,8 +35,8 @@ export function TalentForm({
     defaultValues: {
       nameJp: "",
       nameEn: "",
-      birthday: new Date(),
-      debut: new Date(),
+      birthday: new Date().toISOString().split("T")[0],
+      debut: new Date().toISOString().split("T")[0],
       youtubeChannelUrl: "",
       isGraduated: false,
       isGroup: false,
@@ -54,6 +54,7 @@ export function TalentForm({
     <Card>
       <CardContent>
         <form
+          id="create-talent-form"
           onSubmit={(e) => {
             e.preventDefault();
             form.handleSubmit();
@@ -121,11 +122,11 @@ export function TalentForm({
                     <Input
                       id={field.name}
                       name={field.name}
-                      value={field.state.value.toISOString().split("T")[0]}
+                      value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) =>
                         e.target.value
-                          ? field.handleChange(new Date(e.target.value))
+                          ? field.handleChange(e.target.value)
                           : null
                       }
                       aria-invalid={isInvalid}
@@ -150,11 +151,11 @@ export function TalentForm({
                     <Input
                       id={field.name}
                       name={field.name}
-                      value={field.state.value.toISOString().split("T")[0]}
+                      value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) =>
                         e.target.value
-                          ? field.handleChange(new Date(e.target.value))
+                          ? field.handleChange(e.target.value)
                           : null
                       }
                       aria-invalid={isInvalid}
@@ -259,7 +260,7 @@ export function TalentForm({
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             リセット
           </Button>
-          <Button type="submit" form="bug-report-form">
+          <Button type="submit" form="create-talent-form">
             保存
           </Button>
         </Field>

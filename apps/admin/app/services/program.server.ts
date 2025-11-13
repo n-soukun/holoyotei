@@ -25,3 +25,15 @@ export async function findAllPrograms() {
     },
   });
 }
+
+export async function findProgramById(programId: number) {
+  return prisma.program.findUnique({
+    where: { id: programId },
+  });
+}
+
+export async function deleteProgram(programId: number) {
+  return prisma.program.delete({
+    where: { id: programId },
+  });
+}
