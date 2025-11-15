@@ -12,7 +12,7 @@ export const handle = {
   breadcrumb: "タレント新規作成",
 };
 
-export default async function TalentCreatePage() {
+export default function TalentCreatePage() {
   const submit = useSubmit();
 
   const handleCreate = async (data: z.infer<typeof formSchema>) => {

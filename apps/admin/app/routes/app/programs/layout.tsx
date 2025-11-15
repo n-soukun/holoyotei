@@ -4,6 +4,6 @@ export const handle = {
   breadcrumb: "プログラム一覧",
 };
 
-export default async function ProgramLayout() {
+export default function ProgramLayout() {
   return <Outlet />;
 }

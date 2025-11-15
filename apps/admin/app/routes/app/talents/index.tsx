@@ -3,7 +3,6 @@ import type { Route } from "./+types/index";
 
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
-import { Link } from "react-router";
 import { PageHeader } from "~/components/page-header";
 
 export async function loader() {

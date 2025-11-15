@@ -8,48 +8,47 @@ import { env } from "~/config/env";
 import { upsertUserForAuth } from "./user.server";
 
 interface Auth0ReturnData {
-    accessToken: string;
-    refreshToken: string | null;
-    profile: Pick<User, "id" | "email">;
-    provider: string;
+  accessToken: string;
+  refreshToken: string | null;
+  profile: Pick<User, "id" | "email">;
+  provider: string;
 }
 
 export let authenticator = new Authenticator<Auth0ReturnData>();
 
 authenticator.use(
-    new Auth0Strategy(
-        {
-            domain: env.AUTH0_DOMAIN,
-            clientId: env.AUTH0_CLIENT_ID,
-            clientSecret: env.AUTH0_CLIENT_SECRET,
-            redirectURI: env.AUTH0_CALLBACK_URL,
-            scopes: ["openid", "profile", "email", "offline_access"],
-        },
-        async ({ tokens, request }) => {
-            // here you can use the params above to get the user and return it
-            // what you do inside this and how you find the user is up to you
-            const userInfo = await fetchAuth0UserInfo(tokens);
-            const dbUser = await upsertUserForAuth({
-                email: userInfo.email,
-                name: userInfo.name,
-                icon: userInfo.picture,
-            });
-            return {
-                accessToken: tokens.accessToken(),
-                refreshToken: tokens.hasRefreshToken()
-                    ? tokens.refreshToken()
-                    : null,
-                profile: dbUser,
-                provider: userInfo.sub.split("|")[0] ?? "unknown",
-            };
-        }
-    ),
-    // this is optional, but if you setup more than one Auth0 instance you will
-    // need to set a custom name to each one, by default is "auth0"
-    "auth0"
+  new Auth0Strategy(
+    {
+      domain: env.AUTH0_DOMAIN,
+      clientId: env.AUTH0_CLIENT_ID,
+      clientSecret: env.AUTH0_CLIENT_SECRET,
+      redirectURI: env.AUTH0_CALLBACK_URL,
+      scopes: ["openid", "profile", "email", "offline_access"],
+    },
+    async ({ tokens, request }) => {
+      // here you can use the params above to get the user and return it
+      // what you do inside this and how you find the user is up to you
+      const userInfo = await fetchAuth0UserInfo(tokens);
+      const dbUser = await upsertUserForAuth({
+        email: userInfo.email || "",
+        name: userInfo.name || "No Name",
+        icon: userInfo.picture || undefined,
+      });
+      return {
+        accessToken: tokens.accessToken(),
+        refreshToken: tokens.hasRefreshToken() ? tokens.refreshToken() : null,
+        profile: dbUser,
+        provider: userInfo.sub?.split("|")[0] ?? "unknown",
+      };
+    }
+  ),
+  // this is optional, but if you setup more than one Auth0 instance you will
+  // need to set a custom name to each one, by default is "auth0"
+  "auth0"
 );
 
-const userInfoResponseDataScheme = z.object({
+const userInfoResponseDataScheme = z
+  .object({
     sub: z.string(),
     name: z.string(),
     given_name: z.string(),
@@ -69,23 +68,24 @@ const userInfoResponseDataScheme = z.object({
     phone_number: z.string(),
     phone_number_verified: z.boolean(),
     address: z.object({
-        country: z.string(),
+      country: z.string(),
     }),
     updated_at: z.string(),
-});
+  })
+  .partial();
 type UserInfoResponseData = z.infer<typeof userInfoResponseDataScheme>;
 
 async function fetchAuth0UserInfo(
-    tokens: OAuth2Tokens
+  tokens: OAuth2Tokens
 ): Promise<UserInfoResponseData> {
-    const response = await fetch(`https://${env.AUTH0_DOMAIN}/userinfo`, {
-        headers: {
-            Authorization: `Bearer ${tokens.accessToken()}`,
-        },
-    });
-    if (!response.ok) {
-        throw new Error("Failed to fetch user profile from Auth0");
-    }
-    const profile = await response.json();
-    return userInfoResponseDataScheme.parse(profile);
+  const response = await fetch(`https://${env.AUTH0_DOMAIN}/userinfo`, {
+    headers: {
+      Authorization: `Bearer ${tokens.accessToken()}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error("Failed to fetch user profile from Auth0");
+  }
+  const profile = await response.json();
+  return userInfoResponseDataScheme.parse(profile);
 }
