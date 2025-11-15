@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { useSetAtom } from "jotai";
 import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
@@ -140,8 +139,8 @@ export const NoticeButton = (props: NoticeButtonProps) => {
                     {reqStatus === "error"
                         ? t("error.word")
                         : subStatus === "subscribed"
-                          ? t("video_info.notification_subscribed")
-                          : t("video_info.subscribe_notification")}
+                        ? t("video_info.notification_subscribed")
+                        : t("video_info.subscribe_notification")}
                 </span>
             </div>
         </button>
@@ -306,6 +305,7 @@ interface VideoDropdownProps {
 
 const VideoDropdown = (props: VideoDropdownProps) => {
     const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
+    const { t } = useTranslation();
 
     // const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
     const { setProgramById } = useHoloTV();
@@ -348,19 +348,19 @@ const VideoDropdown = (props: VideoDropdownProps) => {
             <DropdownMenuContent>
                 <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNewTab}>
                     <IoArrowRedoCircleOutline />
-                    新しいタブで開く
+                    {t("context_menu.open_in_new_tab")}
                 </DropdownMenuItem>
                 {props.notifyShow && props.topicId && (
                     <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNotify}>
                         {status.subscription === "subscribed" ? (
                             <>
                                 <IoNotifications />
-                                通知をキャンセル
+                                {t("context_menu.cancel_notification")}
                             </>
                         ) : (
                             <>
                                 <IoNotificationsOutline />
-                                通知を受け取る
+                                {t("context_menu.recive_notification")}
                             </>
                         )}
                     </DropdownMenuItem>
@@ -368,7 +368,7 @@ const VideoDropdown = (props: VideoDropdownProps) => {
                 {props.isEmbeddable && (
                     <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickHoloTv}>
                         <IoPlay />
-                        ホロTVで再生する
+                        {t("context_menu.play_on_holotv")}
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
@@ -545,15 +545,15 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                                               value: getFormattedDate(props.actualStartTime!, "relative"),
                                           })
                                     : isScheduled
-                                      ? t("video_info.scheduled_at", {
-                                            full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                        })
-                                      : t("video_info.ended_stream", {
-                                            value: getFormattedDate(
-                                                props.actualEndTime ?? props.scheduledStartTime,
-                                                "relative"
-                                            ),
-                                        })}
+                                    ? t("video_info.scheduled_at", {
+                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                      })
+                                    : t("video_info.ended_stream", {
+                                          value: getFormattedDate(
+                                              props.actualEndTime ?? props.scheduledStartTime,
+                                              "relative"
+                                          ),
+                                      })}
                             </div>
                         </div>
                     </div>

@@ -161,4 +161,10 @@ export default {
     alert: {
         unsaved_changes: "保存していない変更があります。よろしいですか？",
     },
+    context_menu: {
+        open_in_new_tab: "新しいタブで開く",
+        cancel_notification: "通知をキャンセル",
+        recive_notification: "通知を受け取る",
+        play_on_holotv: "ホロTVで再生する",
+    },
 };

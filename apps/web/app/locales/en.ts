@@ -159,4 +159,10 @@ export default {
     alert: {
         unsaved_changes: "There are unsaved changes. Are you sure you want to leave?",
     },
+    context_menu: {
+        open_in_new_tab: "Open in new tab",
+        cancel_notification: "Cancel Notification",
+        recive_notification: "Get Notified",
+        play_on_holotv: "Play on HoloTV",
+    },
 };
