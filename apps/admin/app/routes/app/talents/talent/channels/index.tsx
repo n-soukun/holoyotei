@@ -31,7 +31,9 @@ export default function TalentPage({
     console.log("Submitting data:", data);
     await submit(
       { ...data },
-      { method: "post", action: `/app/talents/${params.talentId}/channels` }
+      {
+        method: "post",
+      }
     );
   };
 

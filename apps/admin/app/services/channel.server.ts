@@ -1,6 +1,7 @@
 import { prisma } from "~/lib/prisma";
 import { fetchYTChannelFromURL } from "./youtube.server";
 import * as twitch from "@holoyotei/twitch";
+import { twicasClient } from "~/lib/twicas";
 
 export function findChannelByTalentId(talentId: number) {
   return prisma.youTubeChannel.findMany({
@@ -10,19 +11,23 @@ export function findChannelByTalentId(talentId: number) {
 
 export function createChannelFromURL(talentId: number, url: string) {
   // URLからYouTubeかTwitchかを判別
-  let platform: "YouTube" | "Twitch";
+  let platform: "YouTube" | "Twitch" | "TwitCasting";
   if (url.includes("youtube.com") || url.includes("youtu.be")) {
     platform = "YouTube";
   } else if (url.includes("twitch.tv")) {
     platform = "Twitch";
+  } else if (url.includes("twitcasting.tv")) {
+    platform = "TwitCasting";
   } else {
     throw new Error("Unsupported platform");
   }
 
   if (platform === "YouTube") {
     return createYouTubeChannel(talentId, url);
-  } else {
+  } else if (platform === "Twitch") {
     return createTwitchChannel(talentId, url);
+  } else {
+    return createTwitCastingChannel(talentId, url);
   }
 }
 
@@ -81,6 +86,31 @@ async function createTwitchChannel(talentId: number, url: string) {
       icon: userInfo.profile_image_url,
       url: `https://www.twitch.tv/${userInfo.login}`,
       subscriberCount: 0,
+      callbackUrl: "",
+    },
+  });
+}
+
+async function createTwitCastingChannel(talentId: number, url: string) {
+  const screen_name = url.split("twitcasting.tv/")[1].split("/")[0];
+
+  let userInfo;
+  try {
+    userInfo = await twicasClient.getUserInfo(screen_name);
+  } catch (error) {
+    throw new Error("TwitCastingユーザーが見つかりませんでした。");
+  }
+
+  return prisma.youTubeChannel.create({
+    data: {
+      talentId,
+      platform: "TwitCasting",
+      channelId: userInfo.data.user.id,
+      customUrl: userInfo.data.user.screen_id,
+      title: userInfo.data.user.name,
+      icon: userInfo.data.user.image,
+      url: `https://twitcasting.tv/${userInfo.data.user.screen_id}`,
+      subscriberCount: userInfo.data.supporter_count,
       callbackUrl: "",
     },
   });

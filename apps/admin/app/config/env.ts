@@ -19,4 +19,6 @@ export const env = {
   AUTH0_CLIENT_SECRET: v("AUTH0_CLIENT_SECRET", z.string()),
   AUTH0_DOMAIN: v("AUTH0_DOMAIN", z.string()),
   YOUTUBE_API_KEY: v("YOUTUBE_API_KEY", z.string()),
+  TWICAS_CLIENT_ID: v("TWICAS_CLIENT_ID", z.string()),
+  TWICAS_CLIENT_SECRET: v("TWICAS_CLIENT_SECRET", z.string()),
 };
