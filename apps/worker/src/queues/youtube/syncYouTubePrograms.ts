@@ -1,10 +1,9 @@
 import { Queue, Worker } from "bullmq";
-import { connection } from "../lib/ioredis.js";
-import { prisma } from "../lib/prisma.js";
-import { keyv } from "../lib/keyv.js";
+import { connection } from "../../lib/ioredis.js";
+import { prisma } from "../../lib/prisma.js";
 import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo.js";
 
-export const syncLiveStateQueue = new Queue("syncLiveState", {
+export const syncYouTubeProgramsQueue = new Queue("syncYouTubePrograms", {
     connection,
     defaultJobOptions: {
         removeOnComplete: {
@@ -17,14 +16,15 @@ export const syncLiveStateQueue = new Queue("syncLiveState", {
     },
 });
 
-export const syncLiveStateQueueWorker = new Worker(
-    "syncLiveState",
+export const syncYouTubeProgramsWorker = new Worker(
+    "syncYouTubePrograms",
     async (_) => {
         const oneHourAgo = new Date(Date.now() + 60 * 60 * 1000);
         // ライブ中 or 1時間以内に開始する予定の番組
         const programs = await prisma.program.findMany({
             where: {
                 OR: [{ status: 1 }, { status: 0, scheduledStartTime: { lte: oneHourAgo } }],
+                platform: "YouTube",
             },
             orderBy: {
                 scheduledStartTime: "asc",
@@ -38,6 +38,7 @@ export const syncLiveStateQueueWorker = new Worker(
         const archives = await prisma.program.findMany({
             where: {
                 status: 2,
+                platform: "YouTube",
             },
             orderBy: {
                 actualEndTime: "desc",
@@ -56,6 +57,7 @@ export const syncLiveStateQueueWorker = new Worker(
                     notIn: programs.map((p) => p.videoId),
                 },
                 status: 0,
+                platform: "YouTube",
             },
             orderBy: {
                 scheduledStartTime: "asc",
@@ -74,17 +76,6 @@ export const syncLiveStateQueueWorker = new Worker(
                 videoIdList: chank.map((program) => program.videoId),
             });
         }
-
-        const totalLiveViewers = await prisma.program.aggregate({
-            where: {
-                status: 1,
-            },
-            _sum: {
-                concurrentViewers: true,
-            },
-        });
-
-        await keyv.set("TotalLiveViewers", totalLiveViewers._sum.concurrentViewers ?? 0);
     },
     {
         connection,

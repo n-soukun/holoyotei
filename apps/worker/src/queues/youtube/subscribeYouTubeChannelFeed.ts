@@ -1,6 +1,6 @@
 import { Queue, Worker } from "bullmq";
-import { pubsubhubbub } from "../lib/pubsubhubbub.js";
-import { connection } from "../lib/ioredis.js";
+import { pubsubhubbub } from "../../lib/pubsubhubbub.js";
+import { connection } from "../../lib/ioredis.js";
 
 export interface subscribeYouTubeChannelFeedJobData {
     channelId: string;

@@ -1,12 +1,12 @@
 import * as twitch from "@holoyotei/twitch";
-import { fetchTwitchStreamsQueue } from "../queues/fetchTwitchStreams.js";
+import { syncTwitchProgramsQueue } from "../queues/twitch/index.js";
 
 export const twitchEventSub = new twitch.TwitchEventSub();
 
 twitchEventSub.on("streamOnline", (data) => {
-    fetchTwitchStreamsQueue.add("fetchTwitchStreams", {});
+    syncTwitchProgramsQueue.add("syncTwitchPrograms", {});
 });
 
 twitchEventSub.on("streamOffline", (data) => {
-    fetchTwitchStreamsQueue.add("fetchTwitchStreams", {});
+    syncTwitchProgramsQueue.add("syncTwitchPrograms", {});
 });

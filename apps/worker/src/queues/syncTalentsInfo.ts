@@ -1,7 +1,7 @@
 import { Queue, Worker } from "bullmq";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
-import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./fetchYouTubeChannelInfo.js";
+import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./youtube/index.js";
 
 export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
     connection,

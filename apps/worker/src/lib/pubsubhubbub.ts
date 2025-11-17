@@ -2,7 +2,7 @@ import { PubSubHubBub } from "@holoyotei/pubsubhubbub";
 import { Logger, ILogObj } from "tslog";
 import { XMLParser } from "fast-xml-parser";
 import env from "../env.js";
-import { fetchYouTubeVideoInfoQueue } from "../queues/fetchYouTubeVideoInfo.js";
+import { fetchYouTubeVideoInfoQueue } from "../queues/youtube/index.js";
 
 const isLocal = ["localhost", "127.0.0.1"].includes(env.API_HOST!);
 

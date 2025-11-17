@@ -1,10 +1,10 @@
 import moment from "moment";
 import { Queue, Worker } from "bullmq";
 import { Prisma } from "@holoyotei/db";
-import { connection } from "../lib/ioredis.js";
-import { prisma } from "../lib/prisma.js";
-import { youtubeClient } from "../lib/youtube.js";
-import { NoticeEventName, sendNoticeService } from "../services/sendNotice.js";
+import { connection } from "../../lib/ioredis.js";
+import { prisma } from "../../lib/prisma.js";
+import { youtubeClient } from "../../lib/youtube.js";
+import { createProgram } from "../../services/program.js";
 
 const nullableDate = (date?: string | null) => (date ? new Date(date) : null);
 const nullableNumber = (num?: string | null) => (num ? Number(num) : null);
@@ -152,76 +152,23 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 continue;
             }
 
-            // 前のデータを取得してからDBに保存
-            const [oldProgram, newProgram] = await prisma.$transaction([
-                prisma.program.findUnique({
-                    where: {
-                        platform_videoId: {
-                            platform: "YouTube",
-                            videoId: item.id,
-                        },
+            createProgram(
+                {
+                    ...createData,
+                    colaboTalents: {
+                        connect: [...colaboTalents],
                     },
-                    select: {
-                        status: true,
+                },
+                {
+                    ...createData,
+                    colaboTalents: {
+                        set: [...colaboTalents.map((t) => ({ id: t!.id }))],
                     },
-                }),
-                prisma.program.upsert({
-                    where: {
-                        platform_videoId: {
-                            platform: "YouTube",
-                            videoId: item.id,
-                        },
-                    },
-                    create: {
-                        ...createData,
-                        colaboTalents: {
-                            connect: [...colaboTalents],
-                        },
-                    },
-                    update: {
-                        ...createData,
-                        colaboTalents: {
-                            set: [...colaboTalents.map((t) => ({ id: t!.id }))],
-                        },
-                    },
-                    include: {
-                        talent: true,
-                    },
-                }),
-            ]);
-
-            //-- トピックの作成 --//
-            if (!oldProgram) {
-                const topicName = "program-YouTube_" + newProgram.id;
-                await prisma.webPushTopic.create({
-                    data: {
-                        topic: topicName,
-                        program: {
-                            connect: { id: newProgram.id },
-                        },
-                    },
-                });
-                job.log(`[INFO] トピックを作成しました: ${topicName}`);
-            }
-
-            //-- 通知送信処理 --//
-            if (!oldProgram && newProgram.status === 0) {
-                job.log(`[INFO] 配信予約の通知を送信します: ${newProgram.title}`);
-                await sendNoticeService(NoticeEventName.ProgramCreate, newProgram, talent);
-            } else if ((!oldProgram || oldProgram?.status === 0) && newProgram.status === 1) {
-                job.log(`[INFO] 配信開始の通知を送信します: ${newProgram.title}`);
-
-                // 作成時刻と配信予定時刻の差が15分以内の場合はゲリラ配信として扱う
-                const isGuerrilla =
-                    Math.abs(newProgram.scheduledStartTime.getTime() - newProgram.createdAt.getTime()) <=
-                    15 * 60 * 1000;
-                if (isGuerrilla) {
-                    job.log(`[INFO] ゲリラ配信として扱います: ${newProgram.title}`);
-                    await sendNoticeService(NoticeEventName.GuerrillaProgramStart, newProgram, talent);
-                } else {
-                    await sendNoticeService(NoticeEventName.ProgramStart, newProgram, talent);
+                },
+                (message: string) => {
+                    job.log(message);
                 }
-            }
+            );
         }
     },
     {

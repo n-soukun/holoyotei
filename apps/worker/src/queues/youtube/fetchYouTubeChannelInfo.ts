@@ -1,8 +1,8 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { Prisma } from "@holoyotei/db";
-import { youtubeClient } from "../lib/youtube.js";
-import { connection } from "../lib/ioredis.js";
-import { prisma } from "../lib/prisma.js";
+import { youtubeClient } from "../../lib/youtube.js";
+import { connection } from "../../lib/ioredis.js";
+import { prisma } from "../../lib/prisma.js";
 
 export interface fetchYouTubeChannelInfoJobData {
     channelIdList?: string[];

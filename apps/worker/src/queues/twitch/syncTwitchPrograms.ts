@@ -1,10 +1,11 @@
 import { Queue, Worker } from "bullmq";
-import { connection } from "../lib/ioredis.js";
+import { connection } from "../../lib/ioredis.js";
 
 import * as twitch from "@holoyotei/twitch";
-import { prisma } from "../lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
+import { createProgram } from "../../services/program.js";
 
-export const fetchTwitchStreamsQueue = new Queue("fetchTwitchStreams", {
+export const syncTwitchProgramsQueue = new Queue("syncTwitchPrograms", {
     connection,
     defaultJobOptions: {
         removeOnComplete: {
@@ -17,9 +18,9 @@ export const fetchTwitchStreamsQueue = new Queue("fetchTwitchStreams", {
     },
 });
 
-export const fetchTwitchStreamsWorker = new Worker(
-    "fetchTwitchStreams",
-    async (_) => {
+export const syncTwitchProgramsWorker = new Worker(
+    "syncTwitchPrograms",
+    async (job) => {
         const channels = await prisma.youTubeChannel.findMany({
             where: {
                 platform: "Twitch",
@@ -73,27 +74,10 @@ export const fetchTwitchStreamsWorker = new Worker(
                                 id: talentId,
                             },
                         },
-                        topic: {
-                            connectOrCreate: {
-                                where: {
-                                    topic: `program-Twitch_${stream.id}`,
-                                },
-                                create: {
-                                    topic: `program-Twitch_${stream.id}`,
-                                },
-                            },
-                        },
                     };
 
-                    await prisma.program.upsert({
-                        where: {
-                            platform_videoId: {
-                                platform: "Twitch",
-                                videoId: stream.id,
-                            },
-                        },
-                        create: data,
-                        update: data,
+                    await createProgram(data, data, (message: string) => {
+                        job.log(message);
                     });
                 } catch (error) {
                     console.error(`Error upserting stream ${stream.id}:`, error);

@@ -1,17 +1,17 @@
 import { Queue, QueueEvents, Worker, FlowProducer } from "bullmq";
-import { connection } from "../lib/ioredis.js";
-import { prisma } from "../lib/prisma.js";
+import { connection } from "../../lib/ioredis.js";
+import { prisma } from "../../lib/prisma.js";
 import { fetchYouTubeChannelFeedJobResult } from "./fetchYouTubeChannelFeed.js";
 import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo.js";
 
 const flowProducer = new FlowProducer();
 
-export interface syncLiveScheduleJobData {
+export interface fetchYouTubeLiveScheduleJobData {
     maxChannels?: number;
     step?: number;
 }
 
-export const syncLiveScheduleQueue = new Queue<syncLiveScheduleJobData>("syncLiveSchedule", {
+export const fetchYouTubeLiveScheduleQueue = new Queue<fetchYouTubeLiveScheduleJobData>("fetchYouTubeLiveSchedule", {
     connection,
     defaultJobOptions: {
         removeOnComplete: {
@@ -24,12 +24,12 @@ export const syncLiveScheduleQueue = new Queue<syncLiveScheduleJobData>("syncLiv
     },
 });
 
-export const syncLiveScheduleQueueEvents = new QueueEvents("syncLiveSchedule", {
+export const fetchYouTubeLiveScheduleQueueEvents = new QueueEvents("fetchYouTubeLiveSchedule", {
     connection,
 });
 
-export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
-    "syncLiveSchedule",
+export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveScheduleJobData>(
+    "fetchYouTubeLiveSchedule",
     async (job) => {
         if (job.data.step === 2) {
             const childrenValues = await job.getChildrenValues<fetchYouTubeChannelFeedJobResult>();
@@ -79,7 +79,7 @@ export const syncLiveScheduleWorker = new Worker<syncLiveScheduleJobData>(
             // YouTube Channel XML Feed から最新の動画情報を取得
             await flowProducer.add({
                 name: "get-youtube-channel-feeds",
-                queueName: "syncLiveSchedule",
+                queueName: "fetchYouTubeLiveSchedule",
                 data: {
                     step: 2,
                 },

@@ -1,6 +1,6 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { XMLParser } from "fast-xml-parser";
-import { connection } from "../lib/ioredis.js";
+import { connection } from "../../lib/ioredis.js";
 
 export interface fetchYouTubeChannelFeedJobData {
     channelId: string;
