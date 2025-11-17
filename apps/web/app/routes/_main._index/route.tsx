@@ -52,9 +52,14 @@ async function getLivePrograms() {
         where: {
             status: 1,
         },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
+        orderBy: [
+            {
+                scheduledStartTime: "asc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -75,9 +80,14 @@ async function getScheduledPrograms() {
         where: {
             status: 0,
         },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
+        orderBy: [
+            {
+                scheduledStartTime: "asc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -98,9 +108,14 @@ async function getEndedPrograms() {
         where: {
             status: 2,
         },
-        orderBy: {
-            actualEndTime: "desc",
-        },
+        orderBy: [
+            {
+                actualEndTime: "desc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -209,35 +224,31 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
                 </div>
                 <div className=" lg:p-0 px-4">
-                    {/*{isMobile({ tablet: true }) ? (
+                    {isMobile({ tablet: true }) ? (
                         <SPOnly>
                             <div className=" mb-4 flex justify-center">
-                                <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
-                                    <AdmaxAD
-                                        nonce={nonce}
-                                        admaxId="48c7fbe16c0204b4d99af49ab405093f"
-                                        width={320}
-                                        height={50}
-                                        type="banner"
-                                    />
-                                </div>
+                                <iframe
+                                    src="/ads/sp-320x50.html"
+                                    width="320"
+                                    height="50"
+                                    className=" border-none"
+                                    title="ads"
+                                ></iframe>
                             </div>
                         </SPOnly>
                     ) : (
                         <SPOnly pc={true}>
                             <div className=" mb-4 flex justify-center">
-                                <div className=" w-[468px] h-[60px] bg-slate-100 dark:bg-zinc-900">
-                                    <AdmaxAD
-                                        nonce={nonce}
-                                        admaxId="4b59eaa6baf81b1599f1ab17fcce4b3b"
-                                        width={468}
-                                        height={60}
-                                        type="banner"
-                                    />
-                                </div>
+                                <iframe
+                                    src="/ads/pc-468x60.html"
+                                    width="468"
+                                    height="60"
+                                    className=" border-none"
+                                    title="ads"
+                                ></iframe>
                             </div>
                         </SPOnly>
-                    )}*/}
+                    )}
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
                         <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
                     </Suspense>
