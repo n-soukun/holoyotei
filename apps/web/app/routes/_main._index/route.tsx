@@ -3,7 +3,6 @@ import { useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
-import isMobile from "is-mobile";
 
 import { prisma } from "../../lib/prisma";
 
@@ -18,8 +17,7 @@ import { EndedProgramsWidget, EndedProgramsWidgetSkeleton } from "./EndedProgram
 import { Footer } from "./Footer";
 import { HoloTVWidget } from "./HoloTVWidget";
 import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidget";
-import { AdmaxAD } from "~/components/AdmaxAD";
-import { SPOnly } from "~/components/SPOnly";
+
 import { getInstance } from "~/middlewares/i18next";
 
 import { Route } from "./+types/route";
@@ -224,31 +222,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
                 </div>
                 <div className=" lg:p-0 px-4">
-                    {isMobile({ tablet: true }) ? (
-                        <SPOnly>
-                            <div className=" mb-4 flex justify-center">
-                                <iframe
-                                    src="/ads/sp-320x50.html"
-                                    width="320"
-                                    height="50"
-                                    className=" border-none"
-                                    title="ads"
-                                ></iframe>
-                            </div>
-                        </SPOnly>
-                    ) : (
-                        <SPOnly pc={true}>
-                            <div className=" mb-4 flex justify-center">
-                                <iframe
-                                    src="/ads/pc-468x60.html"
-                                    width="468"
-                                    height="60"
-                                    className=" border-none"
-                                    title="ads"
-                                ></iframe>
-                            </div>
-                        </SPOnly>
-                    )}
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
                         <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
                     </Suspense>
