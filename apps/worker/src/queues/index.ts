@@ -17,21 +17,31 @@ import {
     registerYouTubePubSubWorker,
     subscribeYouTubeChannelFeedQueue,
     subscribeYouTubeChannelFeedWorker,
+    syncYouTubeChannelsQueue,
+    syncYouTubeChannelsWorker,
     syncYouTubeProgramsQueue,
     syncYouTubeProgramsWorker,
 } from "./youtube/index.js";
 import {
-    syncTwiCasProgramsQueue,
-    syncTwiCasProgramsWorker,
-    registerTwiCasWebHookQueue,
-    registerTwiCasWebHookWorker,
-} from "./twicas/index.js";
-import {
+    fetchTwitchUsersQueue,
+    fetchTwitchUsersWorker,
     registerTwitchEventSubQueue,
     registerTwitchEventSubWorker,
+    syncTwitchChannelsQueue,
+    syncTwitchChannelsWorker,
     syncTwitchProgramsQueue,
     syncTwitchProgramsWorker,
 } from "./twitch/index.js";
+import {
+    fetchTwiCasUserInfoQueue,
+    fetchTwiCasUserInfoWorker,
+    registerTwiCasWebHookQueue,
+    registerTwiCasWebHookWorker,
+    syncTwiCasChannelsQueue,
+    syncTwiCasChannelsWorker,
+    syncTwiCasProgramsQueue,
+    syncTwiCasProgramsWorker,
+} from "./twicas/index.js";
 
 export const queues: Queue[] = [
     deleteOldProgramsQueue,
@@ -46,15 +56,20 @@ export const queues: Queue[] = [
     fetchYouTubeVideoInfoQueue,
     registerYouTubePubSubQueue,
     subscribeYouTubeChannelFeedQueue,
+    syncYouTubeChannelsQueue,
     syncYouTubeProgramsQueue,
 
     // twitch
+    fetchTwitchUsersQueue,
     registerTwitchEventSubQueue,
+    syncTwitchChannelsQueue,
     syncTwitchProgramsQueue,
 
     // twicas
-    syncTwiCasProgramsQueue,
+    fetchTwiCasUserInfoQueue,
     registerTwiCasWebHookQueue,
+    syncTwiCasChannelsQueue,
+    syncTwiCasProgramsQueue,
 ];
 
 export const workers: Worker[] = [
@@ -70,13 +85,18 @@ export const workers: Worker[] = [
     fetchYouTubeVideoInfoWorker,
     registerYouTubePubSubWorker,
     subscribeYouTubeChannelFeedWorker,
+    syncYouTubeChannelsWorker,
     syncYouTubeProgramsWorker,
 
     // twitch
+    fetchTwitchUsersWorker,
     registerTwitchEventSubWorker,
+    syncTwitchChannelsWorker,
     syncTwitchProgramsWorker,
 
     // twicas
-    syncTwiCasProgramsWorker,
+    fetchTwiCasUserInfoWorker,
     registerTwiCasWebHookWorker,
+    syncTwiCasChannelsWorker,
+    syncTwiCasProgramsWorker,
 ];

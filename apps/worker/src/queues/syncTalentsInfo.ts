@@ -1,7 +1,9 @@
 import { Queue, Worker } from "bullmq";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
-import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./youtube/index.js";
+import { syncYouTubeChannelsQueue, syncYouTubeChannelsQueueEvents } from "./youtube/syncYouTubeChannels.js";
+import { syncTwitchChannelsQueue, syncTwitchChannelsQueueEvents } from "./twitch/syncTwitchChannels.js";
+import { syncTwiCasChannelsQueue, syncTwiCasChannelsQueueEvents } from "./twicas/syncTwiCasChannels.js";
 
 export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
     connection,
@@ -18,23 +20,29 @@ export const syncTalentsInfoQueue = new Queue("syncTalentsInfo", {
 
 export const syncTalentsInfoWorker = new Worker(
     "syncTalentsInfo",
-    async (_) => {
-        const channels = await prisma.youTubeChannel.findMany({
-            where: {
-                platform: "YouTube",
-            },
-        });
+    async (job) => {
+        job.log("---- チャンネル情報の同期を開始 ----");
+        job.log("YouTubeのチャンネル情報を同期します...");
 
-        const jobList = [];
-        const chankSize = 50;
-        while (channels.length > 0) {
-            const chank = channels.splice(0, chankSize);
-            const job = await fetchYouTubeChannelInfoQueue.add("fetch-youtube-channel-info", {
-                channelIdList: chank.map((channel) => channel.channelId),
-            });
-            jobList.push(job);
-        }
-        await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
+        // YouTubeチャンネル情報を同期
+        const syncYouTubeJob = await syncYouTubeChannelsQueue.add("sync-youtube-channels", {});
+        await syncYouTubeJob.waitUntilFinished(syncYouTubeChannelsQueueEvents);
+
+        job.log("YouTubeチャンネル情報の同期が完了しました。");
+        job.log("Twitchのチャンネル情報を同期します...");
+
+        // Twitchチャンネル情報を同期
+        const syncTwitchJob = await syncTwitchChannelsQueue.add("sync-twitch-channels", {});
+        await syncTwitchJob.waitUntilFinished(syncTwitchChannelsQueueEvents);
+
+        job.log("Twitchチャンネル情報の同期が完了しました。");
+        job.log("TwiCasのチャンネル情報を同期します...");
+
+        // TwiCasチャンネル情報を同期
+        const syncTwiCasJob = await syncTwiCasChannelsQueue.add("sync-twicas-channels", {});
+        await syncTwiCasJob.waitUntilFinished(syncTwiCasChannelsQueueEvents);
+
+        job.log("TwiCasチャンネル情報の同期が完了しました。");
 
         //---- タレントの情報を同期 ----//
         const talents = await prisma.talent.findMany({
@@ -50,6 +58,9 @@ export const syncTalentsInfoWorker = new Worker(
                 },
             },
         });
+
+        job.log(`同期するタレント数: ${talents.length}件`);
+
         for (const talent of talents) {
             // 一番登録者が多いチャンネルを代表にする
             const mainChannel = talent.ytChannels.reduce((prev, current) => {
@@ -68,6 +79,8 @@ export const syncTalentsInfoWorker = new Worker(
                 },
             });
         }
+
+        job.log("タレント情報の同期が完了しました。");
     },
     {
         connection,
