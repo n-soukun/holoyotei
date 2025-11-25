@@ -10,5 +10,10 @@ module.exports = {
             script: "./server.js",
             cwd: "./apps/web",
         },
+        {
+            name: "holoyotei-admin",
+            script: "./server.js",
+            cwd: "./apps/admin",
+        },
     ],
 };
