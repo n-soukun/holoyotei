@@ -43,8 +43,13 @@ export default [
       index("routes/app/programs/index.tsx"),
       route("/app/programs/:programId", "routes/app/programs/program.tsx"),
     ]),
+    route("/app/users", "routes/app/users/layout.tsx", [
+      index("routes/app/users/index.tsx"),
+      route("/app/users/:userId", "routes/app/users/user.tsx"),
+    ]),
   ]),
   route("/auth/auth0", "routes/auth/auth0.ts"),
   route("/auth/auth0/callback", "routes/auth/auth0.callback.ts"),
+  route("/auth/logout", "routes/auth/logout.ts"),
   route("/action/set-theme", "routes/action/set-theme.ts"),
 ] satisfies RouteConfig;

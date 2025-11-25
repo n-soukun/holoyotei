@@ -42,8 +42,6 @@ authenticator.use(
       };
     }
   ),
-  // this is optional, but if you setup more than one Auth0 instance you will
-  // need to set a custom name to each one, by default is "auth0"
   "auth0"
 );
 

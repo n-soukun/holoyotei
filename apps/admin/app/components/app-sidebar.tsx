@@ -4,7 +4,7 @@ import * as React from "react";
 
 import LogoURL from "~/assets/logo.png";
 
-import { List } from "lucide-react";
+import { ListVideo, Star, Users } from "lucide-react";
 
 import { NavMain } from "~/components/nav-main";
 import { NavUser } from "~/components/nav-user";
@@ -26,7 +26,7 @@ const data = {
     {
       title: "タレント",
       url: "/app/talents",
-      icon: List,
+      icon: Star,
       isActive: true,
       items: [
         {
@@ -42,12 +42,24 @@ const data = {
     {
       title: "プログラム",
       url: "/app/programs",
-      icon: List,
+      icon: ListVideo,
       isActive: true,
       items: [
         {
           title: "プログラム一覧",
           url: "/app/programs",
+        },
+      ],
+    },
+    {
+      title: "ユーザー管理",
+      url: "/app/users",
+      icon: Users,
+      isActive: true,
+      items: [
+        {
+          title: "ユーザー一覧",
+          url: "/app/users",
         },
       ],
     },
