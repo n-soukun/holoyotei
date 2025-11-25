@@ -1,7 +1,3 @@
-import { register } from "module";
-import { C } from "node_modules/react-router/dist/development/index-react-server-client-BIz4AUNd.mjs";
-import { off } from "process";
-
 export default {
     language: "言語",
     theme: "テーマ",

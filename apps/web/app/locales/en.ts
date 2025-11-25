@@ -3,7 +3,7 @@ export default {
     theme: "Theme",
     light: "Light",
     dark: "Dark",
-    title: "HoloYotei - Unofficial programs schedule",
+    title: "holoyotei - Unofficial programs schedule",
     description:
         "A must-see for all Hololive fans! A streaming schedule site created for those who want to immerse themselves in Hololive content 24/7!",
     catchphrase: "Unofficial programs schedule",
@@ -163,6 +163,6 @@ export default {
         open_in_new_tab: "Open in new tab",
         cancel_notification: "Cancel Notification",
         recive_notification: "Get Notified",
-        play_on_holotv: "Play on HoloTV",
+        play_on_holotv: "Play on holoTV",
     },
 };
