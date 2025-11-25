@@ -58,9 +58,27 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
             });
         }
 
-        // ライブ配信のみを抽出
-        const LiveStreams = videoList.filter((item) => item.liveStreamingDetails !== undefined);
-        if (!LiveStreams || LiveStreams.length === 0) return;
+        // ライブ配信のみ抽出（終了済みも含む、ただし1週間以内に終了したものに限る）
+        const oneWeekAgo = moment().subtract(7, "days").toDate();
+        const LiveStreams = videoList.filter((item) => {
+            if (item.liveStreamingDetails === undefined) {
+                return false;
+            }
+
+            const endTime = item.liveStreamingDetails.actualEndTime;
+            if (!endTime) {
+                return true;
+            }
+
+            return new Date(endTime) >= oneWeekAgo;
+        });
+
+        // ライブ配信がない場合は終了
+        if (!LiveStreams || LiveStreams.length === 0) {
+            job.log("[INFO] ライブ配信は見つかりませんでした");
+            return;
+        }
+
         job.log(`[INFO] ライブ配信を抽出しました: ${LiveStreams.length}件`);
 
         for (const item of LiveStreams) {
