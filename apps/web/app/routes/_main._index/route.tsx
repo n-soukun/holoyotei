@@ -195,6 +195,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
         endedPrograms: endedProgramsAsync,
         topics,
         timestamp: Date.now(),
+        userId: userId ?? null,
     };
 };
 
@@ -202,7 +203,7 @@ export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export default function Index({ loaderData }: Route.ComponentProps) {
     const setTopic = useSetAtom(topicAtom);
-    const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
+    const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms, userId } = loaderData;
     const revalidator = useRevalidator();
     useFocusReturns(() => {
         revalidator.revalidate();
@@ -223,11 +224,13 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 </div>
                 <div className=" lg:p-0 px-4">
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
-                        <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
+                        <Await resolve={livePrograms}>
+                            {(value) => <LiveProgramsWidget programs={value} userId={userId} />}
+                        </Await>
                     </Suspense>
                     <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
                         <Await resolve={scheduledPrograms}>
-                            {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
+                            {(value) => <ScheduledProgramsWidget programs={value} userId={userId} className=" mt-6" />}
                         </Await>
                     </Suspense>
                 </div>
@@ -237,13 +240,15 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <Await resolve={hotPrograms}>
                         {(value) => (
                             <div className="mb-4 xl:block hidden w-full">
-                                <HotProgramsWidget programs={value} />
+                                <HotProgramsWidget programs={value} userId={userId} />
                             </div>
                         )}
                     </Await>
                 </Suspense>
                 <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
-                    <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
+                    <Await resolve={endedPrograms}>
+                        {(value) => <EndedProgramsWidget programs={value} userId={userId} />}
+                    </Await>
                 </Suspense>
                 <Footer nonce={nonce} className="mt-4 sticky top-4" />
             </div>

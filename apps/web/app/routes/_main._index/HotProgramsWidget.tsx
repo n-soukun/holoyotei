@@ -9,9 +9,10 @@ import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
+export const HotProgramsWidget = ({ programs, userId, className, ...props }: HotProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const [activeTab, setActiveTab] = useState("recommended");
     const { program: holoTvProgram } = useHoloTV();
@@ -41,7 +42,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
+                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -52,6 +53,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             duration={program.duration ?? undefined}
                             isEmbeddable={program.isEmbeddable}
                             topicId={program.topicId}
+                            userId={userId}
                         />
                     ))}
                 </div>

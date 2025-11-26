@@ -8,9 +8,10 @@ import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const ScheduledProgramsWidget = ({ programs, className, ...props }: ScheduledProgramsWidgetProps) => {
+export const ScheduledProgramsWidget = ({ programs, userId, className, ...props }: ScheduledProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const { lg } = useBreakpoint();
     return (
@@ -34,7 +35,7 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
                         thumbnail={program.thumbnail}
                         talentId={program.talent?.id || 0}
                         talentName={
-                            i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
+                            i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                         }
                         talentIcon={program.talent?.icon ?? ""}
                         youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -45,6 +46,7 @@ export const ScheduledProgramsWidget = ({ programs, className, ...props }: Sched
                         duration={program.duration ?? undefined}
                         isEmbeddable={program.isEmbeddable}
                         topicId={program.topicId}
+                        userId={userId}
                     />
                 ))}
             </div>

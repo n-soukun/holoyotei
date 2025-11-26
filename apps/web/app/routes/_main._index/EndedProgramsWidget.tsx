@@ -9,9 +9,10 @@ import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProgramsWidgetProps) => {
+export const EndedProgramsWidget = ({ programs, userId, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const { xl, lg } = useBreakpoint();
     return (
@@ -44,7 +45,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                         thumbnail={program.thumbnail}
                         talentId={program.talent?.id || 0}
                         talentName={
-                            i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
+                            i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                         }
                         talentIcon={program.talent?.icon ?? ""}
                         youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -55,6 +56,7 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                         duration={program.duration ?? undefined}
                         isEmbeddable={program.isEmbeddable}
                         topicId={program.topicId}
+                        userId={userId}
                     />
                 ))}
             </div>

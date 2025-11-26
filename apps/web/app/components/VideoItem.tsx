@@ -44,6 +44,7 @@ export interface BaseVideoItemProps {
     lineClamp?: "1" | "2";
     url: string;
     topicId?: string | null;
+    userId?: string | null;
 }
 
 export interface VideoItemProps extends BaseVideoItemProps {
@@ -427,7 +428,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                     <VideoDropdown
                         programId={props.id}
                         isEmbeddable={isLive && props.isEmbeddable}
-                        notifyShow={isScheduled}
+                        notifyShow={isScheduled && !!props.userId}
                         url={props.url}
                         topicId={props.topicId}
                     />
@@ -560,7 +561,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                     <VideoDropdown
                         programId={props.id}
                         isEmbeddable={isLive && props.isEmbeddable}
-                        notifyShow={isScheduled}
+                        notifyShow={isScheduled && !!props.userId}
                         url={props.url}
                         topicId={props.topicId}
                     />
