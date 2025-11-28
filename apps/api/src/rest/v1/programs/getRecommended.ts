@@ -47,6 +47,9 @@ export const getRecommendedProgramsHandler: RouteHandler<typeof getRecommendedPr
                 {
                     scheduledStartTime: "asc", // 開始予定時刻の降順でソート
                 },
+                {
+                    id: "asc", // 最後にIDの昇順でソートして一意に決定
+                },
             ],
             take: limit,
             skip: offset,
