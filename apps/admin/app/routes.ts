@@ -8,6 +8,7 @@ export default [
     route("/app/talents", "routes/app/talents/layout.tsx", [
       index("routes/app/talents/index.tsx"),
       route("/app/talents/create", "routes/app/talents/create.tsx"),
+      route("/app/talents/export", "routes/app/talents/export.tsx"),
       route("/app/talents/:talentId", "routes/app/talents/talent/layout.tsx", [
         index("routes/app/talents/talent/index.tsx"),
         route(
