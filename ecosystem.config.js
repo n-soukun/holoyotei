@@ -15,5 +15,10 @@ module.exports = {
             script: "./server.js",
             cwd: "./apps/admin",
         },
+        {
+            name: "holoyotei-api",
+            script: "./dist/index.js",
+            cwd: "./apps/api",
+        },
     ],
 };
