@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { useSetAtom } from "jotai";
 import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
@@ -40,10 +39,12 @@ export interface BaseVideoItemProps {
     actualEndTime: Date | null;
     viewers?: number;
     duration?: number;
+    isEmbeddable?: boolean;
     className?: string;
     lineClamp?: "1" | "2";
     url: string;
     topicId?: string | null;
+    userId?: string | null;
 }
 
 export interface VideoItemProps extends BaseVideoItemProps {
@@ -139,8 +140,8 @@ export const NoticeButton = (props: NoticeButtonProps) => {
                     {reqStatus === "error"
                         ? t("error.word")
                         : subStatus === "subscribed"
-                          ? t("video_info.notification_subscribed")
-                          : t("video_info.subscribe_notification")}
+                        ? t("video_info.notification_subscribed")
+                        : t("video_info.subscribe_notification")}
                 </span>
             </div>
         </button>
@@ -219,6 +220,7 @@ export interface ThumbnailProps {
     isLive?: boolean;
     isScheduled?: boolean;
     duration?: number;
+    isEmbeddable?: boolean;
     className?: string;
     topicId?: string | null;
 }
@@ -230,66 +232,64 @@ export const Thumbnail = (props: ThumbnailProps) => {
     const hover = useHover(ref);
 
     return (
-        <div ref={ref} className=" group">
-            <div className={clsx("relative aspect-video rounded-lg overflow-hidden", props.className)}>
-                {props.isScheduled ? (
+        <div ref={ref} className={clsx("group relative aspect-video rounded-lg overflow-hidden", props.className)}>
+            {!props.isScheduled && props.isEmbeddable ? (
+                <Preview url={props.url}>
                     <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
-                ) : (
-                    <Preview url={props.url}>
-                        <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
-                    </Preview>
+                </Preview>
+            ) : (
+                <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
+            )}
+            <div
+                className={clsx(
+                    "absolute flex items-center top-0 left-0 bg-black/75 px-2 py-1 rounded-br-lg text-white font-bold transition-opacity duration-200 ease-in-out",
+                    " group-hover:opacity-0",
+                    props.isPlaying && " bg-linear-to-r from-sky-500 to-blue-600",
+                    props.isLive && !props.isPlaying && "bg-red-500"
                 )}
-                <div
-                    className={clsx(
-                        "absolute flex items-center top-0 left-0 bg-black/75 px-2 py-1 rounded-br-lg text-white font-bold transition-opacity duration-200 ease-in-out",
-                        " group-hover:opacity-0",
-                        props.isPlaying && " bg-linear-to-r from-sky-500 to-blue-600",
-                        props.isLive && !props.isPlaying && "bg-red-500"
-                    )}
-                >
-                    {props.isPlaying ? (
-                        <>
-                            <span className="text-white text-sm/[14px] mr-1" aria-hidden="true">
-                                {props.isPlaying === "playing" ? (
-                                    <Spinner.Audio
-                                        height="14"
-                                        width="14"
-                                        color="#fff"
-                                        ariaLabel="audio-loading"
-                                        wrapperStyle={{}}
-                                        wrapperClass="wrapper-class"
-                                        visible={true}
-                                    />
-                                ) : (
-                                    <div className=" flex px-[1.5px] w-[14px] h-[14px] gap-px items-end">
-                                        <div className=" w-full h-px bg-white rounded-sm"></div>
-                                        <div className=" w-full h-px bg-white rounded-sm"></div>
-                                        <div className=" w-full h-px bg-white rounded-sm"></div>
-                                        <div className=" w-full h-px bg-white rounded-sm"></div>
-                                    </div>
-                                )}
-                            </span>
-                            <span className="text-xs/[14px]">{t("video_info.playing")}</span>
-                        </>
-                    ) : props.isLive ? (
-                        <>
-                            <span className="text-sm/[14px] mr-1" aria-hidden={true}>
-                                <MdLiveTv />
-                            </span>
-                            <span className="text-xs/[14px]">{t("video_info.live")}</span>
-                        </>
-                    ) : props.isScheduled ? (
-                        <span className="text-xs/[14px]">{t("video_info.upcoming")}</span>
-                    ) : props.duration ? (
-                        <>
-                            <span className="text-xs/[14px]">
-                                <TimeText sec={props.duration} />
-                            </span>
-                        </>
-                    ) : null}
-                </div>
-                {props.isScheduled && props.topicId && <NoticeButton topicId={props.topicId} show={hover} />}
+            >
+                {props.isPlaying ? (
+                    <>
+                        <span className="text-white text-sm/[14px] mr-1" aria-hidden="true">
+                            {props.isPlaying === "playing" ? (
+                                <Spinner.Audio
+                                    height="14"
+                                    width="14"
+                                    color="#fff"
+                                    ariaLabel="audio-loading"
+                                    wrapperStyle={{}}
+                                    wrapperClass="wrapper-class"
+                                    visible={true}
+                                />
+                            ) : (
+                                <div className=" flex px-[1.5px] w-[14px] h-[14px] gap-px items-end">
+                                    <div className=" w-full h-px bg-white rounded-sm"></div>
+                                    <div className=" w-full h-px bg-white rounded-sm"></div>
+                                    <div className=" w-full h-px bg-white rounded-sm"></div>
+                                    <div className=" w-full h-px bg-white rounded-sm"></div>
+                                </div>
+                            )}
+                        </span>
+                        <span className="text-xs/[14px]">{t("video_info.playing")}</span>
+                    </>
+                ) : props.isLive ? (
+                    <>
+                        <span className="text-sm/[14px] mr-1" aria-hidden={true}>
+                            <MdLiveTv />
+                        </span>
+                        <span className="text-xs/[14px]">{t("video_info.live")}</span>
+                    </>
+                ) : props.isScheduled ? (
+                    <span className="text-xs/[14px]">{t("video_info.upcoming")}</span>
+                ) : props.duration ? (
+                    <>
+                        <span className="text-xs/[14px]">
+                            <TimeText sec={props.duration} />
+                        </span>
+                    </>
+                ) : null}
             </div>
+            {props.isScheduled && props.topicId && <NoticeButton topicId={props.topicId} show={hover} />}
         </div>
     );
 };
@@ -299,11 +299,12 @@ interface VideoDropdownProps {
     url: string;
     topicId?: string | null;
     notifyShow: boolean;
-    isLive: boolean;
+    isEmbeddable?: boolean;
 }
 
 const VideoDropdown = (props: VideoDropdownProps) => {
     const { status, setSubscription } = useWebPushSubscriber(props.topicId ?? "");
+    const { t } = useTranslation();
 
     // const setHoloTvProgram = useSetAtom(holoTvProgramAtom);
     const { setProgramById } = useHoloTV();
@@ -346,27 +347,27 @@ const VideoDropdown = (props: VideoDropdownProps) => {
             <DropdownMenuContent>
                 <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNewTab}>
                     <IoArrowRedoCircleOutline />
-                    新しいタブで開く
+                    {t("context_menu.open_in_new_tab")}
                 </DropdownMenuItem>
                 {props.notifyShow && props.topicId && (
                     <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickNotify}>
                         {status.subscription === "subscribed" ? (
                             <>
                                 <IoNotifications />
-                                通知をキャンセル
+                                {t("context_menu.cancel_notification")}
                             </>
                         ) : (
                             <>
                                 <IoNotificationsOutline />
-                                通知を受け取る
+                                {t("context_menu.recive_notification")}
                             </>
                         )}
                     </DropdownMenuItem>
                 )}
-                {props.isLive && (
+                {props.isEmbeddable && (
                     <DropdownMenuItem className="flex items-center gap-2" onClick={handleClickHoloTv}>
                         <IoPlay />
-                        ホロTVで再生する
+                        {t("context_menu.play_on_holotv")}
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
@@ -394,7 +395,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
     return (
         <div className={`flex gap-3 w-full h-full ${props.className ?? ""}`}>
             <Thumbnail
-                className="w-auto h-full"
+                className="w-auto h-full shrink-0"
                 src={props.thumbnail}
                 url={props.url}
                 isPlaying={
@@ -407,6 +408,7 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                 isLive={isLive}
                 isScheduled={isScheduled}
                 duration={props.duration}
+                isEmbeddable={props.isEmbeddable}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2 w-full">
@@ -423,8 +425,8 @@ export const WideVideoItem = (props: BaseVideoItemProps) => {
                     </div>
                     <VideoDropdown
                         programId={props.id}
-                        isLive={isLive}
-                        notifyShow={isScheduled}
+                        isEmbeddable={isLive && props.isEmbeddable}
+                        notifyShow={isScheduled && !!props.userId}
                         url={props.url}
                         topicId={props.topicId}
                     />
@@ -518,6 +520,7 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                 isLive={isLive}
                 isScheduled={isScheduled}
                 duration={props.duration}
+                isEmbeddable={props.isEmbeddable}
                 topicId={props.topicId}
             />
             <div className=" flex flex-col gap-2">
@@ -541,22 +544,22 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                                               value: getFormattedDate(props.actualStartTime!, "relative"),
                                           })
                                     : isScheduled
-                                      ? t("video_info.scheduled_at", {
-                                            full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                        })
-                                      : t("video_info.ended_stream", {
-                                            value: getFormattedDate(
-                                                props.actualEndTime ?? props.scheduledStartTime,
-                                                "relative"
-                                            ),
-                                        })}
+                                    ? t("video_info.scheduled_at", {
+                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                      })
+                                    : t("video_info.ended_stream", {
+                                          value: getFormattedDate(
+                                              props.actualEndTime ?? props.scheduledStartTime,
+                                              "relative"
+                                          ),
+                                      })}
                             </div>
                         </div>
                     </div>
                     <VideoDropdown
                         programId={props.id}
-                        isLive={isLive}
-                        notifyShow={isScheduled}
+                        isEmbeddable={isLive && props.isEmbeddable}
+                        notifyShow={isScheduled && !!props.userId}
                         url={props.url}
                         topicId={props.topicId}
                     />

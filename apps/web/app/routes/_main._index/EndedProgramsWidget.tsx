@@ -9,14 +9,15 @@ import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProgramsWidgetProps) => {
+export const EndedProgramsWidget = ({ programs, userId, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const { xl, lg } = useBreakpoint();
     return (
         <div
-            className={clsx("cxl:p-3.5 p-0 rounded-lg overflow-hidden cxl:bg-gray-100 dark:cxl:bg-zinc-900", className)}
+            className={clsx("xl:p-3.5 p-0 rounded-2xl overflow-hidden xl:bg-gray-100 dark:xl:bg-zinc-900", className)}
             {...props}
         >
             <SectionTitle
@@ -35,7 +36,6 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                 {programs.map((program, i) => (
                     <VideoItem
                         key={i}
-                        className=" cxl:h-20"
                         size={xl ? "wide" : "tall"}
                         id={program.id}
                         lineClamp="1"
@@ -53,7 +53,9 @@ export const EndedProgramsWidget = ({ programs, className, ...props }: EndedProg
                         actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                         viewers={program.concurrentViewers || program.viewCount || 0}
                         duration={program.duration ?? undefined}
+                        isEmbeddable={program.isEmbeddable}
                         topicId={program.topicId}
+                        userId={userId}
                     />
                 ))}
             </div>

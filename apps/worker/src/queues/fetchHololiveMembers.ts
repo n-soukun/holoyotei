@@ -97,17 +97,33 @@ const additionalData: AdditionalData = {
                 isGroup: true,
             },
         },
+        {
+            groups: ["holoAN"],
+            channelId: "UCozx5csNhCx1wsVq3SZVkBQ",
+            talent: {
+                nameJp: "holoAN",
+                nameEn: "holoAN",
+                icon: "",
+                birthday: new Date("2016-11-7"),
+                debut: new Date("2025-5-7"),
+                youtubeSubscribers: 0,
+                isGraduated: false,
+                isGroup: true,
+            },
+        },
     ],
 };
 
 const HOLOLIVE_PAGE_WAIT = 1000; // 1秒
 const YOUTUBE_API_WAIT = 1000; // 1秒
 
+type logger = (message: string) => void;
+
 function wait(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function getTalentsPage(gp?: string) {
+async function fetchTalentListPage(gp?: string) {
     const response = await axios.get("https://hololive.hololivepro.com/talents", {
         params: {
             gp,
@@ -166,15 +182,14 @@ async function getTalentsPage(gp?: string) {
     };
 }
 
-type getTalentsPageReturn = ReturnType<typeof getTalentsPage> extends Promise<infer T> ? T : never;
-type GroupData = getTalentsPageReturn["groups"][number];
+type fetchTalentListPageReturn = ReturnType<typeof fetchTalentListPage> extends Promise<infer T> ? T : never;
 
-async function getTalentPage(path: string) {
+async function fetchTalentPage(path: string) {
     const response = await axios.get("https://hololive.hololivepro.com/talents/" + path);
     const $ = cheerio.load(response.data);
 
-    const jpNameRaw = $()
-        .find("h1")
+    const jpNameRaw = $("h1")
+        .eq(1)
         .contents()
         .filter(function () {
             return this.nodeType === 3;
@@ -186,7 +201,11 @@ async function getTalentPage(path: string) {
     const isGraduated = jpNameRaw.startsWith("【");
 
     const name_jp = isGraduated ? jpNameRaw.slice(jpNameRaw.indexOf("】") + 1).trim() : jpNameRaw;
-    const name_en = $().find("h1 span").text().trim();
+    const name_en = $("h1").eq(1).find("span").text().trim();
+
+    if (name_jp === "" || name_en === "") {
+        throw new Error(`タレント名の取得に失敗しました。path: ${path}`);
+    }
 
     const catchphrase = $().find(".catch").text();
     const description = $().find("p.txt").text();
@@ -234,89 +253,123 @@ async function getTalentPage(path: string) {
     };
 }
 
-type getTalentPageReturn = ReturnType<typeof getTalentPage> extends Promise<infer T> ? T : never;
+type fetchTalentPageReturn = ReturnType<typeof fetchTalentPage> extends Promise<infer T> ? T : never;
+
+type TalentData = fetchTalentListPageReturn["talents"][number] &
+    fetchTalentPageReturn & {
+        groups: string[];
+    };
+
+/**
+ * Hololiveのタレントとグループの一覧を取得する
+ * @param log ログ出力関数
+ * @returns  タレントとグループの一覧
+ */
+async function fetchTalentsAndGroups(log: logger) {
+    let talents: Partial<TalentData>[];
+    let groups;
+    try {
+        // Webページからタレントとグループの一覧を取得
+        const { talents: _talents, groups: _groups } = await fetchTalentListPage();
+        log("[INFO] タレントとグループの一覧を取得しました。");
+
+        // フワモコをまとめるため、モココを除外
+        const modifiedTalents = _talents.filter((talent) => !talent.name_jp.startsWith("モココ"));
+
+        // グループ名とユニット名のみを取得
+        const filteredGroups = _groups.filter((group) => !["ALL", "事務所スタッフ", "卒業生"].includes(group.name));
+
+        // ページ取得間隔をあける
+        await wait(HOLOLIVE_PAGE_WAIT);
+
+        talents = modifiedTalents;
+        groups = filteredGroups;
+    } catch (error) {
+        log("[ERROR] タレントとグループの一覧を取得できませんでした。");
+        throw error;
+    }
+
+    try {
+        log("[INFO] タレントが所属するグループを取得します。");
+        for (let i = 0; i < groups.length; i++) {
+            const group = groups[i];
+            if (!group) continue;
+
+            log(`[INFO] ${group.name} (${i + 1}/${groups.length})`);
+
+            const { talents: _talents } = await fetchTalentListPage(group.url);
+            _talents.forEach((talent) => {
+                const targetTalent = talents.find((t) => t.name_jp === talent.name_jp);
+                if (targetTalent) {
+                    if (targetTalent.groups) {
+                        targetTalent.groups.push(group.name);
+                    } else {
+                        targetTalent.groups = [group.name];
+                    }
+                }
+            });
+            await wait(HOLOLIVE_PAGE_WAIT);
+        }
+        log("[INFO] タレントが所属するグループを取得しました。");
+
+        // グループに所属していないタレントを削除
+        talents = talents.filter((talent) => talent.groups && talent.groups.length > 0);
+
+        // holoAN所属のタレント情報を削除
+        talents = talents.filter((talent) => !talent.groups?.includes("holoAN"));
+        log("[INFO] グループに所属していないタレントを削除しました。");
+    } catch (error) {
+        log("[ERROR] タレントが所属するグループを取得できませんでした。");
+        throw error;
+    }
+
+    try {
+        log("[INFO] タレントの詳細情報を取得します。");
+        for (let i = 0; i < talents.length; i++) {
+            const talent = talents[i];
+            if (!talent) continue;
+            log(`[INFO] ${talent.name_jp} (${i + 1}/${talents.length})`);
+            const detail = await fetchTalentPage(talent.url!);
+
+            Object.assign(talent, detail);
+            await wait(HOLOLIVE_PAGE_WAIT);
+        }
+    } catch (error) {
+        log("[ERROR] タレントの詳細情報を取得できませんでした。");
+        throw error;
+    }
+
+    return { talents: talents as TalentData[], groups };
+}
 
 export const fetchHololiveMembersQueue = new Queue("fetchHololiveMembers", { connection });
 
 export const fetchHololiveMembersWorker = new Worker(
     "fetchHololiveMembers",
     async (job) => {
+        const logger: logger = (message: string) => {
+            job.log(message);
+        };
+
         job.log("[INFO] データの初期化を開始します。");
+
         // 1.タレントとグループの一覧を取得
-        let talents;
-        let groups;
-        try {
-            const { talents: _talents, groups: _groups } = await getTalentsPage();
-            job.log("[INFO] タレントとグループの一覧を取得しました。");
-
-            // フワモコをまとめるため、モココを除外
-            talents = _talents.filter((talent) => !talent.name_jp.startsWith("モココ"));
-
-            // グループ名とユニット名のみを取得
-            groups = _groups.filter((group) => !["ALL", "事務所スタッフ", "卒業生"].includes(group.name));
-            await wait(HOLOLIVE_PAGE_WAIT);
-        } catch (error) {
-            job.log("[ERROR] タレントとグループの一覧を取得できませんでした。");
-            throw error;
-        }
-
-        //　2.タレントが所属するグループを取得
-        const groupsOfTalent: Map<string, GroupData[]> = new Map();
-        try {
-            job.log("[INFO] タレントが所属するグループを取得します。");
-            for (let i = 0; i < groups.length; i++) {
-                const group = groups[i];
-                if (!group) continue;
-                job.log(`[INFO] ${group.name} (${i + 1}/${groups.length})`);
-                const { talents } = await getTalentsPage(group.url);
-                talents.forEach((talent) => {
-                    if (groupsOfTalent.has(talent.name_jp)) {
-                        groupsOfTalent.get(talent.name_jp)!.push(group);
-                    } else {
-                        groupsOfTalent.set(talent.name_jp, [group]);
-                    }
-                });
-                await wait(HOLOLIVE_PAGE_WAIT);
-            }
-            job.log("[INFO] タレントが所属するグループを取得しました。");
-
-            // グループに所属していないタレントを削除
-            talents = talents.filter((talent) => groupsOfTalent.get(talent.name_jp)?.length);
-            job.log("[INFO] グループに所属していないタレントを削除しました。");
-        } catch (error) {
-            job.log("[ERROR] タレントが所属するグループを取得できませんでした。");
-            throw error;
-        }
-
-        // 3.各タレントの詳細情報を取得
-        const talentDetails: Map<string, getTalentPageReturn> = new Map();
-        try {
-            job.log("[INFO] タレントの詳細情報を取得します。");
-            for (let i = 0; i < talents.length; i++) {
-                const talent = talents[i];
-                if (!talent) continue;
-                job.log(`[INFO] ${talent.name_jp} (${i + 1}/${talents.length})`);
-                const detail = await getTalentPage(talent.url);
-
-                talentDetails.set(talent.name_jp, detail);
-                await wait(HOLOLIVE_PAGE_WAIT);
-            }
-        } catch (error) {
-            job.log("[ERROR] タレントの詳細情報を取得できませんでした。");
-            throw error;
-        }
+        const { talents, groups } = await fetchTalentsAndGroups(logger);
 
         // 4.グループデータを作成&保存
-        let savedGroups: TalentGroup[];
+        let savedGroups: TalentGroup[] = [];
         try {
-            savedGroups = [];
             // グループの順番を保持するためfor文を使用
             for (const group of groups) {
-                const saved = await prisma.talentGroup.create({
-                    data: {
+                const saved = await prisma.talentGroup.upsert({
+                    where: {
+                        name: group.name,
+                    },
+                    create: {
                         name: group.name,
                         icon: "",
                     },
+                    update: {},
                 });
                 savedGroups.push(saved);
             }
@@ -332,8 +385,7 @@ export const fetchHololiveMembersWorker = new Worker(
             job.log("[INFO] YouTubeチャンネルの情報を取得します。");
             // チャンネルIDとカスタムIDを取得
             const talentsChannelList = talents.map((talent) => {
-                const detail = talentDetails.get(talent.name_jp);
-                const url = detail?.links.find((link) => link.name === "YouTube")?.url ?? "";
+                const url = talent.links.find((link) => link.name === "YouTube")?.url ?? "";
                 const channelId = url.match(/channel\/(@?[a-zA-Z0-9_-]+)/)?.[1];
                 const customUrl = url.match(/(@[a-zA-Z0-9_-]+)/)?.[1];
                 return {
@@ -404,7 +456,7 @@ export const fetchHololiveMembersWorker = new Worker(
         }
 
         // 6.YouTubeチャンネルデータを作成&保存
-        let savedYTChannels: YouTubeChannel[];
+        let savedYTChannels: YouTubeChannel[] = [];
         try {
             const ytChannelEntities: Prisma.YouTubeChannelCreateInput[] = talents
                 .map((talent) => {
@@ -445,9 +497,25 @@ export const fetchHololiveMembersWorker = new Worker(
                 );
             }
 
-            savedYTChannels = await prisma.youTubeChannel.createManyAndReturn({
-                data: ytChannelEntities as Prisma.YouTubeChannelCreateInput[],
-            });
+            for (const ytChannelData of ytChannelEntities) {
+                const saved = await prisma.youTubeChannel.upsert({
+                    where: {
+                        platform_channelId: {
+                            platform: "YouTube",
+                            channelId: ytChannelData.channelId,
+                        },
+                    },
+                    create: {
+                        ...ytChannelData,
+                        platform: "YouTube",
+                    },
+                    update: {
+                        ...ytChannelData,
+                        platform: "YouTube",
+                    },
+                });
+                savedYTChannels.push(saved);
+            }
             job.log("[INFO] YouTubeチャンネルデータを作成しました。");
         } catch (error) {
             job.log("[ERROR] YouTubeチャンネルデータを作成できませんでした。");
@@ -457,30 +525,27 @@ export const fetchHololiveMembersWorker = new Worker(
         // 7.タレントデータを作成&保存
         try {
             const talentEntities: Prisma.TalentCreateInput[] = talents.map((talent) => {
-                const detail = talentDetails.get(talent.name_jp);
-                const groups = groupsOfTalent.get(talent.name_jp) ?? [];
-
                 // 誕生日を求める
                 const birthday = (() => {
-                    const str = detail?.data.birthday ?? "5月15日";
+                    const str = talent.data.birthday ?? "5月15日";
                     const result = str.match(/(\d{1,2})月(\d{1,2})日/);
-                    const month = result ? result[1] ?? "5" : "5";
-                    const day = result ? result[2] ?? "15" : "15";
+                    const month = result ? (result[1] ?? "5") : "5";
+                    const day = result ? (result[2] ?? "15") : "15";
                     return new Date(2016, parseInt(month) - 1, parseInt(day)); // 誕生年は2016年に固定
                 })();
 
                 // デビュー年月日を求める
                 const debut = (() => {
-                    const str = detail?.data.debut ?? "2017年9月7日";
+                    const str = talent.data.debut ?? "2017年9月7日";
                     const result = str.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-                    const year = result ? result[1] ?? "2017" : "2017";
-                    const month = result ? result[2] ?? "9" : "9";
-                    const day = result ? result[3] ?? "7" : "7";
+                    const year = result ? (result[1] ?? "2017") : "2017";
+                    const month = result ? (result[2] ?? "9") : "9";
+                    const day = result ? (result[3] ?? "7") : "7";
                     return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
                 })();
 
                 // 所属しているグループを取得
-                const talentGroups = savedGroups.filter((group) => groups.some((g) => g.name === group.name));
+                const talentGroups = savedGroups.filter((group) => talent.groups.some((name) => name === group.name));
 
                 // YouTubeチャンネルを取得
                 const channelData = channelsOfTalent.get(talent.name_jp);
@@ -519,12 +584,18 @@ export const fetchHololiveMembersWorker = new Worker(
                 talentEntities.push(
                     ...additionalData.talents.map((t) => {
                         const talent = t.talent;
-                        const groups = t.groups.map((g) => savedGroups.find((group) => group.name === g)!);
+                        const groups = t.groups.map((g) => savedGroups.find((group) => group.name === g));
+
+                        if (groups.some((g) => !g)) {
+                            job.log("[ERROR] 追加データのグループ情報を取得できませんでした。");
+                            throw new Error("追加データのグループ情報を取得できませんでした。");
+                        }
+
                         const channel = savedYTChannels.find((c) => c.channelId === t.channelId);
                         return {
                             ...talent,
                             talentGroups: {
-                                connect: groups.map((group) => ({ id: group.id })),
+                                connect: groups.map((group) => ({ id: group!.id })),
                             },
                             ytChannels: channel
                                 ? {
@@ -539,11 +610,18 @@ export const fetchHololiveMembersWorker = new Worker(
             // タレントの順番を保持するためfor文を使用
             for (const talent of talentEntities) {
                 // タレントを作成
-                const created = await prisma.talent.create({ data: talent });
+                const created = await prisma.talent.upsert({
+                    where: { nameJp: talent.nameJp },
+                    create: talent,
+                    update: talent,
+                });
 
                 // トピックを作成
-                await prisma.webPushTopic.create({
-                    data: {
+                await prisma.webPushTopic.upsert({
+                    where: {
+                        topic: `talent-${created.id}`,
+                    },
+                    create: {
                         topic: `talent-${created.id}`,
                         talent: {
                             connect: {
@@ -551,6 +629,7 @@ export const fetchHololiveMembersWorker = new Worker(
                             },
                         },
                     },
+                    update: {},
                 });
             }
             job.log("[INFO] タレントデータを作成しました。");

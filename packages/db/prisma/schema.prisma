@@ -22,7 +22,7 @@ datasource db {
 
 model Program {
   id                 Int       @id @default(autoincrement())
-  videoId            String    @unique
+  videoId            String
   title              String
   description        String
   url                String
@@ -36,6 +36,7 @@ model Program {
   concurrentViewers  Int?
   viewCount          Int?
   duration           Int?
+  isEmbeddable       Boolean   @default(true)
   talentId           Int?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
@@ -45,12 +46,14 @@ model Program {
 
   talent        Talent?  @relation("TalentsPrograms", fields: [talentId], references: [id])
   colaboTalents Talent[] @relation("TalentsColaboPrograms")
+
+  @@unique([platform, videoId])
 }
 
 model YouTubeChannel {
   id                Int      @id @default(autoincrement())
-  channelId         String   @unique
-  customUrl         String   @unique
+  channelId         String
+  customUrl         String
   talentId          Int?
   title             String
   icon              String
@@ -58,10 +61,14 @@ model YouTubeChannel {
   url               String
   subscriberCount   Int
   callbackUrl       String
+  platform          String   @default("YouTube")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   talent Talent? @relation(fields: [talentId], references: [id])
+
+  @@unique([platform, channelId])
+  @@unique([platform, customUrl])
 }
 
 model Talent {
@@ -91,7 +98,7 @@ model Talent {
 
 model TalentGroup {
   id        Int      @id @default(autoincrement())
-  name      String
+  name      String   @unique
   icon      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

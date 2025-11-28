@@ -28,6 +28,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
                     youtubeChannelUrl: true,
                 },
             },
+            platform: true,
+            isEmbeddable: true,
         },
     });
 

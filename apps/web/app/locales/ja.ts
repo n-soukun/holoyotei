@@ -1,7 +1,3 @@
-import { register } from "module";
-import { C } from "node_modules/react-router/dist/development/index-react-server-client-BIz4AUNd.mjs";
-import { off } from "process";
-
 export default {
     language: "言語",
     theme: "テーマ",
@@ -160,5 +156,11 @@ export default {
     },
     alert: {
         unsaved_changes: "保存していない変更があります。よろしいですか？",
+    },
+    context_menu: {
+        open_in_new_tab: "新しいタブで開く",
+        cancel_notification: "通知をキャンセル",
+        recive_notification: "通知を受け取る",
+        play_on_holotv: "ホロTVで再生する",
     },
 };

@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { AdmaxAD } from "../../components/AdmaxAD";
 
 export interface FooterProps extends React.HTMLAttributes<HTMLDivElement> {
     nonce: string;

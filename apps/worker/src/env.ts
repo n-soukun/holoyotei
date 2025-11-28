@@ -24,6 +24,16 @@ const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 
+// Twitch API
+const TWITCH_CLIENT_ID = process.env.TWITCH_CLIENT_ID;
+const TWITCH_CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
+const TWITCH_EVENTSUB_SECRET = process.env.TWITCH_EVENTSUB_SECRET;
+
+// TwitCasting API
+const TWICAS_CLIENT_ID = process.env.TWICAS_CLIENT_ID;
+const TWICAS_CLIENT_SECRET = process.env.TWICAS_CLIENT_SECRET;
+const TWICAS_WEBHOOK_SIGNAITURE = process.env.TWICAS_WEBHOOK_SIGNAITURE;
+
 // Validation
 if (!API_TOKEN) {
     throw new Error("API_TOKEN is not set");
@@ -49,6 +59,24 @@ if (!VAPID_PUBLIC_KEY) {
 if (!VAPID_PRIVATE_KEY) {
     throw new Error("VAPID_PRIVATE_KEY is not set");
 }
+if (!TWITCH_CLIENT_ID) {
+    throw new Error("TWITCH_CLIENT_ID is not set");
+}
+if (!TWITCH_CLIENT_SECRET) {
+    throw new Error("TWITCH_CLIENT_SECRET is not set");
+}
+if (!TWITCH_EVENTSUB_SECRET) {
+    throw new Error("TWITCH_EVENTSUB_SECRET is not set");
+}
+if (!TWICAS_CLIENT_ID) {
+    throw new Error("TWICAS_CLIENT_ID is not set");
+}
+if (!TWICAS_CLIENT_SECRET) {
+    throw new Error("TWICAS_CLIENT_SECRET is not set");
+}
+if (!TWICAS_WEBHOOK_SIGNAITURE) {
+    throw new Error("TWICAS_WEBHOOK_SIGNAITURE is not set");
+}
 export default {
     ADMIN_PASSWORD,
     API_PORT,
@@ -62,4 +90,10 @@ export default {
     YOUTUBE_API_KEY,
     VAPID_PUBLIC_KEY,
     VAPID_PRIVATE_KEY,
+    TWITCH_CLIENT_ID,
+    TWITCH_CLIENT_SECRET,
+    TWITCH_EVENTSUB_SECRET,
+    TWICAS_CLIENT_ID,
+    TWICAS_CLIENT_SECRET,
+    TWICAS_WEBHOOK_SIGNAITURE,
 };

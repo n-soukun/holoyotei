@@ -10,6 +10,8 @@ import { queues } from "./queues/index.js";
 import { pubsubExpressAdapter } from "@holoyotei/pubsubhubbub/express";
 import { Server } from "http";
 import { pubsubhubbub } from "./lib/pubsubhubbub.js";
+import { twitchEventSub } from "./lib/twitch.js";
+import { twicasWebHookReceiver } from "./lib/twicas.js";
 
 const log: Logger<ILogObj> = new Logger({
     name: "express",
@@ -72,6 +74,22 @@ app.route("/callback/pubsubhubbub").all(async (req, res) => {
     }
     res = await pubsubExpressAdapter(req, res, pubsubhubbub);
     return res;
+});
+
+app.route("/callback/eventsub").all(async (req, res) => {
+    twitchEventSub.handler(req, res).catch((error) => {
+        log.error("Error handling EventSub callback:", error);
+        res.status(400).send(`Error handling EventSub callback: ${error}`);
+    });
+});
+
+app.route("/callback/twitcasting").post(async (req, res) => {
+    try {
+        twicasWebHookReceiver.handleRequest(req, res);
+    } catch (error) {
+        log.error("Error handling TwitCasting WebHook callback:", error);
+        res.status(400).send(`Error handling TwitCasting WebHook callback: ${error}`);
+    }
 });
 
 app.use("/", express.static("public"));

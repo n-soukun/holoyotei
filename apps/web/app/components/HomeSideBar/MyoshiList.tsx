@@ -12,7 +12,7 @@ import { EditMyoshiDialog } from "~/components/EditMyoshiDialog";
 import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 import { useHoloTV } from "~/hooks/useHoloTV";
 
-function getMessage(talent: TalentData, t: TFunction): string | undefined {
+function createMessage(talent: TalentData, t: TFunction): string | undefined {
     let message;
     if (talent.isLive) {
         message = talent.programTitle ?? "";
@@ -71,7 +71,7 @@ export const DummyMyoshiList = ({ className, open = true }: { className?: string
                 className
             )}
         >
-            <div className={clsx("w-full p-2 rounded-lg bg-gray-100 select-none", "dark:bg-zinc-900")}>
+            <div className={clsx("w-full p-2 rounded-2xl bg-gray-100 select-none", "dark:bg-zinc-900")}>
                 <div className={clsx("m-1.5", !open && "mx-2")}>
                     <SectionTitle
                         open={open}
@@ -85,8 +85,8 @@ export const DummyMyoshiList = ({ className, open = true }: { className?: string
                 <div className=" flex p-1.5">
                     <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
                     <div className=" grow ml-3 min-w-0 flex flex-col">
-                        <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300 dark:bg-zinc-700"></div>
-                        <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300 dark:bg-zinc-700"></div>
+                        <div className=" w-20 h-4 mt-0.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
+                        <div className=" w-36 h-3 mt-1.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
                     </div>
                 </div>
             </div>
@@ -143,7 +143,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
     return (
         <div
             className={clsx(
-                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
+                "w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
                 !open && "w-[60px] overflow-hidden px-1.5",
                 className
             )}
@@ -175,7 +175,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
                                     id={talent.id}
                                     name={isJP ? talent.nameJp : talent.nameEn}
                                     icon={talent.icon}
-                                    message={getMessage(talent, t)}
+                                    message={createMessage(talent, t)}
                                     status={talent.isLive ? "live" : talent.colabo?.isLive ? "online" : "offline"}
                                     url={talent.url}
                                 />
@@ -206,7 +206,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
 
 export const MyoshiListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
+        <div className={clsx("w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5 flex gap-3">
                 <SectionTitle
                     className="grow"

@@ -9,26 +9,29 @@ import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const HotProgramsWidget = ({ programs, className, ...props }: HotProgramsWidgetProps) => {
+export const HotProgramsWidget = ({ programs, userId, className, ...props }: HotProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const [activeTab, setActiveTab] = useState("recommended");
     const { program: holoTvProgram } = useHoloTV();
 
     const TabItems = [{ title: t("tab_text.recomend_programs"), key: "recommended" }];
 
-    if (holoTvProgram && holoTvProgram.status === 1) {
+    let showChatTab = false;
+    if (holoTvProgram && holoTvProgram.status === 1 && holoTvProgram.platform === "YouTube") {
+        showChatTab = true;
         TabItems.push({ title: t("tab_text.show_chat"), key: "chat" });
     }
 
     return (
         <div className="flex flex-col max-w-[480px]">
             <TabList tabs={TabItems} activeTabKey={activeTab} onTabClick={setActiveTab} className=" mb-4" />
-            {activeTab === "chat" && holoTvProgram && holoTvProgram.status === 1 ? (
-                <ChatWidget videoId={holoTvProgram.videoId} className=" grow" />
+            {activeTab === "chat" && showChatTab ? (
+                <ChatWidget videoId={holoTvProgram!.videoId} className=" grow" />
             ) : (
-                <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
+                <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-[360px]", className)} {...props}>
                     {programs.slice(0, 3).map((program, i) => (
                         <VideoItem
                             key={i}
@@ -39,7 +42,7 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
+                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -48,7 +51,9 @@ export const HotProgramsWidget = ({ programs, className, ...props }: HotPrograms
                             actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                             viewers={program.concurrentViewers || program.viewCount || 0}
                             duration={program.duration ?? undefined}
+                            isEmbeddable={program.isEmbeddable}
                             topicId={program.topicId}
+                            userId={userId}
                         />
                     ))}
                 </div>

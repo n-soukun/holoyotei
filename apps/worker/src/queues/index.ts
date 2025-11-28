@@ -1,47 +1,102 @@
 import { Queue, Worker } from "bullmq";
 
 import { deleteOldProgramsQueue, deleteOldProgramsWorker } from "./deleteOldPrograms.js";
-import { everyHourQueue, everyHourWorker } from "./everyHour.js";
-import { everyMinutesQueue, everyMinutesWorker } from "./everyMinutes.js";
 import { fetchHololiveMembersQueue, fetchHololiveMembersWorker } from "./fetchHololiveMembers.js";
-import { fetchYouTubeChannelFeedQueue, fetchYouTubeChannelFeedWorker } from "./fetchYouTubeChannelFeed.js";
-import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoWorker } from "./fetchYouTubeChannelInfo.js";
-import { fetchYouTubeVideoInfoQueue, fetchYouTubeVideoInfoWorker } from "./fetchYouTubeVideoInfo.js";
 import { sendNotificationsQueue, sendNotificationsWorker } from "./sendNotifications.js";
-import { subscribeYouTubeChannelFeedQueue, subscribeYouTubeChannelFeedWorker } from "./subscribeYouTubeChannelFeed.js";
-import { syncLiveScheduleQueue, syncLiveScheduleWorker } from "./syncLiveSchedule.js";
-import { syncLiveStateQueue, syncLiveStateQueueWorker } from "./syncLiveState.js";
 import { syncTalentsInfoQueue, syncTalentsInfoWorker } from "./syncTalentsInfo.js";
-import { updateSubscribesQueue, updateSubscribesWorker } from "./updateSubscribes.js";
+import {
+    fetchYouTubeChannelFeedQueue,
+    fetchYouTubeChannelFeedWorker,
+    fetchYouTubeChannelInfoQueue,
+    fetchYouTubeChannelInfoWorker,
+    fetchYouTubeLiveScheduleQueue,
+    fetchYouTubeLiveScheduleWorker,
+    fetchYouTubeVideoInfoQueue,
+    fetchYouTubeVideoInfoWorker,
+    registerYouTubePubSubQueue,
+    registerYouTubePubSubWorker,
+    subscribeYouTubeChannelFeedQueue,
+    subscribeYouTubeChannelFeedWorker,
+    syncYouTubeChannelsQueue,
+    syncYouTubeChannelsWorker,
+    syncYouTubeProgramsQueue,
+    syncYouTubeProgramsWorker,
+} from "./youtube/index.js";
+import {
+    fetchTwitchUsersQueue,
+    fetchTwitchUsersWorker,
+    registerTwitchEventSubQueue,
+    registerTwitchEventSubWorker,
+    syncTwitchChannelsQueue,
+    syncTwitchChannelsWorker,
+    syncTwitchProgramsQueue,
+    syncTwitchProgramsWorker,
+} from "./twitch/index.js";
+import {
+    fetchTwiCasUserInfoQueue,
+    fetchTwiCasUserInfoWorker,
+    registerTwiCasWebHookQueue,
+    registerTwiCasWebHookWorker,
+    syncTwiCasChannelsQueue,
+    syncTwiCasChannelsWorker,
+    syncTwiCasProgramsQueue,
+    syncTwiCasProgramsWorker,
+} from "./twicas/index.js";
 
 export const queues: Queue[] = [
     deleteOldProgramsQueue,
     fetchHololiveMembersQueue,
+    syncTalentsInfoQueue,
+    sendNotificationsQueue,
+
+    // youtube
     fetchYouTubeChannelFeedQueue,
     fetchYouTubeChannelInfoQueue,
+    fetchYouTubeLiveScheduleQueue,
     fetchYouTubeVideoInfoQueue,
+    registerYouTubePubSubQueue,
     subscribeYouTubeChannelFeedQueue,
-    syncLiveScheduleQueue,
-    syncLiveStateQueue,
-    syncTalentsInfoQueue,
-    updateSubscribesQueue,
-    everyHourQueue,
-    everyMinutesQueue,
-    sendNotificationsQueue,
+    syncYouTubeChannelsQueue,
+    syncYouTubeProgramsQueue,
+
+    // twitch
+    fetchTwitchUsersQueue,
+    registerTwitchEventSubQueue,
+    syncTwitchChannelsQueue,
+    syncTwitchProgramsQueue,
+
+    // twicas
+    fetchTwiCasUserInfoQueue,
+    registerTwiCasWebHookQueue,
+    syncTwiCasChannelsQueue,
+    syncTwiCasProgramsQueue,
 ];
 
 export const workers: Worker[] = [
     deleteOldProgramsWorker,
     fetchHololiveMembersWorker,
-    fetchYouTubeChannelFeedWorker,
-    fetchYouTubeVideoInfoWorker,
-    fetchYouTubeChannelInfoWorker,
-    syncLiveScheduleWorker,
-    syncLiveStateQueueWorker,
     syncTalentsInfoWorker,
-    subscribeYouTubeChannelFeedWorker,
-    updateSubscribesWorker,
-    everyHourWorker,
-    everyMinutesWorker,
     sendNotificationsWorker,
+
+    // youtube
+    fetchYouTubeChannelFeedWorker,
+    fetchYouTubeChannelInfoWorker,
+    fetchYouTubeLiveScheduleWorker,
+    fetchYouTubeVideoInfoWorker,
+    registerYouTubePubSubWorker,
+    subscribeYouTubeChannelFeedWorker,
+    syncYouTubeChannelsWorker,
+    syncYouTubeProgramsWorker,
+
+    // twitch
+    fetchTwitchUsersWorker,
+    registerTwitchEventSubWorker,
+    syncTwitchChannelsWorker,
+    syncTwitchProgramsWorker,
+
+    // twicas
+    fetchTwiCasUserInfoWorker,
+    registerTwiCasWebHookWorker,
+    syncTwiCasChannelsWorker,
+    syncTwiCasProgramsWorker,
 ];

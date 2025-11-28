@@ -8,9 +8,10 @@ import { useBreakpoint } from "~/hooks/useBreakpoint";
 
 export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
+    userId?: string | null;
 }
 
-export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgramsWidgetProps) => {
+export const LiveProgramsWidget = ({ programs, userId, className, ...props }: LiveProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
     const { lg } = useBreakpoint();
     return (
@@ -35,7 +36,7 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
+                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}
@@ -44,7 +45,9 @@ export const LiveProgramsWidget = ({ programs, className, ...props }: LiveProgra
                             actualEndTime={program.actualEndTime ? new Date(program.actualEndTime) : null}
                             viewers={program.concurrentViewers || program.viewCount || 0}
                             duration={program.duration ?? undefined}
+                            isEmbeddable={program.isEmbeddable}
                             topicId={program.topicId}
+                            userId={userId}
                         />
                     ))}
                 </div>

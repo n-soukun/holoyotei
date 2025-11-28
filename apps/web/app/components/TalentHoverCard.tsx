@@ -66,7 +66,7 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                     />
                                 )}
                             </div>
-                            <div className=" absolute left-4 top-8 w-16 h-16 rounded-full border-4 border-white dark:border-zinc-950">
+                            <div className=" absolute left-4 top-8 w-16 h-16 rounded-full border-4 border-card">
                                 <img
                                     className="w-full h-full object-cover rounded-full"
                                     src={data.icon}
@@ -75,7 +75,7 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                 {data.status > 0 && (
                                     <div
                                         className={clsx(
-                                            "absolute -right-1 -bottom-1 w-4 h-4 rounded-full border-4 border-white dark:border-zinc-950 box-content",
+                                            "absolute -right-1 -bottom-1 w-4 h-4 rounded-full border-4 border-card box-content",
                                             data.status === 1 && "bg-green-500",
                                             data.status === 2 && "bg-red-500"
                                         )}

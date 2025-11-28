@@ -3,7 +3,6 @@ import { useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
-import isMobile from "is-mobile";
 
 import { prisma } from "../../lib/prisma";
 
@@ -18,8 +17,7 @@ import { EndedProgramsWidget, EndedProgramsWidgetSkeleton } from "./EndedProgram
 import { Footer } from "./Footer";
 import { HoloTVWidget } from "./HoloTVWidget";
 import { HotProgramsWidget, HotProgramsWidgetSkeleton } from "./HotProgramsWidget";
-import { AdmaxAD } from "~/components/AdmaxAD";
-import { SPOnly } from "~/components/SPOnly";
+
 import { getInstance } from "~/middlewares/i18next";
 
 import { Route } from "./+types/route";
@@ -52,9 +50,14 @@ async function getLivePrograms() {
         where: {
             status: 1,
         },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
+        orderBy: [
+            {
+                scheduledStartTime: "asc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -75,9 +78,14 @@ async function getScheduledPrograms() {
         where: {
             status: 0,
         },
-        orderBy: {
-            scheduledStartTime: "asc",
-        },
+        orderBy: [
+            {
+                scheduledStartTime: "asc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -98,9 +106,14 @@ async function getEndedPrograms() {
         where: {
             status: 2,
         },
-        orderBy: {
-            actualEndTime: "desc",
-        },
+        orderBy: [
+            {
+                actualEndTime: "desc",
+            },
+            {
+                id: "asc",
+            },
+        ],
         include: {
             talent: {
                 include: {
@@ -182,6 +195,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
         endedPrograms: endedProgramsAsync,
         topics,
         timestamp: Date.now(),
+        userId: userId ?? null,
     };
 };
 
@@ -189,7 +203,7 @@ export type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 export default function Index({ loaderData }: Route.ComponentProps) {
     const setTopic = useSetAtom(topicAtom);
-    const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms } = loaderData;
+    const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms, userId } = loaderData;
     const revalidator = useRevalidator();
     useFocusReturns(() => {
         revalidator.revalidate();
@@ -209,41 +223,14 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
                 </div>
                 <div className=" lg:p-0 px-4">
-                    {/*{isMobile({ tablet: true }) ? (
-                        <SPOnly>
-                            <div className=" mb-4 flex justify-center">
-                                <div className=" w-[320px] h-[50px] bg-slate-100 dark:bg-zinc-900">
-                                    <AdmaxAD
-                                        nonce={nonce}
-                                        admaxId="48c7fbe16c0204b4d99af49ab405093f"
-                                        width={320}
-                                        height={50}
-                                        type="banner"
-                                    />
-                                </div>
-                            </div>
-                        </SPOnly>
-                    ) : (
-                        <SPOnly pc={true}>
-                            <div className=" mb-4 flex justify-center">
-                                <div className=" w-[468px] h-[60px] bg-slate-100 dark:bg-zinc-900">
-                                    <AdmaxAD
-                                        nonce={nonce}
-                                        admaxId="4b59eaa6baf81b1599f1ab17fcce4b3b"
-                                        width={468}
-                                        height={60}
-                                        type="banner"
-                                    />
-                                </div>
-                            </div>
-                        </SPOnly>
-                    )}*/}
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
-                        <Await resolve={livePrograms}>{(value) => <LiveProgramsWidget programs={value} />}</Await>
+                        <Await resolve={livePrograms}>
+                            {(value) => <LiveProgramsWidget programs={value} userId={userId} />}
+                        </Await>
                     </Suspense>
                     <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
                         <Await resolve={scheduledPrograms}>
-                            {(value) => <ScheduledProgramsWidget programs={value} className=" mt-6" />}
+                            {(value) => <ScheduledProgramsWidget programs={value} userId={userId} className=" mt-6" />}
                         </Await>
                     </Suspense>
                 </div>
@@ -253,13 +240,15 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <Await resolve={hotPrograms}>
                         {(value) => (
                             <div className="mb-4 xl:block hidden w-full">
-                                <HotProgramsWidget programs={value} />
+                                <HotProgramsWidget programs={value} userId={userId} />
                             </div>
                         )}
                     </Await>
                 </Suspense>
                 <Suspense fallback={<EndedProgramsWidgetSkeleton />}>
-                    <Await resolve={endedPrograms}>{(value) => <EndedProgramsWidget programs={value} />}</Await>
+                    <Await resolve={endedPrograms}>
+                        {(value) => <EndedProgramsWidget programs={value} userId={userId} />}
+                    </Await>
                 </Suspense>
                 <Footer nonce={nonce} className="mt-4 sticky top-4" />
             </div>
