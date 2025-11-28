@@ -1,7 +1,7 @@
 import { prisma } from "~/lib/prisma";
 import { sessionStorage } from "~/modules/sessions.server";
 import type { Route } from "./+types/api.programs.recommended";
-import type { ProgramWithTalent } from "../hooks/useHoloTV";
+import { Program } from "@holoyotei/db";
 
 export async function loader({ request }: Route.LoaderArgs) {
     // 現在放送中の番組を取得
@@ -18,26 +18,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const programSelect = {
         id: true,
-        videoId: true,
-        title: true,
         status: true,
-        url: true,
-        scheduledStartTime: true,
-        topicId: true,
-        talent: {
-            select: {
-                id: true,
-                nameJp: true,
-                nameEn: true,
-                icon: true,
-                youtubeChannelUrl: true,
-            },
-        },
-        platform: true,
-        isEmbeddable: true,
     };
 
-    let recomendProgram: ProgramWithTalent | null = null;
+    let recomendProgram: Pick<Program, "id" | "status"> | null = null;
     let isFavorite = false;
     if (userId) {
         const preferenceTalents = await prisma.favoriteTalentsOnUsers.findMany({
@@ -145,7 +129,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
 
     return {
-        program: recomendProgram,
+        program: recomendProgram ?? null,
         isFavorite,
     };
 }

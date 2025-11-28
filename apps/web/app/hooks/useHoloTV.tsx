@@ -5,6 +5,7 @@ import { Program, Talent } from "@holoyotei/db";
 import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id";
 import { LoaderData as ProgramsStatusLoaderData } from "~/routes/api.programs.$id.status";
 import { LoaderData as RecomendProgramLoaderData } from "~/routes/api.programs.recommended";
+import { useRevalidator } from "react-router";
 
 type ProgramPickKeys =
     | "id"
@@ -37,54 +38,67 @@ export interface UseHoloTVReturn {
     syncProgram: () => Promise<void>;
 }
 
+/**
+ * 番組情報を取得する
+ * @param id 番組ID
+ */
+const fetchProgram = async (id: number): Promise<ProgramsItemLoaderData | null> => {
+    const res = await fetch(`/api/programs/${id}`);
+    if (!res.ok) {
+        toast.error("番組情報の取得に失敗しました");
+        return null;
+    }
+    const data = (await res.json()) as ProgramsItemLoaderData;
+    return data;
+};
+
+/**
+ * 番組の配信状況を取得する
+ * @param id 番組ID
+ */
+const fetchProgramStatus = async (id: number): Promise<number | null> => {
+    const res = await fetch(`/api/programs/${id}/status`);
+    if (!res.ok) {
+        toast.error("番組情報の取得に失敗しました");
+        return null;
+    }
+    const data = (await res.json()) as ProgramsStatusLoaderData;
+    return data.status;
+};
+
+/**
+ * おすすめ番組を取得する
+ * @param omit 除外する番組IDリスト
+ */
+const fetchRecomendedProgram = async (omit: number[] = []): Promise<RecomendProgramLoaderData | null> => {
+    const res = await fetch(`/api/programs/recommended?omit=${omit.join(",")}`);
+    if (!res.ok) {
+        toast.error("おすすめ番組の取得に失敗しました");
+        return null;
+    }
+    const data = (await res.json()) as RecomendProgramLoaderData;
+    return data;
+};
+
 const HoloTVContext = createContext<UseHoloTVReturn | null>(null);
 
 export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
+    const revalidator = useRevalidator();
     const [program, setProgram] = useState<ProgramWithTalent | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
     const [omit, setOmit] = useState<number[]>([]);
 
-    const getProgram = async (id: number) => {
-        const res = await fetch(`/api/programs/${id}`);
-        if (!res.ok) {
-            toast.error("番組情報の取得に失敗しました");
-            return null;
-        }
-        const data = (await res.json()) as ProgramsItemLoaderData;
-        return data;
-    };
-
-    const getProgramStatus = async (id: number) => {
-        const res = await fetch(`/api/programs/${id}/status`);
-        if (!res.ok) {
-            toast.error("番組情報の取得に失敗しました");
-            return null;
-        }
-        const data = (await res.json()) as ProgramsStatusLoaderData;
-        return data.status;
-    };
-
-    const getRecomendedProgram = async (omit: number[] = []) => {
-        const res = await fetch(`/api/programs/recommended?omit=${omit.join(",")}`);
-        if (!res.ok) {
-            toast.error("おすすめ番組の取得に失敗しました");
-            return null;
-        }
-        const data = (await res.json()) as RecomendProgramLoaderData;
-        return data;
-    };
-
-    const setProgramById = async (id: number | null) => {
+    const setProgramById = async (id: number | null, isFavorite: boolean = true) => {
         if (!id) {
             setProgram(null);
             setIsFavorite(false);
             return;
         }
-        const data = await getProgram(id);
+        const data = await fetchProgram(id);
         if (!data) return;
         setProgram(data);
-        setIsFavorite(true);
+        setIsFavorite(isFavorite);
     };
 
     const setPlaying = (playing: boolean) => {
@@ -92,7 +106,7 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
     };
 
     const syncProgram = async () => {
-        const data = await getRecomendedProgram();
+        const data = await fetchRecomendedProgram();
         if (!data) {
             // setState((prev) => ({ ...prev, program: null, isFavorite: false }));
             setProgram(null);
@@ -100,55 +114,60 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
             return;
         }
 
-        // お気に入り番組へ変わった場合は更新
-        if (data.program && data?.isFavorite && !isFavorite && !omit.includes(data.program.id)) {
+        if (!program) {
+            // 初回取得時はそのままセット
+            setProgramById(data.program?.id ?? null, data.isFavorite);
+        } else if (data.program && data?.isFavorite && !isFavorite && !omit.includes(data.program.id)) {
+            // お気に入り番組へ変わった場合は更新
             const beforeProgram = program;
-            // setState((prev) => ({ ...prev, program: data.program, isFavorite: true }));
-            setProgram(data.program);
-            setIsFavorite(true);
+            console.log("お気に入りの番組へ変わったので更新", data.program.id);
+            setProgramById(data.program.id, true);
+            // ページ全体も更新
+            revalidator.revalidate();
             toast.success("お気に入りの配信に切り替えました", {
                 action: {
                     label: "キャンセル",
                     onClick: () => {
-                        const newOmit = beforeProgram ? [...omit, data.program!.id] : omit;
+                        const newOmit = beforeProgram ? [...omit, data.program!.id!] : omit;
                         setProgram(beforeProgram);
                         setIsFavorite(false);
                         setOmit(newOmit);
                     },
                 },
             });
+        } else if (program?.status === 0 && data.program?.status === 1) {
+            console.log("放送中の番組へ変わったので更新", data.program.id);
+            // 放送中の番組へ変わった場合は更新
+            setProgramById(data.program.id, data.isFavorite);
+            // ページ全体も更新
+            revalidator.revalidate();
         }
     };
 
     useEffect(() => {
-        if (program == null) {
-            getRecomendedProgram().then((data) => {
-                if (data) {
-                    setProgram(data.program);
-                    setIsFavorite(data.isFavorite);
-                }
-            });
-        }
-    }, []);
-
-    useEffect(() => {
-        if (program && isPlaying) {
-            const programId = program.id;
-
-            const sync = async () => {
-                console.log("sync program status", programId);
-                const status = await getProgramStatus(programId);
-                if (!status) {
+        const sync = async () => {
+            if (program) {
+                const programId = program.id;
+                const status = await fetchProgramStatus(programId);
+                if (status === null) {
                     setPlaying(false);
                     return;
                 }
 
+                // 状態データを更新
+                if (program.status !== status) {
+                    setProgram((prev) => {
+                        if (!prev) return prev;
+                        return { ...prev, status };
+                    });
+                }
+
+                // 配信が終了した場合
                 if (status === 2) {
                     setPlaying(false);
-                    const nextData = await getRecomendedProgram([programId]);
-                    if (nextData) {
-                        setProgram(nextData.program);
-                        setIsFavorite(nextData.isFavorite);
+                    const nextProgramData = await fetchRecomendedProgram([programId]);
+                    if (nextProgramData && nextProgramData.program) {
+                        setProgramById(nextProgramData.program.id, nextProgramData.isFavorite);
                     } else {
                         setProgram(null);
                         setIsFavorite(false);
@@ -157,14 +176,17 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
                 }
 
                 await syncProgram();
-            };
+            } else {
+                await syncProgram();
+            }
+        };
 
-            const interval = setInterval(sync, 30_000); // 30秒ごとに同期
-            return () => {
-                clearInterval(interval);
-            };
-        }
-    }, [isPlaying]);
+        const interval = setInterval(sync, 30_000); // 30秒ごとに同期
+        sync();
+        return () => {
+            clearInterval(interval);
+        };
+    }, [program]);
 
     const data = {
         program,
