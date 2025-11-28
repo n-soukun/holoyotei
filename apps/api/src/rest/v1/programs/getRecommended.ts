@@ -45,7 +45,7 @@ export const getRecommendedProgramsHandler: RouteHandler<typeof getRecommendedPr
                     concurrentViewers: "desc", // 同時視聴者数の降順でソート
                 },
                 {
-                    scheduledStartTime: "desc", // 開始予定時刻の降順でソート
+                    scheduledStartTime: "asc", // 開始予定時刻の降順でソート
                 },
             ],
             take: limit,
