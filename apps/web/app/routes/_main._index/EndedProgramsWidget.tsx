@@ -17,7 +17,7 @@ export const EndedProgramsWidget = ({ programs, userId, className, ...props }: E
     const { xl, lg } = useBreakpoint();
     return (
         <div
-            className={clsx("cxl:p-3.5 p-0 rounded-lg overflow-hidden cxl:bg-gray-100 dark:cxl:bg-zinc-900", className)}
+            className={clsx("xl:p-3.5 p-0 rounded-2xl overflow-hidden xl:bg-gray-100 dark:xl:bg-zinc-900", className)}
             {...props}
         >
             <SectionTitle
@@ -36,7 +36,6 @@ export const EndedProgramsWidget = ({ programs, userId, className, ...props }: E
                 {programs.map((program, i) => (
                     <VideoItem
                         key={i}
-                        className=" cxl:h-20"
                         size={xl ? "wide" : "tall"}
                         id={program.id}
                         lineClamp="1"

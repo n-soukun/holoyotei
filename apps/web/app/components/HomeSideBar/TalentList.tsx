@@ -20,7 +20,7 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
     return (
         <div
             className={clsx(
-                "w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
+                "w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
                 !open && "w-[60px] overflow-hidden px-1.5",
                 className
             )}
@@ -46,10 +46,10 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
                                 talent.isLive
                                     ? talent.programTitle || ""
                                     : talent.scheduledAt
-                                      ? t("video_info.scheduled_stream", {
-                                            value: formateDate(new Date(talent.scheduledAt), "short"),
-                                        })
-                                      : undefined
+                                    ? t("video_info.scheduled_stream", {
+                                          value: formateDate(new Date(talent.scheduledAt), "short"),
+                                      })
+                                    : undefined
                             }
                             status={talent.isLive ? "live" : "offline"}
                             url={talent.url}
@@ -63,7 +63,7 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
 
 export const TalentListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-lg bg-gray-100 dark:bg-zinc-900", className)}>
+        <div className={clsx("w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900", className)}>
             <div className="m-1.5">
                 <SectionTitle
                     icon={<FaStar />}

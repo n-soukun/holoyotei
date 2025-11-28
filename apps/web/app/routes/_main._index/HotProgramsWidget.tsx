@@ -31,7 +31,7 @@ export const HotProgramsWidget = ({ programs, userId, className, ...props }: Hot
             {activeTab === "chat" && showChatTab ? (
                 <ChatWidget videoId={holoTvProgram!.videoId} className=" grow" />
             ) : (
-                <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-full", className)} {...props}>
+                <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-[360px]", className)} {...props}>
                     {programs.slice(0, 3).map((program, i) => (
                         <VideoItem
                             key={i}

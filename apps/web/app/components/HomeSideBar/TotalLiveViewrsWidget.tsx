@@ -11,7 +11,7 @@ export const TotalLiveViewrsWidget = ({ viewers, className, open = true, ...prop
     return (
         <div
             className={clsx(
-                " flex items-center p-3.5 rounded-lg text-sm font-bold",
+                " flex items-center p-3.5 rounded-2xl text-sm font-bold",
                 "bg-gray-100 text-gray-900",
                 "dark:bg-zinc-900 dark:text-zinc-100",
                 " transition-all duration-100 ease-in-out  overflow-hidden",
@@ -20,7 +20,7 @@ export const TotalLiveViewrsWidget = ({ viewers, className, open = true, ...prop
             )}
             {...props}
         >
-            <span className={clsx("relative flex size-3 shrink-0", !open && "ml-3 mr-5")}>
+            <span className={clsx("relative flex size-3 shrink-0", !open && "ml-2.5 mr-5")}>
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
                 <span className="relative inline-flex size-3 rounded-full bg-red-500"></span>
             </span>
