@@ -13,6 +13,7 @@ const manifest = defineManifest({
         newtab: "index.html",
     },
     permissions: ["storage", "unlimitedStorage"],
+    host_permissions: ["http://api.holoyotei.net/*", "https://api.holoyotei.net/*"],
 });
 
 // https://vite.dev/config/

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash } from "lucide-react";
+import { Plus, Trash, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
@@ -82,8 +82,12 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                         </a>
                     </ContextMenuTrigger>
                     <ContextMenuContent>
-                        <ContextMenuItem className="text-red-500 focus:text-red-500" onClick={() => onRemove(site.id)}>
-                            <Trash className="w-4 h-4 mr-2" />
+                        <ContextMenuItem onClick={() => window.open(site.url, "_blank")}>
+                            <ExternalLink />
+                            新しいタブで開く
+                        </ContextMenuItem>
+                        <ContextMenuItem variant="destructive" onClick={() => onRemove(site.id)}>
+                            <Trash />
                             削除
                         </ContextMenuItem>
                     </ContextMenuContent>

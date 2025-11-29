@@ -5,24 +5,50 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { get, set } from "idb-keyval";
 import { SettingsMenu } from "./components/settings-menu";
-import { Sidebar, type SidebarProgram } from "./components/sidebar";
+import { Sidebar } from "./components/sidebar";
 import { SearchForm } from "./components/search-form";
 import { PinnedSites } from "./components/pinned-sites";
 import type { BackgroundSettings, PinnedSite } from "./types";
+import type { ProgramData } from "./components/program-item";
 
-const fetchPrograms = async (): Promise<SidebarProgram[]> => {
+const fetchPrograms = async (): Promise<ProgramData[]> => {
     const { data, error } = await apiClient.GET("/rest/v1/programs/recommended");
     if (error) {
         throw new Error("API Error");
     }
-    return data.programs as unknown as SidebarProgram[];
+    return data.programs as unknown as ProgramData[];
 };
 
-export default function App() {
-    const [programs, setPrograms] = useState<SidebarProgram[]>([]);
+function BackgroundImage({ src }: { src: string }) {
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
-        fetchPrograms().then(setPrograms).catch(console.error);
+        const img = new Image();
+        img.src = src;
+        img.onload = () => setLoaded(true);
+    }, [src]);
+
+    return (
+        <div
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out ${
+                loaded ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+                backgroundImage: `url(${src})`,
+            }}
+        />
+    );
+}
+
+export default function App() {
+    const [programs, setPrograms] = useState<ProgramData[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        fetchPrograms()
+            .then(setPrograms)
+            .catch(console.error)
+            .finally(() => setIsLoading(false));
     }, []);
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1024);
@@ -134,49 +160,50 @@ export default function App() {
 
     return (
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-            <div
-                className="flex h-screen w-screen bg-background text-foreground overflow-hidden transition-colors duration-300"
-                style={{
-                    ...(backgroundSettings.type === "color" && backgroundSettings.value
-                        ? { backgroundColor: backgroundSettings.value }
-                        : {}),
-                    ...(backgroundSettings.type === "image" && backgroundSettings.value
-                        ? {
-                              backgroundImage: `url(${backgroundSettings.value})`,
-                              backgroundSize: "cover",
-                              backgroundPosition: "center",
-                          }
-                        : {}),
-                }}
-            >
+            <div className="relative flex h-screen w-screen bg-background text-foreground overflow-hidden transition-colors duration-300">
+                {backgroundSettings.type === "image" && backgroundSettings.value && (
+                    <BackgroundImage key={backgroundSettings.value} src={backgroundSettings.value} />
+                )}
+                {backgroundSettings.type === "color" && backgroundSettings.value && (
+                    <div
+                        className="absolute inset-0 transition-colors duration-300"
+                        style={{ backgroundColor: backgroundSettings.value }}
+                    />
+                )}
                 {backgroundSettings.type === "image" && backgroundSettings.value && (
                     <div className="absolute inset-0 bg-white/30 dark:bg-black/30 pointer-events-none" />
                 )}
-                <SettingsMenu backgroundSettings={backgroundSettings} setBackgroundSettings={saveBackgroundSettings} />
 
-                {/* Left Sidebar: Recommended Programs */}
-                <Sidebar programs={programs} isOpen={isSidebarOpen} />
+                <div className="relative z-10 flex w-full h-full">
+                    <SettingsMenu
+                        backgroundSettings={backgroundSettings}
+                        setBackgroundSettings={saveBackgroundSettings}
+                    />
 
-                {/* Right Main Content: Search */}
-                <div className="flex-1 flex flex-col relative">
-                    <Button
-                        className="absolute top-4 left-4 z-10"
-                        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        size="icon-lg"
-                        variant="ghost"
-                    >
-                        {isSidebarOpen ? <PanelLeftClose size={24} /> : <PanelLeftOpen size={24} />}
-                    </Button>
+                    {/* Left Sidebar: Recommended Programs */}
+                    <Sidebar programs={programs} isOpen={isSidebarOpen} isLoading={isLoading} />
 
-                    <div className="flex-1 flex flex-col items-center justify-center p-8">
-                        <div className="w-full max-w-2xl space-y-8">
-                            <div className="text-center">
-                                <h1 className="text-4xl font-bold text-foreground">{greet}</h1>
+                    {/* Right Main Content: Search */}
+                    <div className="flex-1 flex flex-col relative">
+                        <Button
+                            className="absolute top-4 left-4 z-10"
+                            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                            size="icon-lg"
+                            variant="ghost"
+                        >
+                            {isSidebarOpen ? <PanelLeftClose size={24} /> : <PanelLeftOpen size={24} />}
+                        </Button>
+
+                        <div className="flex-1 flex flex-col items-center justify-center p-8">
+                            <div className="w-full max-w-2xl space-y-8">
+                                <div className="text-center">
+                                    <h1 className="text-4xl font-bold text-foreground">{greet}</h1>
+                                </div>
+
+                                <SearchForm onSearch={handleSearch} />
+
+                                <PinnedSites sites={pinnedSites} onAdd={handleAddSite} onRemove={handleRemoveSite} />
                             </div>
-
-                            <SearchForm onSearch={handleSearch} />
-
-                            <PinnedSites sites={pinnedSites} onAdd={handleAddSite} onRemove={handleRemoveSite} />
                         </div>
                     </div>
                 </div>

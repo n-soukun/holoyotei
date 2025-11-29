@@ -1,23 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Thumbnail } from "@/components/thumbnail";
+
+import HoloyoteiLogo from "../assets/holoyotei_white.svg";
+import { ProgramItem, ProgramItemSkeleton, type ProgramData } from "./program-item";
 
 // Define a compatible interface for the program data used in the sidebar
-export interface SidebarProgram {
-    id: string;
-    title: string;
-    url: string;
-    thumbnail: string;
-    status: number;
-    duration?: number;
-}
 
 interface SidebarProps {
-    programs: SidebarProgram[];
+    programs: ProgramData[];
     isOpen: boolean;
+    isLoading?: boolean;
 }
 
-export function Sidebar({ programs, isOpen }: SidebarProps) {
+export function Sidebar({ programs, isOpen, isLoading }: SidebarProps) {
     return (
         <div
             className={`flex flex-col border shadow bg-card text-card-foreground rounded-2xl transition-all duration-300 ease-in-out overflow-hidden ${
@@ -26,25 +21,27 @@ export function Sidebar({ programs, isOpen }: SidebarProps) {
         >
             <ScrollArea className="w-72 flex-1 overflow-y-auto px-4">
                 <ul className="space-y-4 py-4">
-                    {programs.map((program) => (
-                        <li key={program.id}>
-                            <a href={program.url} className="block">
-                                <Thumbnail
-                                    url={program.url}
-                                    src={program.thumbnail}
-                                    isLive={program.status === 1}
-                                    isScheduled={program.status === 0}
-                                    duration={program.duration ?? 0}
-                                    className="w-full rounded-t-lg"
-                                />
-                                <h2 className="font-semibold text-md line-clamp-2 mt-2">{program.title}</h2>
-                            </a>
-                        </li>
-                    ))}
+                    {isLoading
+                        ? Array.from({ length: 5 }).map((_, i) => (
+                              <li key={i}>
+                                  <ProgramItemSkeleton />
+                              </li>
+                          ))
+                        : programs.map((program) => (
+                              <li key={program.id}>
+                                  <ProgramItem program={program} />
+                              </li>
+                          ))}
                 </ul>
                 <div className="flex justify-center pb-4">
                     <a href="https://www.holoyotei.net">
                         <Button variant="outline">もっと見る</Button>
+                    </a>
+                </div>
+                <div className="flex flex-col items-center justify-center mt-4 border-t pt-4">
+                    <div className="text-xs text-muted-foreground">Powerd by</div>
+                    <a href="https://www.holoyotei.net" target="_blank" rel="noopener noreferrer">
+                        <img src={HoloyoteiLogo} alt="Holoyotei Logo" className="h-4 mt-2 mb-4" />
                     </a>
                 </div>
             </ScrollArea>
