@@ -12,6 +12,7 @@ const manifest = defineManifest({
     chrome_url_overrides: {
         newtab: "index.html",
     },
+    permissions: ["storage", "unlimitedStorage"],
 });
 
 // https://vite.dev/config/
