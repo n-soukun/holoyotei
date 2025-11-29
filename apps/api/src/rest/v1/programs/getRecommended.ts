@@ -36,6 +36,9 @@ export const getRecommendedProgramsHandler: RouteHandler<typeof getRecommendedPr
         const livePrograms = await prisma.program.findMany({
             where: {
                 status: 1,
+                concurrentViewers: {
+                    not: null,
+                },
             },
             orderBy: [
                 {
