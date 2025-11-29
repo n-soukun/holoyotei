@@ -33,28 +33,56 @@ export const getRecommendedProgramsHandler: RouteHandler<typeof getRecommendedPr
         const offset = 0;
         const limit = 5;
 
-        const dbPrograms = await prisma.program.findMany({
+        const livePrograms = await prisma.program.findMany({
             where: {
-                status: { in: [0, 1] },
+                status: 1,
             },
             orderBy: [
                 {
-                    status: "desc", // 配信中のプログラムを優先
+                    concurrentViewers: "desc",
                 },
                 {
-                    concurrentViewers: "desc", // 同時視聴者数の降順でソート
-                },
-                {
-                    scheduledStartTime: "asc", // 開始予定時刻の降順でソート
-                },
-                {
-                    id: "asc", // 最後にIDの昇順でソートして一意に決定
+                    id: "asc",
                 },
             ],
             take: limit,
-            skip: offset,
             select: programSelectQuery,
         });
+
+        const memberOnlyPrograms = await prisma.program.findMany({
+            where: {
+                status: 1,
+                concurrentViewers: null,
+            },
+            orderBy: [
+                {
+                    scheduledStartTime: "asc",
+                },
+                {
+                    id: "asc",
+                },
+            ],
+            take: limit - livePrograms.length,
+            select: programSelectQuery,
+        });
+
+        const scheduledPrograms = await prisma.program.findMany({
+            where: {
+                status: 0,
+            },
+            orderBy: [
+                {
+                    scheduledStartTime: "asc",
+                },
+                {
+                    id: "asc",
+                },
+            ],
+            take: limit - livePrograms.length - memberOnlyPrograms.length,
+            select: programSelectQuery,
+        });
+
+        const dbPrograms = [...livePrograms, ...memberOnlyPrograms, ...scheduledPrograms].slice(offset, offset + limit);
 
         return c.json({ programs: dbPrograms, total: dbPrograms.length }, 200);
     } catch (error) {
