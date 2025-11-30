@@ -2,6 +2,9 @@ import { TalentData } from "../components/HomeSideBar/TalentItem";
 import { prisma } from "../lib/prisma";
 
 export async function getMyoshiTalents(userId: string): Promise<TalentData[]> {
+    const oneWeekLater = new Date();
+    oneWeekLater.setDate(oneWeekLater.getDate() + 7);
+
     const user = await prisma.user.findUnique({
         where: {
             id: userId,
@@ -14,6 +17,9 @@ export async function getMyoshiTalents(userId: string): Promise<TalentData[]> {
                             programs: {
                                 where: {
                                     actualEndTime: { equals: null },
+                                    scheduledStartTime: {
+                                        lt: oneWeekLater, // 1週間以内の配信予定
+                                    },
                                 },
                                 take: 1,
                                 orderBy: {
@@ -23,6 +29,9 @@ export async function getMyoshiTalents(userId: string): Promise<TalentData[]> {
                             colaboPrograms: {
                                 where: {
                                     actualEndTime: { equals: null },
+                                    scheduledStartTime: {
+                                        lt: oneWeekLater, // 1週間以内の配信予定
+                                    },
                                 },
                                 take: 1,
                                 orderBy: {

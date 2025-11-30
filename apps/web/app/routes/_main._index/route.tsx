@@ -74,9 +74,14 @@ async function getLivePrograms() {
 }
 
 async function getScheduledPrograms() {
+    const oneWeekLater = new Date();
+    oneWeekLater.setDate(oneWeekLater.getDate() + 7);
     return prisma.program.findMany({
         where: {
             status: 0,
+            scheduledStartTime: {
+                lt: oneWeekLater, // 1週間以内の配信予定
+            },
         },
         orderBy: [
             {
