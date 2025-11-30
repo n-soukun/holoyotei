@@ -23,6 +23,7 @@ import { getInstance } from "~/middlewares/i18next";
 import { Route } from "./+types/route";
 
 import { MarqueeAreaWidget } from "./MarqueeAreaWidget";
+import { getOneWeekRangeDates } from "~/utils/date";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>;
@@ -74,9 +75,7 @@ async function getLivePrograms() {
 }
 
 async function getScheduledPrograms() {
-    // 今日を含む1週間後の日付を取得
-    const oneWeekLater = new Date();
-    oneWeekLater.setDate(oneWeekLater.getDate() + 6);
+    const { end: oneWeekLater } = getOneWeekRangeDates();
 
     return prisma.program.findMany({
         where: {

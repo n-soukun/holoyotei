@@ -1,10 +1,10 @@
+import { getOneWeekRangeDates } from "~/utils/date";
 import { TalentData } from "../components/HomeSideBar/TalentItem";
 import { prisma } from "../lib/prisma";
 
 export async function getMyoshiTalents(userId: string): Promise<TalentData[]> {
     // 今日を含む1週間後の日付を取得
-    const oneWeekLater = new Date();
-    oneWeekLater.setDate(oneWeekLater.getDate() + 6);
+    const { end: oneWeekLater } = getOneWeekRangeDates();
 
     const user = await prisma.user.findUnique({
         where: {
