@@ -74,8 +74,10 @@ async function getLivePrograms() {
 }
 
 async function getScheduledPrograms() {
+    // 今日を含む1週間後の日付を取得
     const oneWeekLater = new Date();
-    oneWeekLater.setDate(oneWeekLater.getDate() + 7);
+    oneWeekLater.setDate(oneWeekLater.getDate() + 6);
+
     return prisma.program.findMany({
         where: {
             status: 0,
