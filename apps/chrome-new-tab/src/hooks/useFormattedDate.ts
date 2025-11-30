@@ -8,7 +8,7 @@ export function getFormattedDate(date: Date, type: "full" | "short" | "relative"
             "/" +
             zero(date.getDate()) +
             " " +
-            zero(date.getHours()) +
+            date.getHours() +
             ":" +
             zero(date.getMinutes())
         );
@@ -30,7 +30,7 @@ export function getFormattedDate(date: Date, type: "full" | "short" | "relative"
             day = daysOfWeek[date.getDay()] + "曜日";
         }
 
-        return `${day}${zero(date.getHours())}:${zero(date.getMinutes())}`;
+        return `${day}${date.getHours()}:${zero(date.getMinutes())}`;
     } else if (type === "relative") {
         const now = new Date();
         const isFuture = now.getTime() < date.getTime();

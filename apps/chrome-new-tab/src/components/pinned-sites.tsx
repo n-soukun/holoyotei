@@ -64,9 +64,9 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                     <ContextMenuTrigger>
                         <a
                             href={site.url}
-                            className="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors group"
+                            className="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 group"
                         >
-                            <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-700 rounded-full flex items-center justify-center mb-2 overflow-hidden group-hover:bg-zinc-400 dark:group-hover:bg-zinc-600 transition-colors">
+                            <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-700 rounded-full flex items-center justify-center mb-2 overflow-hidden group-hover:bg-zinc-300 dark:group-hover:bg-zinc-600">
                                 <img
                                     src={getFaviconUrl(site.url)}
                                     alt={site.title}
@@ -96,8 +96,8 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                    <button className="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors group">
-                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-full flex items-center justify-center mb-2 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700 transition-colors">
+                    <button className="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 group">
+                        <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-full flex items-center justify-center mb-2 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700">
                             <Plus className="w-6 h-6 text-zinc-600 dark:text-zinc-400" />
                         </div>
                         <span className="text-sm text-zinc-800 dark:text-zinc-300">追加</span>

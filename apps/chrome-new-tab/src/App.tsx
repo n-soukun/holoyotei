@@ -160,7 +160,7 @@ export default function App() {
 
     return (
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-            <div className="relative flex h-screen w-screen bg-background text-foreground overflow-hidden transition-colors duration-300">
+            <div className="relative flex h-screen w-screen bg-background text-foreground overflow-hidden">
                 {backgroundSettings.type === "image" && backgroundSettings.value && (
                     <BackgroundImage key={backgroundSettings.value} src={backgroundSettings.value} />
                 )}

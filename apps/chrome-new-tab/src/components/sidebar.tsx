@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import HoloyoteiLogo from "../assets/holoyotei_white.svg";
+import HoloyoteiLogoWhite from "../assets/holoyotei_white.svg";
+import HoloyoteiLogoBlack from "../assets/holoyotei_black.svg";
 import { ProgramItem, ProgramItemSkeleton, type ProgramData } from "./program-item";
 
 // Define a compatible interface for the program data used in the sidebar
@@ -15,8 +16,8 @@ interface SidebarProps {
 export function Sidebar({ programs, isOpen, isLoading }: SidebarProps) {
     return (
         <div
-            className={`flex flex-col border shadow bg-card text-card-foreground rounded-2xl transition-all duration-300 ease-in-out overflow-hidden ${
-                isOpen ? "w-72 ml-4 mt-4 mr-0 opacity-100" : "w-0 ml-0 mt-4 opacity-0"
+            className={`flex flex-col border shadow bg-card text-card-foreground rounded-2xl transition-[width,opacity,margin] duration-300 ease-in-out overflow-hidden ${
+                isOpen ? "w-72 ml-4 my-4 mr-0 opacity-100" : "w-0 ml-0 my-4 opacity-0"
             }`}
         >
             <ScrollArea className="w-72 flex-1 overflow-y-auto px-4">
@@ -41,7 +42,12 @@ export function Sidebar({ programs, isOpen, isLoading }: SidebarProps) {
                 <div className="flex flex-col items-center justify-center mt-4 border-t pt-4">
                     <div className="text-xs text-muted-foreground">Powerd by</div>
                     <a href="https://www.holoyotei.net" target="_blank" rel="noopener noreferrer">
-                        <img src={HoloyoteiLogo} alt="Holoyotei Logo" className="h-4 mt-2 mb-4" />
+                        <img src={HoloyoteiLogoBlack} alt="Holoyotei Logo" className="h-4 mt-2 mb-4 dark:hidden" />
+                        <img
+                            src={HoloyoteiLogoWhite}
+                            alt="Holoyotei Logo"
+                            className="h-4 mt-2 mb-4 hidden dark:block"
+                        />
                     </a>
                 </div>
             </ScrollArea>
