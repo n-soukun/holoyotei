@@ -9,7 +9,7 @@ import { useWebPushSubscriber } from "../../hooks/useWebPushSubscriber";
 import { useHover } from "../../hooks/useHover";
 import { MiniSpinner } from "../../components/MiniSpinner";
 import { TalentHoverCard } from "~/components/TalentHoverCard";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recommended";
 import { useHoloTV, type ProgramWithTalent } from "~/hooks/useHoloTV";
@@ -76,8 +76,8 @@ const NoticeButton = (props: NoticeButtonProps) => {
                 {reqStatus === "error"
                     ? t("error.word")
                     : subStatus === "subscribed"
-                      ? t("video_info.notification_subscribed")
-                      : t("video_info.subscribe_notification")}
+                    ? t("video_info.notification_subscribed")
+                    : t("video_info.subscribe_notification")}
             </div>
         </button>
     );
@@ -150,13 +150,25 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                     <div className="flex items-center space-x-4">
                         <div>
                             {new Date(program.scheduledStartTime).getTime() - now.getTime() < 60_000 ? (
-                                <span className=" text-sm">まもなく配信開始</span>
+                                <span className=" text-sm">
+                                    <Trans i18nKey="holotv.starting_soon" />
+                                </span>
                             ) : (
                                 <>
-                                    <span className=" font-semibold">
-                                        <DateText date={new Date(program.scheduledStartTime)} type="relative" />
-                                    </span>
-                                    <span className=" text-sm">に配信予定</span>
+                                    <Trans
+                                        i18nKey="holotv.scheduled_at"
+                                        components={{
+                                            date: (
+                                                <span className=" font-semibold">
+                                                    <DateText
+                                                        date={new Date(program.scheduledStartTime)}
+                                                        type="relative"
+                                                    />
+                                                </span>
+                                            ),
+                                            small: <span className=" text-sm" />,
+                                        }}
+                                    />
                                 </>
                             )}
                         </div>

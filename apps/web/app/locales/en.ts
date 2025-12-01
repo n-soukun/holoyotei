@@ -45,6 +45,10 @@ export default {
         out_of_order: "Out of order...",
         next_program: "Next program here!",
     },
+    holotv: {
+        starting_soon: "Starting soon",
+        shceduled_at: "<small>Scheduled for </small><date></date>",
+    },
     tab_text: {
         recomend_programs: "Recommended",
         show_chat: "Show Chat",

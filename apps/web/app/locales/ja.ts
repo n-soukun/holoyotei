@@ -44,6 +44,10 @@ export default {
         out_of_order: "調整中・・・",
         next_program: "次の配信はこちら！",
     },
+    holotv: {
+        starting_soon: "まもなく配信開始",
+        scheduled_at: "<date></date><small>に配信予定</small>",
+    },
     tab_text: {
         recomend_programs: "おすすめ番組",
         show_chat: "チャットを表示",
