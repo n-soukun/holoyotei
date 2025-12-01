@@ -143,28 +143,29 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                 {myFavoritFetcher.state === "loading" ? (
                     <div className=" h-[218px] bg-gray-100 dark:bg-zinc-900 rounded-lg animate-pulse"></div>
                 ) : myFavoritFetcher.data ? (
-                    <div>
-                        <div className=" flex items-center justify-between">
-                            <div>
-                                <span className=" mr-2">{t("talent_list.register_count")}</span>
-                                <span className=" text-lg mr-1">{favoriteTalents.length}</span>
-                                <span className=" text-sm">/ 5</span>
+                    <div className="border rounded-lg  mt-4">
+                        <div className=" p-2 flex items-center justify-between border-b">
+                            <div className="px-2">
+                                <span className=" mr-2 text-sm">{t("talent_list.register_count")}</span>
+                                <span>{favoriteTalents.length} / 5</span>
                             </div>
                             <AddTalentPopover onClose={() => {}} onSelected={handleAddTalent}>
-                                <Button variant="secondary" disabled={favoriteTalents.length >= 5}>
+                                <Button variant="outline" disabled={favoriteTalents.length >= 5}>
                                     <IoAddCircle />
                                     {t("button_text.add")}
                                 </Button>
                             </AddTalentPopover>
                         </div>
-                        <SortableList
-                            className="mt-4 flex flex-col gap-2"
-                            items={favoriteTalents.map((t) => ({
-                                id: t.id.toString(),
-                                component: <TalentItem talent={t} onDelete={handleDeleteTalent} />,
-                            }))}
-                            onChange={handleFavoriteTalentsChange}
-                        />
+                        <div className="p-2 overflow-hidden">
+                            <SortableList
+                                className=" flex flex-col gap-2"
+                                items={favoriteTalents.map((t) => ({
+                                    id: t.id.toString(),
+                                    component: <TalentItem talent={t} onDelete={handleDeleteTalent} />,
+                                }))}
+                                onChange={handleFavoriteTalentsChange}
+                            />
+                        </div>
                     </div>
                 ) : (
                     <div>No data</div>
