@@ -120,7 +120,6 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
         } else if (data.program && data?.isFavorite && !isFavorite && !omit.includes(data.program.id)) {
             // お気に入り番組へ変わった場合は更新
             const beforeProgram = program;
-            console.log("お気に入りの番組へ変わったので更新", data.program.id);
             setProgramById(data.program.id, true);
             // ページ全体も更新
             revalidator.revalidate();
@@ -135,9 +134,8 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
                     },
                 },
             });
-        } else if (program?.status === 0 && data.program?.status === 1) {
-            console.log("放送中の番組へ変わったので更新", data.program.id);
-            // 放送中の番組へ変わった場合は更新
+        } else if (program?.status === 0 && data.program) {
+            // 配信予定の場合は最新情報に更新
             setProgramById(data.program.id, data.isFavorite);
             // ページ全体も更新
             revalidator.revalidate();
