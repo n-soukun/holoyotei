@@ -222,7 +222,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     }, [topics, setTopic]);
 
     return (
-        <div className=" w-full xl:flex-row flex-col flex gap-4 pb-4">
+        <div className=" w-full xl:flex-row flex-col flex xl:gap-4 gap-10 pb-4">
             <div className=" w-full">
                 <div className="mb-4 w-full max-w-full">
                     <MarqueeAreaWidget />
@@ -236,7 +236,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     </Suspense>
                     <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
                         <Await resolve={scheduledPrograms}>
-                            {(value) => <ScheduledProgramsWidget programs={value} userId={userId} className=" mt-6" />}
+                            {(value) => <ScheduledProgramsWidget programs={value} userId={userId} className=" mt-10" />}
                         </Await>
                     </Suspense>
                 </div>

@@ -108,7 +108,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
         <button
             ref={noticeButtonRef}
             className={clsx(
-                "absolute bottom-1 right-1 flex items-center p-1 bg-black/75 rounded text-white font-bold opacity-0 transition duration-200 ease-in-out",
+                "absolute top-1 right-1 flex items-center p-1 bg-black/75 rounded text-white font-bold opacity-0 transition duration-200 ease-in-out",
                 "group-hover:opacity-100",
                 "hover:bg-black/90",
                 props.show || reqStatus === "pending" ? "opacity-100" : "opacity-0",
@@ -242,7 +242,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
             )}
             <div
                 className={clsx(
-                    "absolute flex items-center top-0 left-0 bg-black/75 px-2 py-1 rounded-br-lg text-white font-bold transition-opacity duration-200 ease-in-out",
+                    "absolute flex items-center bottom-1 right-1 bg-black/75 px-2 py-1 rounded-sm text-white font-bold transition-opacity duration-200 ease-in-out",
                     " group-hover:opacity-0",
                     props.isPlaying && " bg-linear-to-r from-sky-500 to-blue-600",
                     props.isLive && !props.isPlaying && "bg-red-500"

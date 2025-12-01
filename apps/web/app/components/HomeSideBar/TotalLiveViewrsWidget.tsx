@@ -12,8 +12,8 @@ export const TotalLiveViewrsWidget = ({ viewers, className, open = true, ...prop
         <div
             className={clsx(
                 " flex items-center p-3.5 rounded-2xl text-sm font-bold",
-                "bg-gray-100 text-gray-900",
-                "dark:bg-zinc-900 dark:text-zinc-100",
+                "lg:bg-gray-100 text-gray-900",
+                "lg:dark:bg-zinc-900 dark:text-zinc-100",
                 " transition-all duration-100 ease-in-out  overflow-hidden",
                 !open ? " w-[60px] h-12" : " w-64",
                 className

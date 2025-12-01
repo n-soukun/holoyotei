@@ -41,7 +41,7 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
             <div
                 className={clsx(
                     "w-fit lg:h-auto lg:overflow-visible lg:top-0 lg:relative",
-                    "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 z-20 fixed ",
+                    "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 z-20 fixed",
                     open
                         ? " overflow-y-scroll w-full pointer-events-auto"
                         : "lg:pointer-events-auto pointer-events-none"
@@ -50,9 +50,8 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
             >
                 <div
                     className={clsx(
-                        "lg:translate-x-0 lg:transition-none",
-                        " w-fit bg-background transition-transform duration-100 ease-in-out",
-                        !lg && "p-2 ",
+                        "lg:translate-x-0 lg:transition-none lg:bg-background dark:lg:bg-background",
+                        " w-fit transition-transform duration-100 ease-in-out bg-gray-100 dark:bg-zinc-900",
                         !open && "translate-x-[-272px]"
                     )}
                     onClick={(e) => {
