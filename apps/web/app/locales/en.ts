@@ -19,7 +19,7 @@ export default {
         myoshi_description: "You can receive notifications such as when your favorite starts streaming.",
         register_count: "Registered",
         myoshi_login: "<login>Login</login><space> </space>to register your favorite!",
-        recommend: "recommendation",
+        recommend: "Recommendation",
         search_member: "Search for Holomen",
     },
     feed: {

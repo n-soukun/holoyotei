@@ -1,9 +1,15 @@
 import { clsx } from "clsx";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHoloTV } from "~/hooks/useHoloTV";
 
-export const MarqueeAreaWidget = () => {
+export interface MarqueeAreaWidgetProps {
+    isTheaterMode?: boolean;
+    onTheaterModeChange?: (isTheaterMode: boolean) => void;
+}
+
+export const MarqueeAreaWidget = ({ isTheaterMode, onTheaterModeChange }: MarqueeAreaWidgetProps) => {
     const { t } = useTranslation();
     const { program: holoTvProgram, setPlaying } = useHoloTV();
     const [isAnimating, setIsAnimating] = useState(false);
@@ -68,6 +74,15 @@ export const MarqueeAreaWidget = () => {
                         {content}
                     </a>
                 </div>
+            </div>
+
+            <div className=" lg:block hidden">
+                <button
+                    className="p-1.5 rounded hover:bg-accent transition-colors"
+                    onClick={() => onTheaterModeChange?.(!isTheaterMode)}
+                >
+                    {isTheaterMode ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+                </button>
             </div>
         </div>
     );

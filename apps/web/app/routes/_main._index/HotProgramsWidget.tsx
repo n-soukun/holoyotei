@@ -6,15 +6,18 @@ import React, { useState } from "react";
 import { TabList } from "~/components/TabList";
 import { ChatWidget } from "./ChatWidget";
 import { useHoloTV } from "~/hooks/useHoloTV";
+import { useAtom } from "jotai";
+import { activeTabAtom } from "~/atoms/layout.atom";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
     userId?: string | null;
+    maxHeight?: string;
 }
 
-export const HotProgramsWidget = ({ programs, userId, className, ...props }: HotProgramsWidgetProps) => {
+export const HotProgramsWidget = ({ programs, userId, className, maxHeight, ...props }: HotProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
-    const [activeTab, setActiveTab] = useState("recommended");
+    const [activeTab, setActiveTab] = useAtom(activeTabAtom);
     const { program: holoTvProgram } = useHoloTV();
 
     const TabItems = [{ title: t("tab_text.recomend_programs"), key: "recommended" }];
@@ -29,7 +32,7 @@ export const HotProgramsWidget = ({ programs, userId, className, ...props }: Hot
         <div className="flex flex-col max-w-[480px]">
             <TabList tabs={TabItems} activeTabKey={activeTab} onTabClick={setActiveTab} className=" mb-4" />
             {activeTab === "chat" && showChatTab ? (
-                <ChatWidget videoId={holoTvProgram!.videoId} className=" grow" />
+                <ChatWidget videoId={holoTvProgram!.videoId} className=" grow" height={maxHeight ?? "470px"} />
             ) : (
                 <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-[360px]", className)} {...props}>
                     {programs.slice(0, 3).map((program, i) => (

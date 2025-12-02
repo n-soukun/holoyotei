@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense } from "react";
 import { useRevalidator, Await } from "react-router";
 
 import { DummyMyoshiList, MyoshiList, MyoshiListSkeleton } from "./MyoshiList";

@@ -1,5 +1,5 @@
-import { Suspense, useEffect } from "react";
-import { useSetAtom } from "jotai";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useAtom, useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
 import { Program } from "@holoyotei/db";
@@ -24,6 +24,8 @@ import { Route } from "./+types/route";
 
 import { MarqueeAreaWidget } from "./MarqueeAreaWidget";
 import { getOneWeekRangeDates } from "~/utils/date";
+import clsx from "clsx";
+import { theaterModeAtom } from "~/atoms/layout.atom";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>;
@@ -221,12 +223,37 @@ export default function Index({ loaderData }: Route.ComponentProps) {
         });
     }, [topics, setTopic]);
 
+    const [isTheaterMode, setIsTheaterMode] = useAtom(theaterModeAtom);
+    const handleTheaterModeChange = (mode: boolean) => {
+        setIsTheaterMode(mode);
+    };
+
+    const [holoTvHeight, setHoloTvHeight] = useState<number | null>(null);
+    const holoTvRef = useRef<HTMLDivElement>(null);
+    // HoloTVウィジェットの高さを監視
+    useEffect(() => {
+        const observer = new ResizeObserver((entries) => {
+            for (let entry of entries) {
+                setHoloTvHeight(entry.contentRect.height);
+            }
+        });
+        if (holoTvRef.current) {
+            observer.observe(holoTvRef.current);
+        }
+        return () => {
+            observer.disconnect();
+        };
+    }, []);
+
     return (
         <div className=" w-full xl:flex-row flex-col flex xl:gap-4 gap-10 pb-4">
             <div className=" w-full">
                 <div className="mb-4 w-full max-w-full">
-                    <MarqueeAreaWidget />
-                    <HoloTVWidget className="w-full xl:max-h-full max-h-[360px] aspect-video" />
+                    <MarqueeAreaWidget isTheaterMode={isTheaterMode} onTheaterModeChange={handleTheaterModeChange} />
+                    <HoloTVWidget
+                        ref={holoTvRef}
+                        className={clsx("w-full aspect-video", isTheaterMode ? " max-h-screen" : "max-h-[360px]")}
+                    />
                 </div>
                 <div className=" lg:p-0 px-4">
                     <Suspense fallback={<LiveProgramsWidgetSkeleton />}>
@@ -246,7 +273,11 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                     <Await resolve={hotPrograms}>
                         {(value) => (
                             <div className="mb-4 xl:block hidden w-full">
-                                <HotProgramsWidget programs={value} userId={userId} />
+                                <HotProgramsWidget
+                                    programs={value}
+                                    userId={userId}
+                                    maxHeight={(holoTvHeight ?? 360) + "px"}
+                                />
                             </div>
                         )}
                     </Await>

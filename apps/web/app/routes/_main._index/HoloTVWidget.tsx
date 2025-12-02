@@ -1,4 +1,4 @@
-import { MouseEventHandler, useEffect, useRef, useState } from "react";
+import { forwardRef, MouseEventHandler, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import ReactPlayer from "react-player";
 import { useFetcher, useRevalidator } from "react-router";
@@ -180,7 +180,7 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
     );
 };
 
-export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
+export const HoloTVWidget = forwardRef<HTMLDivElement, HoloTVWidgetProps>(({ className, ...props }, ref) => {
     const recomendProgramFetcher = useFetcher<RecomendProgramLoaderData>();
 
     const { program, isPlaying, setPlaying } = useHoloTV();
@@ -190,7 +190,7 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
     }
 
     return (
-        <div className={clsx("w-full aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
+        <div ref={ref} className={clsx("w-full aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
             {program && program.status === 0 ? (
                 <ScheduledProgramWidget program={program} />
             ) : isClient ? (
@@ -219,7 +219,7 @@ export const HoloTVWidget = ({ className, ...props }: HoloTVWidgetProps) => {
             )}
         </div>
     );
-};
+});
 
 export const HoloTVWidgetSkeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
