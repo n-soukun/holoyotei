@@ -46,7 +46,7 @@ export default {
     },
     holotv: {
         starting_soon: "まもなく配信開始",
-        scheduled_at: "<date></date><small>に配信予定</small>",
+        scheduled_at: "<bold>{{date}}</bold><small>に配信予定</small>",
     },
     tab_text: {
         recomend_programs: "おすすめ番組",

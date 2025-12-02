@@ -13,6 +13,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { LoaderData as RecomendProgramLoaderData } from "../api.programs.recommended";
 import { useHoloTV, type ProgramWithTalent } from "~/hooks/useHoloTV";
+import { useFormattedDate } from "~/hooks/useFormattedDate";
 
 export interface HoloTVWidgetProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -89,6 +90,7 @@ export interface ScheduledProgramWidgetProps extends React.HTMLAttributes<HTMLDi
 
 export const ScheduledProgramWidget = ({ className, program, ...props }: ScheduledProgramWidgetProps) => {
     const [now, setNow] = useState(new Date());
+    const formatDate = useFormattedDate();
 
     const revalidator = useRevalidator();
     useEffect(() => {
@@ -115,14 +117,22 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
             className={clsx(" relative w-full h-full bg-gray-200 flex items-center justify-center", className)}
             {...props}
         >
-            <a href={program.url} target="_blank" rel="noopener noreferrer">
+            <a className="w-full h-full" href={program.url} target="_blank" rel="noopener noreferrer">
+                <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
+                    <img
+                        src={`http://img.youtube.com/vi/${program.url.split("=")[1] ?? ""}/maxresdefault.jpg`}
+                        alt="thumbnail"
+                        className="w-full h-full object-cover blur-md z-0 scale-105"
+                    />
+                    <div className=" absolute top-0 left-0 w-full h-full bg-white/25 dark:bg-black/25 z-10"></div>
+                </div>
                 <img
                     src={`http://img.youtube.com/vi/${program.url.split("=")[1] ?? ""}/maxresdefault.jpg`}
                     alt="thumbnail"
-                    className="w-full h-full object-cover"
+                    className=" relative h-full aspect-video mx-auto z-10"
                 />
             </a>
-            <div className=" absolute bottom-0 left-0 w-full p-4 pt-8 bg-linear-to-t from-black/70 via-black/40 via-70% to-transparent">
+            <div className=" z-20 absolute bottom-0 left-0 w-full p-4 pt-8 bg-linear-to-t from-black/70 via-black/40 via-70% to-transparent">
                 <a
                     className=" text-white font-bold line-clamp-1"
                     href={program.url}
@@ -158,16 +168,10 @@ export const ScheduledProgramWidget = ({ className, program, ...props }: Schedul
                                     <Trans
                                         i18nKey="holotv.scheduled_at"
                                         components={{
-                                            date: (
-                                                <span className=" font-semibold">
-                                                    <DateText
-                                                        date={new Date(program.scheduledStartTime)}
-                                                        type="relative"
-                                                    />
-                                                </span>
-                                            ),
+                                            bold: <span className=" font-semibold" />,
                                             small: <span className=" text-sm" />,
                                         }}
+                                        values={{ date: formatDate(new Date(program.scheduledStartTime), "relative") }}
                                     />
                                 </>
                             )}

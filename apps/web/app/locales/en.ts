@@ -47,7 +47,7 @@ export default {
     },
     holotv: {
         starting_soon: "Starting soon",
-        shceduled_at: "<small>Scheduled for </small><date></date>",
+        scheduled_at: "<small>Scheduled for </small><bold>{{date}}</bold>",
     },
     tab_text: {
         recomend_programs: "Recommended",
