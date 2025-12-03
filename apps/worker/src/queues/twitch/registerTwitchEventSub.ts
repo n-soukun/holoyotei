@@ -72,6 +72,20 @@ async function updateTwitchSubscriptions(log: logger) {
 
     log(`既存のTwitch購読を${twitchSubscriptions.length}件取得しました。`);
 
+    // enabled以外の購読を削除
+    for (const sub of twitchSubscriptions) {
+        if (sub.status !== "enabled") {
+            log(`購読ID ${sub.id} の状態は ${sub.status} です。削除します。`);
+            await twitch.deleteEventSubSubscription({
+                id: sub.id,
+            });
+            log(`購読ID ${sub.id} を削除しました。`);
+
+            // 配列からも削除
+            twitchSubscriptions = twitchSubscriptions.filter((s) => s.id !== sub.id);
+        }
+    }
+
     // Twitchチャンネルごとに購読を確認・更新
     for (const channel of twitchChannels) {
         const hasOnlineSubscription = twitchSubscriptions.some((sub) => {
