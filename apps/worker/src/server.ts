@@ -76,6 +76,12 @@ app.route("/callback/pubsubhubbub").all(async (req, res) => {
     return res;
 });
 
+app.use(
+    "/callback/eventsub",
+    express.raw({
+        type: "application/json",
+    })
+);
 app.route("/callback/eventsub").all(async (req, res) => {
     twitchEventSub.handler(req, res).catch((error) => {
         log.error("Error handling EventSub callback:", error);

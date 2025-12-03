@@ -4,10 +4,10 @@ import { type Request, type Response } from "express";
 import z from "zod";
 
 // 通知リクエストのヘッダー
-const TWITCH_MESSAGE_ID = "twitch-eventsub-message-id";
-const TWITCH_MESSAGE_TIMESTAMP = "twitch-eventsub-message-timestamp";
-const TWITCH_MESSAGE_SIGNATURE = "twitch-eventsub-message-signature";
-const MESSAGE_TYPE = "twitch-eventsub-message-type";
+const TWITCH_MESSAGE_ID = "Twitch-Eventsub-Message-Id".toLowerCase();
+const TWITCH_MESSAGE_TIMESTAMP = "Twitch-Eventsub-Message-Timestamp".toLowerCase();
+const TWITCH_MESSAGE_SIGNATURE = "Twitch-Eventsub-Message-Signature".toLowerCase();
+const MESSAGE_TYPE = "Twitch-Eventsub-Message-Type".toLowerCase();
 
 // 通知メッセージの種類
 const MESSAGE_TYPE_VERIFICATION = "webhook_callback_verification";
@@ -57,18 +57,25 @@ export type TwitchEventSubEvents = {
 };
 
 export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
+    private secret: string;
+
+    constructor(secret: string) {
+        super();
+        this.secret = secret;
+    }
+
     async handler(req: Request, res: Response): Promise<void> {
         const secret = this.getSecret();
-        const message = await this.getHmacMessage(req);
+        const message = this.getHmacMessage(req);
         const hmac = HMAC_PREFIX + this.getHmac(secret, message); // 比較する署名
 
-        const twitchMessageSignature = req.header(TWITCH_MESSAGE_SIGNATURE);
+        const signature = req.headers[TWITCH_MESSAGE_SIGNATURE];
 
-        if (twitchMessageSignature && true === this.verifyMessage(hmac, twitchMessageSignature)) {
+        if (true === this.verifyMessage(hmac, signature as string)) {
             console.log("signatures match");
 
             // ボディからJSONオブジェクトを取得し、メッセージを処理できるようにする
-            const notification = req.body;
+            const notification = JSON.parse(req.body);
 
             if (MESSAGE_TYPE_NOTIFICATION === req.header(MESSAGE_TYPE)) {
                 if (notification.subscription.type === "stream.online") {
@@ -100,20 +107,12 @@ export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
     }
 
     private getSecret() {
-        const secret = process.env.TWITCH_EVENTSUB_SECRET;
-        if (!secret) {
-            throw new Error("TWITCH_EVENTSUB_SECRET is not set");
-        }
-        return secret;
+        return this.secret;
     }
 
     // HMACを作成するために使うメッセージを構築する
-    private async getHmacMessage(req: Request) {
-        return (
-            req.headers[TWITCH_MESSAGE_ID] +
-            (req.headers[TWITCH_MESSAGE_TIMESTAMP] as string) +
-            JSON.stringify(req.body)
-        );
+    private getHmacMessage(req: Request) {
+        return req.headers[TWITCH_MESSAGE_ID] + (req.headers[TWITCH_MESSAGE_TIMESTAMP] as string) + req.body;
     }
 
     // HMACを取得する
