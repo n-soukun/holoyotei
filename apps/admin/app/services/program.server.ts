@@ -1,4 +1,5 @@
 import { prisma } from "~/lib/prisma";
+import type { Prisma } from "@holoyotei/db";
 
 export async function findProgramsByTalentId(talentId: number) {
   return prisma.program.findMany({
@@ -29,6 +30,20 @@ export async function findAllPrograms() {
 export async function findProgramById(programId: number) {
   return prisma.program.findUnique({
     where: { id: programId },
+    include: {
+      colaboTalents: true,
+      talent: true,
+    },
+  });
+}
+
+export async function updateProgram(
+  programId: number,
+  data: Prisma.ProgramUpdateInput
+) {
+  return prisma.program.update({
+    where: { id: programId },
+    data,
   });
 }
 
