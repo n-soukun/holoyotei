@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash, ExternalLink } from "lucide-react";
+import { Plus, Trash, ExternalLink, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
@@ -19,16 +19,18 @@ interface PinnedSitesProps {
     sites: PinnedSite[];
     onAdd: (site: PinnedSite) => void;
     onRemove: (id: string) => void;
+    onEdit: (site: PinnedSite) => void;
 }
 
-export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
+export function PinnedSites({ sites, onAdd, onRemove, onEdit }: PinnedSitesProps) {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [newSite, setNewSite] = useState({ title: "", url: "" });
+    const [formData, setFormData] = useState({ title: "", url: "" });
+    const [editingId, setEditingId] = useState<string | null>(null);
 
-    const handleAddSite = () => {
-        if (!newSite.title || !newSite.url) return;
+    const handleSave = () => {
+        if (!formData.title || !formData.url) return;
 
-        let url = newSite.url;
+        let url = formData.url;
         if (!/^https?:\/\//.test(url)) {
             if (/^localhost/.test(url) || /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)) {
                 url = `http://${url}`;
@@ -37,15 +39,37 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
             }
         }
 
-        const site: PinnedSite = {
-            id: crypto.randomUUID(),
-            title: newSite.title,
-            url: url,
-        };
+        if (editingId) {
+            onEdit({
+                id: editingId,
+                title: formData.title,
+                url: url,
+            });
+        } else {
+            onAdd({
+                id: crypto.randomUUID(),
+                title: formData.title,
+                url: url,
+            });
+        }
 
-        onAdd(site);
-        setNewSite({ title: "", url: "" });
+        setFormData({ title: "", url: "" });
+        setEditingId(null);
         setIsDialogOpen(false);
+    };
+
+    const openEditDialog = (site: PinnedSite) => {
+        setFormData({ title: site.title, url: site.url });
+        setEditingId(site.id);
+        setIsDialogOpen(true);
+    };
+
+    const handleOpenChange = (open: boolean) => {
+        setIsDialogOpen(open);
+        if (!open) {
+            setFormData({ title: "", url: "" });
+            setEditingId(null);
+        }
     };
 
     const getFaviconUrl = (url: string) => {
@@ -86,6 +110,10 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                             <ExternalLink />
                             新しいタブで開く
                         </ContextMenuItem>
+                        <ContextMenuItem onClick={() => openEditDialog(site)}>
+                            <Pencil />
+                            編集
+                        </ContextMenuItem>
                         <ContextMenuItem variant="destructive" onClick={() => onRemove(site.id)}>
                             <Trash />
                             削除
@@ -94,7 +122,7 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                 </ContextMenu>
             ))}
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
                 <DialogTrigger asChild>
                     <button className="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 group">
                         <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-full flex items-center justify-center mb-2 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700">
@@ -105,16 +133,18 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>ショートカットを追加</DialogTitle>
-                        <DialogDescription>よく使うサイトへのショートカットを作成します。</DialogDescription>
+                        <DialogTitle>{editingId ? "ショートカットを編集" : "ショートカットを追加"}</DialogTitle>
+                        <DialogDescription>
+                            よく使うサイトへのショートカットを{editingId ? "編集" : "作成"}します。
+                        </DialogDescription>
                     </DialogHeader>
                     <FieldGroup>
                         <Field>
                             <FieldLabel htmlFor="title">名前</FieldLabel>
                             <Input
                                 id="title"
-                                value={newSite.title}
-                                onChange={(e) => setNewSite({ ...newSite, title: e.target.value })}
+                                value={formData.title}
+                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                                 placeholder="YouTube"
                             />
                         </Field>
@@ -122,14 +152,14 @@ export function PinnedSites({ sites, onAdd, onRemove }: PinnedSitesProps) {
                             <FieldLabel htmlFor="url">URL</FieldLabel>
                             <Input
                                 id="url"
-                                value={newSite.url}
-                                onChange={(e) => setNewSite({ ...newSite, url: e.target.value })}
+                                value={formData.url}
+                                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                                 placeholder="youtube.com"
                             />
                         </Field>
                     </FieldGroup>
                     <DialogFooter>
-                        <Button onClick={handleAddSite} type="submit">
+                        <Button onClick={handleSave} type="submit">
                             保存
                         </Button>
                     </DialogFooter>
