@@ -17,7 +17,9 @@ export const handle = {
   breadcrumb: "プログラム詳細",
 };
 
-export default function ProgramPageLayout({ loaderData }: Route.ComponentProps) {
+export default function ProgramPageLayout({
+  loaderData,
+}: Route.ComponentProps) {
   return (
     <div>
       <PageHeader

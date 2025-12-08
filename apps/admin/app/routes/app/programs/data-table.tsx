@@ -10,6 +10,8 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type PaginationState,
+  type OnChangeFn,
 } from "@tanstack/react-table";
 
 import {
@@ -24,7 +26,6 @@ import {
 import { Input } from "~/components/ui/input";
 
 import { DataTablePagination } from "~/components/data-table-pagination";
-import { useState } from "react";
 import {
   Select,
   SelectContent,
@@ -36,39 +37,95 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  rowCount: number;
+  pagination: PaginationState;
+  onPaginationChange: (pagination: PaginationState) => void;
+  columnFilters: ColumnFiltersState;
+  onColumnFiltersChange: (columnFilters: ColumnFiltersState) => void;
+  sorting: SortingState;
+  onSortingChange: (sorting: SortingState) => void;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  rowCount,
+  pagination,
+  onPaginationChange,
+  columnFilters,
+  onColumnFiltersChange,
+  sorting,
+  onSortingChange,
 }: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const handlePaginationChange: OnChangeFn<PaginationState> = (updator) => {
+    if (typeof updator === "function") {
+      const newState = updator(pagination);
+      onPaginationChange(newState);
+    } else {
+      onPaginationChange(pagination);
+    }
+  };
+
+  const handleColumnFiltersChange: OnChangeFn<ColumnFiltersState> = (
+    updator
+  ) => {
+    if (typeof updator === "function") {
+      const newState = updator(columnFilters);
+      onColumnFiltersChange(newState);
+    } else {
+      onColumnFiltersChange(updator);
+    }
+  };
+
+  const handleSortingChange: OnChangeFn<SortingState> = (updator) => {
+    if (typeof updator === "function") {
+      const newState = updator(sorting);
+      onSortingChange(newState);
+    } else {
+      onSortingChange(updator);
+    }
+  };
 
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: handlePaginationChange,
     getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
+    onSortingChange: handleSortingChange,
     getSortedRowModel: getSortedRowModel(),
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: handleColumnFiltersChange,
     getFilteredRowModel: getFilteredRowModel(),
     state: {
+      pagination,
       sorting,
       columnFilters,
     },
+    manualPagination: true,
+    manualFiltering: true,
+    manualSorting: true,
+    rowCount: rowCount,
   });
+
+  const handleTitleFilterChange = (value: string) => {
+    table.getColumn("title")?.setFilterValue(value);
+    table.setPageIndex(0);
+  };
 
   return (
     <div>
       <div className="flex items-center py-4 gap-2">
         <Input
           placeholder="プログラム名で絞り込む..."
-          value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
-          onChange={(event) =>
-            table.getColumn("title")?.setFilterValue(event.target.value)
+          defaultValue={
+            (table.getColumn("title")?.getFilterValue() as string) ?? ""
           }
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              const value = (e.target as HTMLInputElement).value;
+              handleTitleFilterChange(value);
+            }
+          }}
           className="max-w-sm"
         />
         <Select

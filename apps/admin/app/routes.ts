@@ -48,6 +48,10 @@ export default [
         [
           index("routes/app/programs/program/index.tsx"),
           route(
+            "/app/programs/:programId/edit",
+            "routes/app/programs/program/edit.tsx"
+          ),
+          route(
             "/app/programs/:programId/delete",
             "routes/app/programs/program/delete.ts"
           ),

@@ -32,6 +32,6 @@ export default async function ProgramEditPage({
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-    // 実装予定
-    return null;
+  // 実装予定
+  return null;
 }

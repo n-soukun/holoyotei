@@ -2,17 +2,28 @@ import type { Route } from "./+types/colabo-talents";
 import { DataTable } from "../../talents/data-table";
 import { columns } from "../../talents/columns";
 import { TabList } from "./tab-list";
+import {
+  getDataTableParams,
+  useDataTableProps,
+} from "~/hooks/use-data-table-props";
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findProgramById } = await import("~/services/program.server");
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { findColaboTalentsByProgramId } = await import(
+    "~/services/talents.server"
+  );
   const programId = Number(params.programId);
+  const { pagination, columnFilters } = getDataTableParams(request);
 
-  const program = await findProgramById(programId);
-  if (!program) {
+  const { talents, count } = await findColaboTalentsByProgramId(programId, {
+    pagination,
+    columnFilters,
+  });
+
+  if (!talents) {
     throw new Response("Not Found", { status: 404 });
   }
 
-  return { colaboTalents: program.colaboTalents };
+  return { colaboTalents: talents, count };
 }
 
 export const handle = {
@@ -23,6 +34,9 @@ export default function ProgramColaboTalentsPage({
   params,
   loaderData,
 }: Route.ComponentProps) {
+  const { pagination, setPagination, columnFilters, setColumnFilters } =
+    useDataTableProps();
+
   return (
     <>
       <TabList programId={params.programId} activeTab="colabo-talents" />
@@ -32,6 +46,11 @@ export default function ProgramColaboTalentsPage({
           <DataTable
             data={loaderData.colaboTalents}
             columns={columns}
+            rowCount={loaderData.count}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            columnFilters={columnFilters}
+            onColumnFiltersChange={setColumnFilters}
           />
         </div>
       </div>
