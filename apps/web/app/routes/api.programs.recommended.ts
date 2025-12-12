@@ -124,7 +124,7 @@ export async function loader({ request }: Route.LoaderArgs) {
                 isEmbeddable: true,
             },
             select: programSelect,
-            orderBy: [{ scheduledStartTime: "asc" }],
+            orderBy: [{ scheduledStartTime: "asc" }, { id: "asc" }],
         });
     }
 
