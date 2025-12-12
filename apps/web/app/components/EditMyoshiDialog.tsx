@@ -74,24 +74,21 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
     const myFavoritFetcher = useFetcher<MyFavoriteLoaderData>();
 
     const loadFavoriteTalents = () => {
-        myFavoritFetcher.load("/api/users/@me/favorite-talents").then(() => {
-            setFavoriteTalents(myFavoritFetcher.data ? myFavoritFetcher.data.talents : []);
-        });
+        myFavoritFetcher.load("/api/users/@me/favorite-talents");
     };
 
     useEffect(() => {
-        loadFavoriteTalents();
-    }, []);
-
-    useEffect(() => {
-        if (_open) {
-            loadFavoriteTalents();
+        if (myFavoritFetcher.data) {
+            setFavoriteTalents(myFavoritFetcher.data.talents);
         }
-    }, [_open]);
+    }, [myFavoritFetcher.data]);
 
     useEffect(() => {
         if (typeof open === "boolean") {
             setOpen(open);
+            if (open) {
+                loadFavoriteTalents();
+            }
         }
     }, [open]);
 
