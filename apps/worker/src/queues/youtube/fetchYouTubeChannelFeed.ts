@@ -44,7 +44,11 @@ export const fetchYouTubeChannelFeedWorker = new Worker<
 
             // Fetch YouTube Channel XML Feed
             const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${data.channelId}`;
-            const response = await fetch(url);
+            const response = await fetch(url, {
+                headers: {
+                    "User-Agent": "HoloyoteiBot/1.0 (+https://holoyotei.net/)",
+                },
+            });
             if (!response.ok) {
                 throw new Error(`Failed to fetch ${url}`);
             }
