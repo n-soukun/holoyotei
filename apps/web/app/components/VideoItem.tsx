@@ -179,27 +179,19 @@ export const Preview = (props: PreviewProps) => {
         <div ref={ref} className=" relative w-full h-full">
             {props.children}
             {showPlayer && (
-                <div className={clsx(" absolute top-0 left-0 w-full h-full bg-black", !playerReady && "opacity-0")}>
+                <div
+                    className={clsx(
+                        " absolute top-0 left-0 w-full h-full bg-black transition-opacity duration-500 ease-in-out",
+                        !playerReady && "opacity-0"
+                    )}
+                >
                     <ReactPlayer
-                        url={props.url}
+                        src={props.url}
                         playing
                         muted
-                        width="100%"
-                        height="100%"
-                        onReady={() => setPlayerReady(true)}
-                        onError={() => setPlayerReady(true)}
-                        config={{
-                            youtube: {
-                                playerVars: {
-                                    modestbranding: 1,
-                                    controls: 0,
-                                    disablekb: 1,
-                                    fs: 0,
-                                    rel: 0,
-                                    showinfo: 0,
-                                },
-                            },
-                        }}
+                        style={{ width: "100%", height: "100%", minHeight: "100%", minWidth: "100%" }}
+                        onPlay={() => setPlayerReady(true)}
+                        controls={false}
                     />
                     <a
                         href={props.url}
