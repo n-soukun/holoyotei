@@ -5,7 +5,7 @@ const localJSONStorage = <T>() =>
 
 export const holotvPlayerVolumeAtom = atomWithStorage<number>(
     "__holoyotei__holotvPlayerVolume",
-    50,
+    0.5,
     localJSONStorage<number>(),
     { getOnInit: true }
 );
