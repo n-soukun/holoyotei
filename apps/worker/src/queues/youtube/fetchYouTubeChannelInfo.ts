@@ -31,6 +31,7 @@ export const fetchYouTubeChannelInfoQueueEvents = new QueueEvents("fetchYouTubeC
 export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJobData>(
     "fetchYouTubeChannelInfo",
     async (job) => {
+        // YouTube Data APIを使用してチャンネル情報を取得
         const part = ["snippet", "brandingSettings", "statistics", "id"];
         let response;
         if (job.data.channelIdList) {
@@ -49,6 +50,7 @@ export const fetchYouTubeChannelInfoWorker = new Worker<fetchYouTubeChannelInfoJ
         const channels = response.data.items;
         if (!channels) return [];
 
+        // 取得したチャンネル情報をデータベースに保存または更新
         for (const channel of channels) {
             if (!channel.id) {
                 job.log("[ERROR] チャンネルIDが存在しません");

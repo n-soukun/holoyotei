@@ -29,41 +29,32 @@ export const registerYouTubePubSubWorker = new Worker(
             return;
         }
 
-        /*-- YouTubeチャンネルの購読を更新 --*/
-        await updateYouTubeSubscriptions(async (message) => {
-            await job.log(message);
+        job.log("YouTubeチャンネルを取得中...");
+        const channels = await prisma.youTubeChannel.findMany({
+            where: {
+                platform: "YouTube",
+            },
         });
+
+        job.log(`${channels.length}件のチャンネルを取得しました。`);
+
+        // PubSubHubBub に登録
+        job.log("チャンネルを購読キューに追加中...");
+        await Promise.all(
+            channels.map((channel, i) =>
+                subscribeYouTubeChannelFeedQueue.add(
+                    "subscribe-" + channel.channelId,
+                    {
+                        channelId: channel.channelId,
+                    },
+                    { delay: i * 5_000 }
+                )
+            )
+        );
+        job.log("チャンネルの購読キューへの追加が完了しました。");
     },
     {
         connection,
         autorun: false,
     }
 );
-
-type logger = (message: string) => Promise<void>;
-
-async function updateYouTubeSubscriptions(log: logger) {
-    log("YouTubeチャンネルを取得中...");
-    const channels = await prisma.youTubeChannel.findMany({
-        where: {
-            platform: "YouTube",
-        },
-    });
-
-    log(`${channels.length}件のチャンネルを取得しました。`);
-
-    // PubSubHubBub に登録
-    log("チャンネルを購読キューに追加中...");
-    await Promise.all(
-        channels.map((channel, i) =>
-            subscribeYouTubeChannelFeedQueue.add(
-                "subscribe-" + channel.channelId,
-                {
-                    channelId: channel.channelId,
-                },
-                { delay: i * 5_000 }
-            )
-        )
-    );
-    log("チャンネルの購読キューへの追加が完了しました。");
-}
