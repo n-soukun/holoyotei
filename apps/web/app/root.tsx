@@ -1,6 +1,16 @@
 import { useEffect } from "react";
 import type { LinksFunction } from "react-router";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError, data } from "react-router";
+import {
+    Links,
+    Meta,
+    Outlet,
+    Scripts,
+    ScrollRestoration,
+    useLoaderData,
+    useRouteError,
+    data,
+    useRevalidator,
+} from "react-router";
 import { useChangeLanguage } from "remix-i18next/react";
 import { useSetAtom } from "jotai";
 import { clsx } from "clsx";
@@ -97,6 +107,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppWithProviders() {
     const { t } = useTranslation();
     const { locale, theme, user, nonce } = useLoaderData<typeof loader>();
+    const { revalidate } = useRevalidator();
     // Service Worker 登録処理
     useServiceWorker(user !== null);
 
@@ -110,6 +121,9 @@ export default function AppWithProviders() {
                 email: user.email,
             });
         }
+
+        // ユーザー情報が変わったら、全情報を再取得
+        revalidate();
     }, [user, setUser, t]);
 
     useChangeLanguage(locale);
