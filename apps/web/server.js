@@ -38,7 +38,7 @@ app.use(
                 ],
                 imgSrc: ["'self'", "data:", lh3, yt3, ytimg, "https:"],
                 styleSrc: ["'self'", "'unsafe-inline'", (req, res) => `'nonce-${res.locals.nonce}'`, "https:"],
-                frameSrc: ["'self'", "https://www.youtube.com", "/ads"],
+                frameSrc: ["'self'", "https://www.youtube.com", "https://player.twitch.tv/", "/ads"],
                 connectSrc: ["'self'", "https://www.youtube.com"],
             },
         },
