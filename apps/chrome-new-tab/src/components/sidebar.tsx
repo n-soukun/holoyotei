@@ -21,7 +21,7 @@ export function Sidebar({ programs, isOpen, isLoading }: SidebarProps) {
             }`}
         >
             <ScrollArea className="w-72 flex-1 overflow-y-auto px-4">
-                <ul className="space-y-4 py-4">
+                <ul className="space-y-4 py-4 w-64">
                     {isLoading
                         ? Array.from({ length: 5 }).map((_, i) => (
                               <li key={i}>
