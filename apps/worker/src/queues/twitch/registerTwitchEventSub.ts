@@ -130,18 +130,12 @@ async function updateTwitchSubscriptions(log: logger) {
                 log(`チャンネルID ${channel.channelId} のオフライン購読を作成しました。`);
             }
         } catch (error) {
-            if (error instanceof AxiosError) {
-                if (error.status === 409) {
-                    log(`チャンネルID ${channel.channelId} の購読は既に存在しています。スキップします。`);
-                    continue;
-                }
-            }
             log(
                 `チャンネルID ${channel.channelId} の購読の確認・作成中にエラーが発生しました: ${
                     (error as Error).message
                 }`
             );
-            throw error;
+            continue;
         }
     }
 
