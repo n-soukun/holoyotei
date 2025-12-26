@@ -69,6 +69,8 @@ async function updateTwitchSubscriptions(log: logger) {
             });
             twitchSubscriptions.push(...subscriptionsRes.data);
         }
+    } else {
+        twitchSubscriptions = subscriptionsRes.data;
     }
 
     log(`既存のTwitch購読を${twitchSubscriptions.length}件取得しました。`);
