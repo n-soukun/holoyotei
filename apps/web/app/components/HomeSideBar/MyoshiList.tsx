@@ -196,7 +196,7 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
                             )}
                             onClick={() => setIsEditOpen(true)}
                         >
-                            {open ? "あなたの推しを追加しましょう！" : <IoAdd />}
+                            {open ? <Trans i18nKey="talent_list.myoshi_empty" /> : <IoAdd />}
                         </button>
                     )}
                 </div>
