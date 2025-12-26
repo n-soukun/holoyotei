@@ -65,9 +65,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // セッション情報を取得・更新
     const { session, headers } = await restoreSession(request);
 
-    // 言語設定をCookieに保存
-    headers.append("Set-Cookie", await localeCookie.serialize(locale));
-
+    // ユーザー情報を取得して読み込み
     let user = null;
     if (session?.has("user")) {
         user = await prisma.user.findUnique({
@@ -86,6 +84,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
             theme = user.theme === Theme.DARK ? Theme.DARK : user.theme === Theme.LIGHT ? Theme.LIGHT : theme;
         }
     }
+
+    // 言語設定をCookieに保存
+    headers.append("Set-Cookie", await localeCookie.serialize(locale));
 
     // サイドバー用データ取得
     const myoshiTalentsAsync = user?.id ? getMyoshiTalents(user.id) : undefined;
