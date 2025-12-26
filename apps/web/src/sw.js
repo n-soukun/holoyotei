@@ -116,6 +116,20 @@ class NotificationModel {
 }
 
 ////////////////////////////////////////
+// ユーティリティー関数                 //
+////////////////////////////////////////
+
+/**
+ * HTML特殊文字をデコード
+ * @param {string} html - 例：`hoge&#x2F;fuga`
+ * @returns {string} 例：`hoge/fuga`
+ */
+function decodeHTML(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.documentElement.textContent;
+}
+
+////////////////////////////////////////
 // Service Worker 実装                //
 ////////////////////////////////////////
 
@@ -146,8 +160,8 @@ self.addEventListener("push", async (event) => {
     const data = parseNotificationData(event.data.json());
 
     // 通知の表示
-    self.registration.showNotification(data.title, {
-        body: data.body,
+    self.registration.showNotification(decodeHTML(data.title), {
+        body: decodeHTML(data.body),
         icon: data.icon,
         timestamp: data.timestamp,
         data: data,
