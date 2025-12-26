@@ -254,7 +254,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
                                     visible={true}
                                 />
                             ) : (
-                                <div className=" flex px-[1.5px] w-[14px] h-[14px] gap-px items-end">
+                                <div className=" flex px-[1.5px] w-3.5 h-3.5 gap-px items-end">
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
