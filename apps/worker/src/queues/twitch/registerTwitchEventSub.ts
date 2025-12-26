@@ -3,6 +3,7 @@ import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
 import * as twitch from "@holoyotei/twitch";
 import env from "../../env.js";
+import { AxiosError } from "axios";
 
 export const registerTwitchEventSubQueue = new Queue("registerTwitchEventSub", {
     connection,
@@ -88,44 +89,59 @@ async function updateTwitchSubscriptions(log: logger) {
 
     // Twitchチャンネルごとに購読を確認・更新
     for (const channel of twitchChannels) {
-        const hasOnlineSubscription = twitchSubscriptions.some((sub) => {
-            return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.online";
-        });
-        if (!hasOnlineSubscription) {
-            log(`チャンネルID ${channel.channelId} のオンライン購読が存在しません。新規購読を作成します。`);
-            await twitch.createEventSubSubscription({
-                type: "stream.online",
-                version: "1",
-                condition: {
-                    broadcaster_user_id: channel.channelId,
-                },
-                transport: {
-                    method: "webhook",
-                    callback: `https://${env.API_HOST}/callback/eventsub`,
-                    secret: env.TWITCH_EVENTSUB_SECRET,
-                },
+        try {
+            const hasOnlineSubscription = twitchSubscriptions.some((sub) => {
+                return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.online";
             });
-            log(`チャンネルID ${channel.channelId} のオンライン購読を作成しました。`);
-        }
+            if (!hasOnlineSubscription) {
+                log(`チャンネルID ${channel.channelId} のオンライン購読が存在しません。新規購読を作成します。`);
+                await twitch.createEventSubSubscription({
+                    type: "stream.online",
+                    version: "1",
+                    condition: {
+                        broadcaster_user_id: channel.channelId,
+                    },
+                    transport: {
+                        method: "webhook",
+                        callback: `https://${env.API_HOST}/callback/eventsub`,
+                        secret: env.TWITCH_EVENTSUB_SECRET,
+                    },
+                });
+                log(`チャンネルID ${channel.channelId} のオンライン購読を作成しました。`);
+            }
 
-        const hasOfflineSubscription = twitchSubscriptions.some((sub) => {
-            return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.offline";
-        });
-        if (!hasOfflineSubscription) {
-            log(`チャンネルID ${channel.channelId} のオフライン購読が存在しません。新規購読を作成します。`);
-            await twitch.createEventSubSubscription({
-                type: "stream.offline",
-                version: "1",
-                condition: {
-                    broadcaster_user_id: channel.channelId,
-                },
-                transport: {
-                    method: "webhook",
-                    callback: `https://${env.API_HOST}/callback/eventsub`,
-                    secret: env.TWITCH_EVENTSUB_SECRET,
-                },
+            const hasOfflineSubscription = twitchSubscriptions.some((sub) => {
+                return sub.condition.broadcaster_user_id === channel.channelId && sub.type === "stream.offline";
             });
-            log(`チャンネルID ${channel.channelId} のオフライン購読を作成しました。`);
+            if (!hasOfflineSubscription) {
+                log(`チャンネルID ${channel.channelId} のオフライン購読が存在しません。新規購読を作成します。`);
+                await twitch.createEventSubSubscription({
+                    type: "stream.offline",
+                    version: "1",
+                    condition: {
+                        broadcaster_user_id: channel.channelId,
+                    },
+                    transport: {
+                        method: "webhook",
+                        callback: `https://${env.API_HOST}/callback/eventsub`,
+                        secret: env.TWITCH_EVENTSUB_SECRET,
+                    },
+                });
+                log(`チャンネルID ${channel.channelId} のオフライン購読を作成しました。`);
+            }
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                if (error.status === 409) {
+                    log(`チャンネルID ${channel.channelId} の購読は既に存在しています。スキップします。`);
+                    continue;
+                }
+            }
+            log(
+                `チャンネルID ${channel.channelId} の購読の確認・作成中にエラーが発生しました: ${
+                    (error as Error).message
+                }`
+            );
+            throw error;
         }
     }
 
