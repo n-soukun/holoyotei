@@ -81,6 +81,9 @@ class NotificationModel {
         };
 
         await db.notifications.put(notificationData);
+
+        // データが10件を超えたら古いものから削除
+        await NotificationModel.deleteOldItems();
     }
 
     /**
@@ -91,6 +94,20 @@ class NotificationModel {
      */
     static async setRead(id, value = true) {
         await db.notifications.update(id, { read: value, click: value });
+    }
+
+    static async deleteOldItems() {
+        // データが10件を超えたら古いものから削除
+        const count = await db.notifications.count();
+        if (count > 10) {
+            // 10件を超えた分を削除
+            const toDelete = await db.notifications
+                .orderBy("timestamp")
+                .limit(count - 10)
+                .toArray();
+            const idsToDelete = toDelete.map((item) => item.id);
+            await db.notifications.bulkDelete(idsToDelete);
+        }
     }
 
     /**
@@ -141,6 +158,11 @@ self.addEventListener("install", () => {
 self.addEventListener("activate", (event) => {
     console.log("Service Worker アクティブ化");
     event.waitUntil(self.registration.navigationPreload.enable());
+
+    // 古い通知の削除
+    NotificationModel.deleteOldItems().catch((error) => {
+        console.error("古い通知の削除に失敗しました:", error);
+    });
 });
 
 self.addEventListener("fetch", (event) => {
