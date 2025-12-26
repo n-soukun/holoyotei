@@ -15,7 +15,10 @@ export function HoloTVPlayerWidget() {
         setMuted(target.muted);
     };
 
+    // 自動再生
     const handleAutoPlay = () => {
+        // ミュートじゃないと自動再生できないブラウザがあるため、最初はミュートで再生開始
+        setMuted(true);
         setPlaying(true);
     };
 
