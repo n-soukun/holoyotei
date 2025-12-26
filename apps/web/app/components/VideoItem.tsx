@@ -319,7 +319,11 @@ const VideoDropdown = (props: VideoDropdownProps) => {
     const handleClickHoloTv: MouseEventHandler = async (e) => {
         e.stopPropagation();
         await setProgramById(props.programId);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        // スクロールをトップに移動
+        setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 100);
     };
 
     return (
