@@ -76,14 +76,30 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
   const talentData = result.data;
 
-  const youtubeChannelInfo = await fetchYTChannelFromURL(
-    talentData.youtubeChannelUrl
-  );
-  if (!youtubeChannelInfo) {
+  let youtubeChannelInfo;
+  try {
+    youtubeChannelInfo = await fetchYTChannelFromURL(
+      talentData.youtubeChannelUrl
+    );
+    if (!youtubeChannelInfo) {
+      return new Response(
+        JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
+        {
+          status: 400,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Error fetching YouTube channel info:", error);
     return new Response(
-      JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
+      JSON.stringify({
+        error: "Error fetching YouTube channel information.",
+      }),
       {
-        status: 400,
+        status: 500,
         headers: {
           "Content-Type": "application/json",
         },
@@ -91,7 +107,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     );
   }
 
-  const createTalentData: Prisma.TalentUpdateInput = {
+  const updateTalentData: Prisma.TalentUpdateInput = {
     nameJp: talentData.nameJp,
     nameEn: talentData.nameEn,
     birthday: new Date(talentData.birthday),
@@ -106,24 +122,46 @@ export async function action({ params, request }: Route.ActionArgs) {
     isGraduated: talentData.isGraduated,
     isGroup: talentData.isGroup,
     ytChannels: {
-      create: {
-        channelId: youtubeChannelInfo.id!,
-        customUrl: youtubeChannelInfo.snippet?.customUrl || "",
-        title: youtubeChannelInfo.snippet?.title || "",
-        icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
-        bannerExternalUrl:
-          youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
-        url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
-        subscriberCount: parseInt(
-          youtubeChannelInfo.statistics?.subscriberCount || "0",
-          10
-        ),
-        callbackUrl: "",
+      upsert: {
+        where: {
+          platform_channelId: {
+            platform: "YouTube",
+            channelId: youtubeChannelInfo.id!,
+          },
+        },
+        create: {
+          channelId: youtubeChannelInfo.id!,
+          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
+          title: youtubeChannelInfo.snippet?.title || "",
+          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
+          bannerExternalUrl:
+            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
+          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
+          subscriberCount: parseInt(
+            youtubeChannelInfo.statistics?.subscriberCount || "0",
+            10
+          ),
+          callbackUrl: "",
+        },
+        update: {
+          channelId: youtubeChannelInfo.id!,
+          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
+          title: youtubeChannelInfo.snippet?.title || "",
+          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
+          bannerExternalUrl:
+            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
+          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
+          subscriberCount: parseInt(
+            youtubeChannelInfo.statistics?.subscriberCount || "0",
+            10
+          ),
+          callbackUrl: "",
+        },
       },
     },
   };
 
-  const createdTalent = await updateTalent(talentId, createTalentData);
+  const createdTalent = await updateTalent(talentId, updateTalentData);
 
   return redirect(`/app/talents/${createdTalent.id}`);
 }
