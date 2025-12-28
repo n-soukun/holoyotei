@@ -63,7 +63,8 @@ export async function action({ params, request }: Route.ActionArgs) {
 
   const talentId = Number(params.talentId);
 
-  const json = await request.json();
+  const formData = await request.formData();
+  const json = JSON.parse(formData.get("data") as string);
   const result = formSchema.safeParse(json);
   if (!result.success) {
     return new Response(JSON.stringify({ errors: result.error.format() }), {
