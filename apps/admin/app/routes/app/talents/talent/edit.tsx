@@ -1,10 +1,10 @@
-import { redirect } from "react-router";
+import { redirect, useSubmit } from "react-router";
 import type { Prisma } from "@holoyotei/db";
 
 import type { Route } from "./+types/edit";
 
 import { TalentForm, formSchema } from "../form";
-import { PageHeader } from "~/components/page-header";
+import type z from "zod";
 
 export const handle = {
   breadcrumb: "タレント新規作成",
@@ -33,12 +33,24 @@ export default async function TalentEditPage({
     isGroup: loaderData.talent.isGroup,
   };
 
+  const submit = useSubmit();
+
+  const handleEdit = async (data: z.infer<typeof formSchema>) => {
+    await submit(
+      { data: JSON.stringify(data) },
+      {
+        method: "post",
+        action: `/app/talents/${loaderData.talent.id}/edit`,
+      }
+    );
+  };
+
   return (
     <div>
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium mb-4">基本情報の編集</h3>
-          <TalentForm defaultValues={defaultValues} />
+          <TalentForm defaultValues={defaultValues} onSubmit={handleEdit} />
         </div>
       </div>
     </div>
