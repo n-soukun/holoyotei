@@ -15,11 +15,12 @@ export function HoloTVPlayerWidget() {
         setMuted(target.muted);
     };
 
-    // 自動再生
-    const handleAutoPlay = () => {
-        // ミュートじゃないと自動再生できないブラウザがあるため、最初はミュートで再生開始
-        setMuted(true);
+    const handleReady = () => {
         setPlaying(true);
+    };
+
+    const handleError = (e: any) => {
+        console.error("Error playing video:", e);
     };
 
     return (
@@ -30,11 +31,14 @@ export function HoloTVPlayerWidget() {
             muted={muted}
             volume={volume}
             playing={isPlaying}
+            playsInline={true}
+            autoPlay={true}
             pip={true}
-            onReady={() => handleAutoPlay()}
+            onReady={handleReady}
             onPause={() => setPlaying(false)}
             onPlay={() => setPlaying(true)}
             onVolumeChange={handleVolumeChange}
+            onError={handleError}
         />
     );
 }
