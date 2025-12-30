@@ -467,7 +467,7 @@ export const WideVideoItemSkeleton = ({
 }: Pick<BaseVideoItemProps, "className" | "lineClamp">) => {
     return (
         <div className={clsx("flex gap-3 w-full h-full animate-pulse", className)}>
-            <div className="w-auto h-full aspect-video bg-gray-300 dark:bg-zinc-700 rounded-lg"></div>
+            <div className=" w-auto h-full aspect-video bg-gray-300 dark:bg-zinc-700 rounded-lg"></div>
             <div className="flex flex-col gap-2 w-full">
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-zinc-700"></div>

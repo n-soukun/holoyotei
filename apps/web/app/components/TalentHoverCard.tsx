@@ -44,7 +44,9 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
 
     return (
         <HoverCard onOpenChange={handleOpenChange}>
-            <HoverCardTrigger className={className}>{children}</HoverCardTrigger>
+            <HoverCardTrigger className={className} asChild>
+                {children}
+            </HoverCardTrigger>
             <HoverCardContent
                 className=" p-0 border-none rounded-lg overflow-hidden cursor-default"
                 onClick={(e) => {

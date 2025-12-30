@@ -261,15 +261,21 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                             {(value) => <LiveProgramsWidget programs={value} userId={userId} />}
                         </Await>
                     </Suspense>
-                    <Suspense fallback={<ScheduledProgramsWidgetSkeleton />}>
+                    <Suspense fallback={<ScheduledProgramsWidgetSkeleton className=" mt-10" />}>
                         <Await resolve={scheduledPrograms}>
                             {(value) => <ScheduledProgramsWidget programs={value} userId={userId} className=" mt-10" />}
                         </Await>
                     </Suspense>
                 </div>
             </div>
-            <div className=" xl:max-w-[480px] shrink-0 lg:p-0 px-4">
-                <Suspense fallback={<HotProgramsWidgetSkeleton className="mb-4 xl:block hidden" />}>
+            <div className=" xl:w-[480px] shrink-0 lg:p-0 px-4">
+                <Suspense
+                    fallback={
+                        <div className="mb-4 xl:block hidden w-full">
+                            <HotProgramsWidgetSkeleton />
+                        </div>
+                    }
+                >
                     <Await resolve={hotPrograms}>
                         {(value) => (
                             <div className="mb-4 xl:block hidden w-full">

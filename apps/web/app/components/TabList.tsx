@@ -43,3 +43,13 @@ export const TabList: React.FC<TabListProps> = ({ tabs, activeTabKey, onTabClick
         </div>
     );
 };
+
+export const TabListSkeleton: React.FC<{ className?: string; length: number }> = ({ className = "", length }) => {
+    return (
+        <div className={clsx(" flex gap-2", className)}>
+            {Array.from({ length }).map((_, index) => (
+                <div key={index} className=" w-20 h-8 bg-gray-300 dark:bg-zinc-700 rounded-md animate-pulse"></div>
+            ))}
+        </div>
+    );
+};

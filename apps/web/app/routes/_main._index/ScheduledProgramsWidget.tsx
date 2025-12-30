@@ -64,8 +64,8 @@ export const ScheduledProgramsWidgetSkeleton = ({ className }: { className?: str
             >
                 {t("feed.scheduled")}
             </SectionTitle>
-            <div className=" mt-3 grid grid-cols-3 gap-3">
-                {[...Array(6)].map((_, i) => (
+            <div className=" mt-3 grid 2xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
+                {[...Array(4)].map((_, i) => (
                     <TallVideoItemSkeleton key={i} />
                 ))}
             </div>

@@ -14,13 +14,7 @@ export const HoloTVWidget = forwardRef<HTMLDivElement, HoloTVWidgetProps>(({ cla
 
     return (
         <div ref={ref} className={clsx("w-full aspect-video lg:rounded-b-2xl overflow-hidden", className)} {...props}>
-            {program && program.status === 0 ? (
-                <HoloTVNextProgramWidget program={program} />
-            ) : isClient ? (
-                <HoloTVPlayerWidget />
-            ) : (
-                <div className=" w-full h-full bg-gray-200 dark:bg-zinc-800"></div>
-            )}
+            {program && program.status === 0 ? <HoloTVNextProgramWidget program={program} /> : <HoloTVPlayerWidget />}
         </div>
     );
 });

@@ -7,6 +7,7 @@ import { ScrollableText } from "../../components/ScrollableText";
 import { TalentHoverCard } from "../../components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 import { useHoloTV } from "~/hooks/useHoloTV";
+import { Link } from "react-router";
 
 export interface TalentData {
     id: number;
@@ -61,9 +62,9 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
     };
 
     return (
-        <a
+        <Link
             className="block group focus:outline-hidden"
-            href={isEditing ? undefined : url}
+            to={isEditing ? "" : url}
             target={isEditing ? undefined : "_blank"}
             rel="noreferrer"
             onClick={handleClick}
@@ -157,7 +158,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                     </button>
                 )}
             </div>
-        </a>
+        </Link>
     );
 };
 

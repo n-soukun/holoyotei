@@ -2,8 +2,8 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
-import React, { useState } from "react";
-import { TabList } from "~/components/TabList";
+import React from "react";
+import { TabList, TabListSkeleton } from "~/components/TabList";
 import { ChatWidget } from "./ChatWidget";
 import { useHoloTV } from "~/hooks/useHoloTV";
 import { useAtom } from "jotai";
@@ -67,10 +67,13 @@ export const HotProgramsWidget = ({ programs, userId, className, maxHeight, ...p
 
 export const HotProgramsWidgetSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4", className)}>
-            {[1, 2, 3].map((i) => (
-                <WideVideoItemSkeleton key={i} lineClamp="2" />
-            ))}
+        <div className="flex flex-col max-w-[480px]">
+            <TabListSkeleton length={2} className=" mb-4" />
+            <div className={clsx(" grid grid-cols-1 auto-rows-fr gap-4 h-[360px]", className)}>
+                {[1, 2, 3].map((i) => (
+                    <WideVideoItemSkeleton key={i} lineClamp="2" />
+                ))}
+            </div>
         </div>
     );
 };

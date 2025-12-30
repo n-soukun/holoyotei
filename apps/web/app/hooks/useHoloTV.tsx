@@ -85,7 +85,7 @@ const HoloTVContext = createContext<UseHoloTVReturn | null>(null);
 export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const revalidator = useRevalidator();
     const [program, setProgram] = useState<ProgramWithTalent | null>(null);
-    const [isPlaying, setIsPlaying] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(true);
     const [isFavorite, setIsFavorite] = useState(false);
     const [omit, setOmit] = useState<number[]>([]);
 
