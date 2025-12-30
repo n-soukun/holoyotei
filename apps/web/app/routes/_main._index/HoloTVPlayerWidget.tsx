@@ -1,7 +1,7 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReactPlayer from "react-player";
 import { holotvPlayerVolumeAtom } from "~/atoms/holotvPlayer.atom";
 import { useHoloTV } from "~/hooks/useHoloTV";
@@ -12,7 +12,10 @@ export function HoloTVPlayerWidget() {
     const { program, isPlaying, setPlaying } = useHoloTV();
     const [volume, setVolume] = useAtom(holotvPlayerVolumeAtom);
     const [muted, setMuted] = useState(true);
-    const [actuallyPlaying, setActuallyPlaying] = useState(false);
+
+    useEffect(() => {
+        setMuted(true);
+    }, [program?.url]);
 
     const handleVolumeChange = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
         const target = e.target as HTMLVideoElement;
@@ -24,17 +27,17 @@ export function HoloTVPlayerWidget() {
         console.error("Error playing video:", e);
     };
 
+    const handleAbort = () => {
+        console.warn("Video playback aborted");
+    };
+
     const handlePlaying = () => {
-        setActuallyPlaying(true);
         setPlaying(true);
     };
 
     const handlePause = () => {
-        setActuallyPlaying(false);
         setPlaying(false);
     };
-
-    const _muted = isPlaying !== actuallyPlaying ? true : muted;
 
     return (
         <>
@@ -44,7 +47,7 @@ export function HoloTVPlayerWidget() {
                     controls={true}
                     style={{ width: "100%", height: "100%" }}
                     nonce={nonce}
-                    muted={_muted}
+                    muted={muted}
                     volume={volume}
                     playing={isPlaying}
                     playsInline={true}
@@ -55,6 +58,7 @@ export function HoloTVPlayerWidget() {
                     onPlaying={handlePlaying}
                     onVolumeChange={handleVolumeChange}
                     onError={handleError}
+                    onAbort={handleAbort}
                 />
             ) : (
                 <div style={{ width: "100%", height: "100%" }} nonce={nonce}></div>
