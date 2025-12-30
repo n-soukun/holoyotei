@@ -1,6 +1,5 @@
 import { HomeLayout } from "~/components/layout/HomeLayout";
 import { Outlet } from "react-router";
-import { useTheme } from "remix-themes";
 
 import { Route } from "./+types/_main";
 import { getMyoshiTalents } from "~/services/getMyoshiTalents";
@@ -37,10 +36,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function MainLayout({ loaderData }: Route.ComponentProps) {
     const { myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync } = loaderData;
-    const [theme] = useTheme();
     return (
         <HomeLayout
-            theme={theme ?? "light"}
             sidebarData={{
                 myoshiTalents: myoshiTalentsAsync,
                 recommendedTalents: recommendedTalentsAsync,
