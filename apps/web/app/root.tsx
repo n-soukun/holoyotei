@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { LinksFunction } from "react-router";
 import {
     Links,
@@ -113,6 +113,7 @@ export default function AppWithProviders() {
     useServiceWorker(user !== null);
 
     const setUser = useSetAtom(userAtom);
+    const previousUserIdRef = useRef<string | null>(user?.id ?? null);
 
     useEffect(() => {
         if (user) {
@@ -123,9 +124,13 @@ export default function AppWithProviders() {
             });
         }
 
-        // ユーザー情報が変わったら、全情報を再取得
-        revalidate();
-    }, [user, setUser, t]);
+        // ユーザーIDが変わった場合のみ再取得（ログイン/ログアウト/ユーザー切り替え時）
+        const currentUserId = user?.id ?? null;
+        if (previousUserIdRef.current !== currentUserId) {
+            previousUserIdRef.current = currentUserId;
+            revalidate();
+        }
+    }, [user, setUser, t, revalidate]);
 
     useChangeLanguage(locale);
     return (
