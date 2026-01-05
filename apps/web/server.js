@@ -53,8 +53,8 @@ app.use((req, res, next) => {
     next();
 });
 
-//nonceをランダムで作成
 app.use((req, res, next) => {
+    //nonceをランダムで作成
     res.locals.nonce = randomBytes(16).toString("hex");
     next();
 });
@@ -116,10 +116,15 @@ app.use("/sw.js", (req, res, next) => {
 });
 
 app.use((req, res, next) => {
+    // Permissions-Policy ヘッダーを設定
     res.setHeader(
         "Permissions-Policy",
         "geolocation=(self), camera=(), microphone=(), fullscreen=(self), payment=(), autoplay=(), picture-in-picture=()"
     );
+
+    // キャッシュ無効化とストリーミング設定
+    res.setHeader("X-Accel-Buffering", "no");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, no-transform");
     next();
 });
 
