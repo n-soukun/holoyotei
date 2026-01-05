@@ -150,6 +150,7 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
                         }
                         job.log(`Error: ${error.message}, Status Code: ${error.statusCode}`);
                     }
+                    job.log(`Failed to send notification to ${subscription.endpoint}`);
                     console.error(error);
                 }
             })
