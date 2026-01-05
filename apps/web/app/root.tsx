@@ -170,9 +170,16 @@ function App() {
 }
 
 export function ErrorBoundary() {
-    const { nonce } = useLoaderData<typeof loader>();
+    const loaderData = useLoaderData<typeof loader>();
+
+    let nonce = "";
+    if (loaderData && typeof loaderData.nonce === "string") {
+        nonce = loaderData.nonce;
+    }
+
     const error = useRouteError();
     console.error(error);
+
     return (
         <html lang="en">
             <head>
