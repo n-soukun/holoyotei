@@ -26,7 +26,6 @@ import { MarqueeAreaWidget } from "./MarqueeAreaWidget";
 import { getOneWeekRangeDates } from "~/utils/date";
 import clsx from "clsx";
 import { theaterModeAtom } from "~/atoms/layout.atom";
-import { useSmartRevalidation } from "~/hooks/useAggressiveRevalidation";
 
 export const meta: MetaFunction = ({ data: _data }) => {
     const data = _data as Awaited<ReturnType<typeof loader>>;
@@ -216,15 +215,14 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     const revalidator = useRevalidator();
 
     // フォーカス復帰時に再検証
-    // useFocusReturns(() => {
-    //     const timer = setTimeout(() => {
-    //         if (navigator.onLine) {
-    //             revalidator.revalidate();
-    //         }
-    //     }, 1000);
-    //     return () => clearTimeout(timer);
-    // });
-    useSmartRevalidation();
+    useFocusReturns(() => {
+        const timer = setTimeout(() => {
+            if (navigator.onLine) {
+                revalidator.revalidate();
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    });
 
     useEffect(() => {
         topics?.then((topics) => {
