@@ -213,8 +213,15 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     const setTopic = useSetAtom(topicAtom);
     const { nonce, topics, hotPrograms, livePrograms, scheduledPrograms, endedPrograms, userId } = loaderData;
     const revalidator = useRevalidator();
+
+    // フォーカス復帰時に再検証
     useFocusReturns(() => {
-        revalidator.revalidate();
+        const timer = setTimeout(() => {
+            if (navigator.onLine) {
+                revalidator.revalidate();
+            }
+        }, 1000);
+        return () => clearTimeout(timer);
     });
 
     useEffect(() => {
