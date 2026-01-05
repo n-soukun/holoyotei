@@ -179,26 +179,42 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", async (event) => {
     if (!event.data) return;
 
-    const data = parseNotificationData(event.data.json());
+    event.waitUntil(
+        (async () => {
+            try {
+                const data = parseNotificationData(event.data.json());
 
-    // 通知の表示
-    self.registration.showNotification(decodeHTML(data.title), {
-        body: decodeHTML(data.body),
-        icon: data.icon,
-        timestamp: data.timestamp,
-        data: data,
-    });
+                // 通知の表示
+                self.registration.showNotification(decodeHTML(data.title), {
+                    body: decodeHTML(data.body),
+                    icon: data.icon,
+                    timestamp: data.timestamp,
+                    data: data,
+                });
 
-    // IndexedDB に保存
-    await NotificationModel.put(data);
+                // IndexedDB に保存
+                await NotificationModel.put(data);
+            } catch (error) {
+                console.error("Push notification failed:", error);
+            }
+        })()
+    );
 });
 
 // 通知クリック時の処理
 self.addEventListener("notificationclick", (event) => {
-    event.notification.close();
+    event.waitUntil(
+        (async () => {
+            try {
+                event.notification.close();
 
-    const data = parseNotificationData(event.notification.data);
-    NotificationModel.setRead(data.id);
+                const data = parseNotificationData(event.notification.data);
+                NotificationModel.setRead(data.id);
 
-    event.waitUntil(self.clients.openWindow(data.url));
+                event.waitUntil(self.clients.openWindow(data.url));
+            } catch (error) {
+                console.error("Notification click handling failed:", error);
+            }
+        })()
+    );
 });
