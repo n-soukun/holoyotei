@@ -14,46 +14,6 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const app = express();
 
 app.use((req, res, next) => {
-    // 画像やJSファイルなどの静的リソースのログはノイズになるので除外
-    if (req.url.match(/\.(js|css|png|jpg|ico|map)$/)) {
-        return next();
-    }
-
-    // 元の res.write と res.end を保存
-    const originalWrite = res.write;
-    const originalEnd = res.end;
-    const chunks = [];
-
-    // ボディの書き込みをフックしてデータを盗み見る
-    res.write = function (chunk) {
-        if (chunk) chunks.push(Buffer.from(chunk));
-        return originalWrite.apply(res, arguments);
-    };
-
-    res.end = function (chunk) {
-        if (chunk) chunks.push(Buffer.from(chunk));
-
-        // レスポンス完了時にログ出力
-        const body = Buffer.concat(chunks).toString("utf8");
-
-        // React Routerのデータ通信っぽいリクエストだけログに出す
-        // (Content-Typeがstream系、またはURLに _data 等が含まれる場合など)
-        // ここでは念のため、怪しい動きのときは全て出すようにしています
-        console.log(`\n=== [DEBUG] Request: ${req.method} ${req.url} ===`);
-        console.log(`Status: ${res.statusCode}`);
-        console.log(`Content-Type: ${res.getHeader("Content-Type")}`);
-
-        // ボディの先頭200文字だけ表示（HTMLが返ってきていればここで判別可能）
-        console.log(`Body Preview: ${body.substring(0, 200).replace(/\n/g, " ")}...`);
-        console.log(`==================================================\n`);
-
-        originalEnd.apply(res, arguments);
-    };
-
-    next();
-});
-
-app.use((req, res, next) => {
     //nonceをランダムで作成
     res.locals.nonce = randomBytes(16).toString("hex");
     next();
@@ -116,15 +76,10 @@ app.use("/sw.js", (req, res, next) => {
 });
 
 app.use((req, res, next) => {
-    // Permissions-Policy ヘッダーを設定
     res.setHeader(
         "Permissions-Policy",
         "geolocation=(self), camera=(), microphone=(), fullscreen=(self), payment=(), autoplay=(), picture-in-picture=()"
     );
-
-    // キャッシュ無効化とストリーミング設定
-    res.setHeader("X-Accel-Buffering", "no");
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, no-transform");
     next();
 });
 
