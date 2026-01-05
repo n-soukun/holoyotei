@@ -1,3 +1,4 @@
+import he from "he";
 import { Dexie } from "dexie";
 import { clientsClaim } from "workbox-core";
 import { precacheAndRoute } from "workbox-precaching";
@@ -142,8 +143,7 @@ class NotificationModel {
  * @returns {string} 例：`hoge/fuga`
  */
 function decodeHTML(html) {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.documentElement.textContent;
+    return he.decode(html);
 }
 
 ////////////////////////////////////////
