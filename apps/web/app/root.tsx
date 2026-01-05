@@ -151,12 +151,12 @@ function App() {
     let { i18n } = useTranslation();
 
     return (
-        <html lang={locale} dir={i18n.dir(i18n.language)} className={clsx(theme)}>
+        <html lang={locale} dir={i18n.dir(locale)} className={clsx(theme)} suppressHydrationWarning>
             <head>
                 <meta charSet="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <Meta />
-                <PreventFlashOnWrongTheme ssrTheme={Boolean(dataTheme)} />
+                <PreventFlashOnWrongTheme nonce={nonce} ssrTheme={Boolean(dataTheme)} />
                 <Links nonce={nonce} />
             </head>
             <body>
