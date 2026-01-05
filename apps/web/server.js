@@ -9,6 +9,8 @@ import { randomBytes } from "crypto";
 import * as build from "./build/server/index.js";
 import { RouterContextProvider } from "react-router";
 
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
 const app = express();
 
 //nonceをランダムで作成
@@ -40,7 +42,13 @@ app.use(
                 styleSrc: ["'self'", "'unsafe-inline'", (req, res) => `'nonce-${res.locals.nonce}'`, "https:"],
                 frameSrc: ["'self'", "https://www.youtube.com", "https://player.twitch.tv/", "/ads"],
                 connectSrc: ["'self'", "https://www.youtube.com"],
+
+                // 開発時はHTTPでも動作させる
+                upgradeInsecureRequests: IS_PRODUCTION ? [] : null,
             },
+
+            // 開発時はHTTPでも動作させる
+            hsts: IS_PRODUCTION ? true : false,
         },
         referrerPolicy: {
             policy: "strict-origin-when-cross-origin",
