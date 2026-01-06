@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
+import { AudioSpinner } from "./AudioSpinner";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
@@ -67,11 +67,12 @@ export const NoticeButton = (props: NoticeButtonProps) => {
 
     const noticeButtonHover = useHover(noticeButtonRef);
 
-    const subStatus = status.subscription;
+    const [subStatus, setSubStatus] = useState("invalid");
     const reqStatus = status.request;
 
     useEffect(() => {
-        if (subStatus === "invalid") return;
+        setSubStatus(status.subscription);
+        if (status.subscription === "invalid") return;
         setTextSize(null);
         const timerId = setTimeout(() => {
             if (textRef.current) {
@@ -84,7 +85,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
         return () => {
             clearTimeout(timerId);
         };
-    }, [subStatus, reqStatus]);
+    }, [status.subscription, reqStatus]);
 
     useEffect(() => {
         if (!noticeButtonHover && (reqStatus === "success" || reqStatus === "error")) {
@@ -222,6 +223,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
 
     const ref = useRef<HTMLDivElement>(null);
     const hover = useHover(ref);
+    const nonce = useNonce();
 
     return (
         <div ref={ref} className={clsx("group relative aspect-video rounded-lg overflow-hidden", props.className)}>
@@ -244,15 +246,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
                     <>
                         <span className="text-white text-sm/[14px] mr-1" aria-hidden="true">
                             {props.isPlaying === "playing" ? (
-                                <Spinner.Audio
-                                    height="14"
-                                    width="14"
-                                    color="#fff"
-                                    ariaLabel="audio-loading"
-                                    wrapperStyle={{}}
-                                    wrapperClass="wrapper-class"
-                                    visible={true}
-                                />
+                                <AudioSpinner size={14} color="#fff" ariaLabel="audio-loading" nonce={nonce} />
                             ) : (
                                 <div className=" flex px-[1.5px] w-3.5 h-3.5 gap-px items-end">
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
