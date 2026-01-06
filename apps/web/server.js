@@ -40,7 +40,7 @@ app.use(
                 ],
                 imgSrc: ["'self'", "data:", lh3, yt3, ytimg, "https:"],
                 styleSrc: ["'self'", "'unsafe-inline'", (req, res) => `'nonce-${res.locals.nonce}'`, "https:"],
-                frameSrc: ["'self'", "https://www.youtube.com", "https://player.twitch.tv/", "/ads"],
+                frameSrc: ["'self'", "https://www.youtube.com", "https://player.twitch.tv/"],
                 connectSrc: ["'self'", "https://www.youtube.com"],
 
                 // 開発時はHTTPでも動作させる
@@ -82,23 +82,6 @@ app.use((req, res, next) => {
     );
     next();
 });
-
-app.use(
-    "/ads",
-    helmet({
-        contentSecurityPolicy: {
-            useDefaults: false,
-            directives: {
-                "default-src": ["*"],
-                "script-src": ["*", "'unsafe-inline'", "'unsafe-eval'", "data:", "blob:"],
-                "img-src": ["*", "data:"],
-                "style-src": ["*", "'unsafe-inline'"],
-                "frame-src": ["*"],
-                "frame-ancestors": ["*"],
-            },
-        },
-    })
-);
 
 app.use(express.static("build/client"));
 
