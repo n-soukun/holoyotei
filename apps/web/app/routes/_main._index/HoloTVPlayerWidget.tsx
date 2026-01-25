@@ -7,6 +7,8 @@ import { holotvPlayerVolumeAtom } from "~/atoms/holotvPlayer.atom";
 import { useHoloTV } from "~/hooks/useHoloTV";
 import { useNonce } from "~/hooks/useNonce";
 
+const isClient = typeof document !== "undefined";
+
 export function HoloTVPlayerWidget() {
     const nonce = useNonce();
     const { program, isPlaying, setPlaying } = useHoloTV();
@@ -23,14 +25,6 @@ export function HoloTVPlayerWidget() {
         setMuted(target.muted);
     };
 
-    const handleError = (e: any) => {
-        console.error("Error playing video:", e);
-    };
-
-    const handleAbort = () => {
-        console.warn("Video playback aborted");
-    };
-
     const handlePlaying = () => {
         setPlaying(true);
     };
@@ -38,6 +32,10 @@ export function HoloTVPlayerWidget() {
     const handlePause = () => {
         setPlaying(false);
     };
+
+    if (!isClient) {
+        return <div style={{ width: "100%", height: "100%" }} nonce={nonce}></div>;
+    }
 
     return (
         <>
@@ -53,12 +51,12 @@ export function HoloTVPlayerWidget() {
                     playsInline={true}
                     autoPlay={true}
                     pip={true}
-                    config={{ youtube: { origin: window.location.origin } }}
+                    config={{
+                        youtube: { origin: window.location.origin },
+                    }}
                     onPause={handlePause}
                     onPlaying={handlePlaying}
                     onVolumeChange={handleVolumeChange}
-                    onError={handleError}
-                    onAbort={handleAbort}
                 />
             ) : (
                 <div style={{ width: "100%", height: "100%" }} nonce={nonce}></div>
