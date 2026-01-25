@@ -26,6 +26,7 @@ export const syncTwitchProgramsWorker = new Worker(
                 platform: "Twitch",
             },
         });
+        job.log(channels.length + "件のチャンネルを取得");
 
         const twitchPrograms = await prisma.program.findMany({
             where: {
@@ -37,6 +38,7 @@ export const syncTwitchProgramsWorker = new Worker(
                 actualStartTime: true,
             },
         });
+        job.log(twitchPrograms.length + "件の既存のプログラムを取得");
 
         const idList = channels.map((channel) => channel.channelId);
 
@@ -79,6 +81,7 @@ export const syncTwitchProgramsWorker = new Worker(
                     await createProgram(data, data, (message: string) => {
                         job.log(message);
                     });
+                    job.log("プログラムを作成または更新: " + data.videoId);
                 } catch (error) {
                     console.error(`Error upserting stream ${stream.id}:`, error);
                     continue;
