@@ -5,7 +5,7 @@ export default {
     dark: "Dark",
     title: "holoyotei - Unofficial programs schedule",
     description:
-        "A must-see for all Hololive fans! A streaming schedule site created for those who want to immerse themselves in Hololive content 24/7!",
+        "A must-see for all hololive fans! A streaming schedule site created for those who want to immerse themselves in hololive content 24/7!",
     catchphrase: "Unofficial programs schedule",
     notification: "Notification",
     notification_empty: "No notifications",
