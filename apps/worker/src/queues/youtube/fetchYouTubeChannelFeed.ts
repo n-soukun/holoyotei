@@ -40,40 +40,45 @@ export const fetchYouTubeChannelFeedWorker = new Worker<
     "fetchYouTubeChannelFeed",
     async (job) => {
         try {
-            const data = job.data;
+            const targetChannelId = job.data.channelId;
 
-            // Fetch YouTube Channel XML Feed
-            const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${data.channelId}`;
-            const response = await fetch(url);
+            // YouTubeチャンネルのXMLフィードを取得
+            const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${targetChannelId}`;
+            const response = await fetch(url, {
+                headers: {
+                    "User-Agent": "HoloyoteiBot/1.0 (+https://holoyotei.net/)",
+                },
+            });
             if (!response.ok) {
                 throw new Error(`Failed to fetch ${url}`);
             }
             const body = await response.text();
 
-            // Parse XML
+            // XMLをパースして動画IDを抽出
             const parser = new XMLParser({
                 ignoreAttributes: false,
             });
             const parsed = parser.parse(body);
-
             if (parsed.feed.entry === undefined || Array.isArray(parsed.feed.entry) === false) {
+                // feeed.entry存在しないまたは配列ではない場合
                 return {
-                    channelId: data.channelId,
+                    channelId: targetChannelId,
                     videoIds: [],
                 };
             }
-
-            const entris = parsed.feed.entry.slice(0, 5); // 最新の5件だけ取得
-            const videoIds = entris.map((entry: any) => entry["yt:videoId"]);
+            // 最新の5件の動画IDを取得
+            const videoIds = parsed.feed.entry.slice(0, 5).map((entry: any) => entry["yt:videoId"]);
 
             // 5件目以降に予約配信がある場合は取得
+            // おそらく5件目以降に予約配信があることは稀だが、一応対応
+            // 予約配信はview数が0であることを利用
             const scheduledLiveEntries = parsed.feed.entry.filter(
                 (entry: any) => entry["media:group"]["media:community"]["media:statistics"]["@_views"] === "0"
             );
             videoIds.push(...scheduledLiveEntries.map((e: any) => e["yt:videoId"]));
 
             return {
-                channelId: data.channelId,
+                channelId: targetChannelId,
                 videoIds,
             };
         } catch (error) {

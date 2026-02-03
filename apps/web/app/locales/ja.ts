@@ -16,6 +16,7 @@ export default {
     talent_list: {
         myoshi: "My推し",
         myoshi_description: "My推しに登録すると、配信開始の通知などを受け取ることができます。",
+        myoshi_empty: "あなたの推しを追加しましょう！",
         register_count: "登録数",
         myoshi_login: "<login>ログイン</login>して推しを登録しよう！",
         recommend: "おすすめ",
@@ -46,7 +47,7 @@ export default {
     },
     holotv: {
         starting_soon: "まもなく配信開始",
-        scheduled_at: "<date></date><small>に配信予定</small>",
+        scheduled_at: "<bold>{{date}}</bold><small>に配信予定</small>",
     },
     tab_text: {
         recomend_programs: "おすすめ番組",

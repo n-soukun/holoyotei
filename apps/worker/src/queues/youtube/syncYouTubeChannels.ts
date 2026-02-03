@@ -29,13 +29,14 @@ export const syncYouTubeChannelsWorker = new Worker(
             },
         });
 
-        job.log(`取得したYouTubeチャンネル数: ${channels.length}件`);
+        job.log(`[INFO] 取得したYouTubeチャンネル数: ${channels.length}件`);
 
         if (channels.length === 0) {
-            job.log("同期するYouTubeチャンネルが存在しないため、処理を終了します。");
+            job.log("[INFO] 同期するYouTubeチャンネルが存在しないため、処理を終了します。");
             return;
         }
 
+        // チャンネル情報取得ジョブをチャンクに分けて登録
         const jobList = [];
         const chankSize = 50;
         while (channels.length > 0) {
@@ -46,12 +47,13 @@ export const syncYouTubeChannelsWorker = new Worker(
             jobList.push(job);
         }
 
-        job.log(`登録したジョブ数: ${jobList.length}件`);
-        job.log("YouTubeチャンネル情報の同期を開始します...");
+        job.log(`[INFO] 登録したジョブ数: ${jobList.length}件`);
+        job.log("[INFO] YouTubeチャンネル情報の同期を開始します...");
 
+        // 全てのジョブの完了を待機
         await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
 
-        job.log("YouTubeチャンネル情報の同期が完了しました。");
+        job.log("[INFO] YouTubeチャンネル情報の同期が完了しました。");
     },
     {
         connection,

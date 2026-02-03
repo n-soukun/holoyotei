@@ -7,7 +7,6 @@ import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo.js";
 const flowProducer = new FlowProducer();
 
 export interface fetchYouTubeLiveScheduleJobData {
-    maxChannels?: number;
     step?: number;
 }
 
@@ -32,17 +31,22 @@ export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveSchedul
     "fetchYouTubeLiveSchedule",
     async (job) => {
         if (job.data.step === 2) {
+            // STEP2: 子ジョブの結果を集約して動画情報取得ジョブを追加する
+
+            // 子ジョブの結果を取得
             const childrenValues = await job.getChildrenValues<fetchYouTubeChannelFeedJobResult>();
             if (Object.keys(childrenValues).length === 0) {
-                job.log("No children values");
+                job.log("[ERROR] 子ジョブの結果が取得できませんでした");
                 return;
             }
 
-            // 配列を50件ずつに分割
+            // 全ての動画IDを一つの配列にまとめる
             const videoIds = Object.values(childrenValues).reduce(
                 (acc, cur) => acc.concat(cur.videoIds),
                 [] as string[]
             );
+
+            // 動画IDを50件ずつに分割
             const videoIdsChunks = videoIds.reduce((acc, cur, i) => {
                 if (i % 50 === 0) {
                     acc.push([]);
@@ -51,14 +55,18 @@ export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveSchedul
                 return acc;
             }, [] as string[][]);
 
-            job.log(`Find ${videoIds.length} videos`);
+            job.log(
+                `[INFO] ${videoIds.length}件の動画IDが見つかりました。${videoIdsChunks.length}件のチャンクに分割します。`
+            );
 
             for (const videoIdsChunk of videoIdsChunks) {
-                await fetchYouTubeVideoInfoQueue.add("manual-chunk", { videoIdList: videoIdsChunk });
+                await fetchYouTubeVideoInfoQueue.add("fetchYouTubeVideoInfo", { videoIdList: videoIdsChunk });
             }
 
-            job.log("Step2 Done");
+            job.log("[INFO] Step2 完了");
         } else {
+            // STEP1: データベースからYouTubeチャンネルを取得し、子ジョブを追加する
+
             const channels = await prisma.youTubeChannel.findMany({
                 where: {
                     platform: "YouTube",
@@ -69,14 +77,9 @@ export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveSchedul
                 },
             });
 
-            // for debug
-            if (job.data.maxChannels) {
-                channels.splice(job.data.maxChannels);
-            }
+            job.log(`[INFO] ${channels.length}件のYouTubeチャンネルが見つかりました。`);
 
-            job.log(`Find ${channels.length} channels`);
-
-            // YouTube Channel XML Feed から最新の動画情報を取得
+            // XMLフィードを取得後、ステップ2が実行されるようにフロージョブを作成
             await flowProducer.add({
                 name: "get-youtube-channel-feeds",
                 queueName: "fetchYouTubeLiveSchedule",
@@ -84,12 +87,13 @@ export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveSchedul
                     step: 2,
                 },
                 opts: {
+                    // ログを一定期間保存
                     removeOnComplete: {
-                        age: 60 * 60, // 1時間保持,
-                        count: 100, // 最大100件保持
+                        age: 60 * 60,
+                        count: 100,
                     },
                     removeOnFail: {
-                        age: 60 * 60 * 24, // 24時間保持
+                        age: 60 * 60 * 24,
                     },
                 },
                 children: channels.map((channel, i) => ({
@@ -99,19 +103,21 @@ export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveSchedul
                         channelId: channel.channelId,
                     },
                     opts: {
+                        // チャンネルごとに1秒ずつ遅延を追加してAPI制限を回避
                         delay: i * 1000,
+                        // ログを一定期間保存
                         removeOnComplete: {
-                            age: 60 * 60, // 1時間保持,
-                            count: 100, // 最大100件保持
+                            age: 60 * 60,
+                            count: 100,
                         },
                         removeOnFail: {
-                            age: 60 * 60 * 24, // 24時間保持
+                            age: 60 * 60 * 24,
                         },
                     },
                 })),
             });
 
-            job.log("Step1 Done");
+            job.log("[INFO] Step1 完了");
         }
     },
     {

@@ -1,3 +1,4 @@
+import he from "he";
 import { Dexie } from "dexie";
 import { clientsClaim } from "workbox-core";
 import { precacheAndRoute } from "workbox-precaching";
@@ -81,6 +82,9 @@ class NotificationModel {
         };
 
         await db.notifications.put(notificationData);
+
+        // データが10件を超えたら古いものから削除
+        await NotificationModel.deleteOldItems();
     }
 
     /**
@@ -91,6 +95,20 @@ class NotificationModel {
      */
     static async setRead(id, value = true) {
         await db.notifications.update(id, { read: value, click: value });
+    }
+
+    static async deleteOldItems() {
+        // データが10件を超えたら古いものから削除
+        const count = await db.notifications.count();
+        if (count > 10) {
+            // 10件を超えた分を削除
+            const toDelete = await db.notifications
+                .orderBy("timestamp")
+                .limit(count - 10)
+                .toArray();
+            const idsToDelete = toDelete.map((item) => item.id);
+            await db.notifications.bulkDelete(idsToDelete);
+        }
     }
 
     /**
@@ -116,6 +134,19 @@ class NotificationModel {
 }
 
 ////////////////////////////////////////
+// ユーティリティー関数                 //
+////////////////////////////////////////
+
+/**
+ * HTML特殊文字をデコード
+ * @param {string} html - 例：`hoge&#x2F;fuga`
+ * @returns {string} 例：`hoge/fuga`
+ */
+function decodeHTML(html) {
+    return he.decode(html);
+}
+
+////////////////////////////////////////
 // Service Worker 実装                //
 ////////////////////////////////////////
 
@@ -127,6 +158,11 @@ self.addEventListener("install", () => {
 self.addEventListener("activate", (event) => {
     console.log("Service Worker アクティブ化");
     event.waitUntil(self.registration.navigationPreload.enable());
+
+    // 古い通知の削除
+    NotificationModel.deleteOldItems().catch((error) => {
+        console.error("古い通知の削除に失敗しました:", error);
+    });
 });
 
 self.addEventListener("fetch", (event) => {
@@ -143,26 +179,42 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", async (event) => {
     if (!event.data) return;
 
-    const data = parseNotificationData(event.data.json());
+    event.waitUntil(
+        (async () => {
+            try {
+                const data = parseNotificationData(event.data.json());
 
-    // 通知の表示
-    self.registration.showNotification(data.title, {
-        body: data.body,
-        icon: data.icon,
-        timestamp: data.timestamp,
-        data: data,
-    });
+                // 通知の表示
+                self.registration.showNotification(decodeHTML(data.title), {
+                    body: decodeHTML(data.body),
+                    icon: data.icon,
+                    timestamp: data.timestamp,
+                    data: data,
+                });
 
-    // IndexedDB に保存
-    await NotificationModel.put(data);
+                // IndexedDB に保存
+                await NotificationModel.put(data);
+            } catch (error) {
+                console.error("Push notification failed:", error);
+            }
+        })()
+    );
 });
 
 // 通知クリック時の処理
 self.addEventListener("notificationclick", (event) => {
-    event.notification.close();
+    event.waitUntil(
+        (async () => {
+            try {
+                event.notification.close();
 
-    const data = parseNotificationData(event.notification.data);
-    NotificationModel.setRead(data.id);
+                const data = parseNotificationData(event.notification.data);
+                NotificationModel.setRead(data.id);
 
-    event.waitUntil(self.clients.openWindow(data.url));
+                event.waitUntil(self.clients.openWindow(data.url));
+            } catch (error) {
+                console.error("Notification click handling failed:", error);
+            }
+        })()
+    );
 });

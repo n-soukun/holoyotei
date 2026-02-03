@@ -25,12 +25,11 @@ export const Thumbnail = (props: ThumbnailProps) => {
     };
 
     return (
-        <div ref={ref} className={clsx("group relative aspect-video rounded-lg overflow-hidden", props.className)}>
+        <div ref={ref} className={clsx("relative aspect-video rounded-lg overflow-hidden", props.className)}>
             <img className=" w-full h-full object-cover" src={props.src} alt="thumbnail" />
             <div
                 className={clsx(
-                    "absolute flex items-center top-0 left-0 bg-black/75 px-2 py-1 rounded-br-lg text-white font-bold transition-opacity duration-200 ease-in-out",
-                    " group-hover:opacity-0",
+                    "absolute flex items-center bottom-1 right-1 bg-black/75 px-2 py-1 rounded-sm text-white font-bold transition-opacity duration-200 ease-in-out",
                     props.isLive && "bg-red-500"
                 )}
             >

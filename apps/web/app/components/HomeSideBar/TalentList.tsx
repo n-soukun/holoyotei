@@ -20,21 +20,22 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
     return (
         <div
             className={clsx(
-                "w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
-                !open && "w-[60px] overflow-hidden px-1.5",
+                "w-64 rounded-2xl lg:bg-gray-100 lg:dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
+                !open && "w-[60px] overflow-hidden",
                 className
             )}
         >
-            <div className={clsx("m-1.5", !open && "mx-2")}>
+            <div className={clsx(" py-2  border-b", open ? "px-3.5" : "px-5")}>
                 <SectionTitle
                     open={open}
                     icon={<FaStar />}
-                    bgGradient="from-sky-500 to-blue-400 dark:from-sky-600 dark:to-blue-500"
+                    iconColor="text-sky-600 dark:text-sky-500"
+                    bgGradient="from-sky-600 to-blue-500 dark:from-sky-500 dark:to-blue-400"
                 >
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>
-            <div className=" mt-1.5">
+            <div className={clsx("py-2", open ? " px-2" : " px-1.5")}>
                 <div className="flex flex-col">
                     {talents.map((talent) => (
                         <TalentItem
@@ -63,16 +64,17 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
 
 export const TalentListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 p-2 rounded-2xl bg-gray-100 dark:bg-zinc-900", className)}>
-            <div className="m-1.5">
+        <div className={clsx("w-64 rounded-2xl lg:bg-gray-100 lg:dark:bg-zinc-900", className)}>
+            <div className="py-2  border-b px-3.5">
                 <SectionTitle
                     icon={<FaStar />}
-                    bgGradient="from-sky-500 to-blue-400 dark:from-sky-600 dark:to-blue-500"
+                    iconColor="text-sky-600 dark:text-sky-500"
+                    bgGradient="from-sky-600 to-blue-500 dark:from-sky-500 dark:to-blue-400"
                 >
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>
-            <div className=" mt-1.5">
+            <div className=" p-2">
                 <div className="flex flex-col">
                     {[...Array(12)].map((_, i) => (
                         <TalentItemSkeleton key={i} />

@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { HomeSideBar } from "../HomeSideBar";
 import { TalentData } from "../HomeSideBar/TalentItem";
 import { useBreakpoint } from "~/hooks/useBreakpoint";
+import { useAtom } from "jotai";
+import { sidebarTypeAtom } from "~/atoms/layout.atom";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
-    theme?: "light" | "dark";
     sidebarData: {
         myoshiTalents: Promise<TalentData[]> | undefined;
         recommendedTalents: Promise<TalentData[]>;
@@ -14,11 +15,11 @@ export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
     };
 }
 
-export const HomeLayout = ({ children, className, theme, sidebarData, ...props }: HomeLayoutProps) => {
+export const HomeLayout = ({ children, className, sidebarData, ...props }: HomeLayoutProps) => {
     const [open, setOpen] = useState(false);
-    const [size, setSize] = useState<"short" | "full">("full");
+    const [size, setSize] = useAtom(sidebarTypeAtom);
 
-    const { lg, xl, cxl } = useBreakpoint();
+    const { lg } = useBreakpoint();
 
     const handleMenuClick = () => {
         if (lg) {
@@ -41,8 +42,8 @@ export const HomeLayout = ({ children, className, theme, sidebarData, ...props }
         return () => document.body.classList.remove("overflow-hidden");
     }, [open]);
     return (
-        <main className={clsx(" cxl:w-[1440px] w-full mx-auto", className)} {...props}>
-            <Header theme={theme ?? "dark"} onMenuClick={handleMenuClick} />
+        <main className={clsx(" w-full mx-auto", className)} {...props}>
+            <Header onMenuClick={handleMenuClick} />
             <div className={clsx("flex lg:px-4")}>
                 <div className=" lg:mr-4">
                     <HomeSideBar

@@ -5,7 +5,7 @@ export default {
     dark: "Dark",
     title: "holoyotei - Unofficial programs schedule",
     description:
-        "A must-see for all Hololive fans! A streaming schedule site created for those who want to immerse themselves in Hololive content 24/7!",
+        "A must-see for all hololive fans! A streaming schedule site created for those who want to immerse themselves in hololive content 24/7!",
     catchphrase: "Unofficial programs schedule",
     notification: "Notification",
     notification_empty: "No notifications",
@@ -17,9 +17,10 @@ export default {
     talent_list: {
         myoshi: "My OSHI",
         myoshi_description: "You can receive notifications such as when your favorite starts streaming.",
+        myoshi_empty: "Add your favorite!",
         register_count: "Registered",
         myoshi_login: "<login>Login</login><space> </space>to register your favorite!",
-        recommend: "recommendation",
+        recommend: "Recommendation",
         search_member: "Search for Holomen",
     },
     feed: {
@@ -47,7 +48,7 @@ export default {
     },
     holotv: {
         starting_soon: "Starting soon",
-        shceduled_at: "<small>Scheduled for </small><date></date>",
+        scheduled_at: "<small>Scheduled for </small><bold>{{date}}</bold>",
     },
     tab_text: {
         recomend_programs: "Recommended",

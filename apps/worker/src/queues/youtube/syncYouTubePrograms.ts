@@ -20,7 +20,7 @@ export const syncYouTubeProgramsWorker = new Worker(
     "syncYouTubePrograms",
     async (_) => {
         const oneHourAgo = new Date(Date.now() + 60 * 60 * 1000);
-        // ライブ中 or 1時間以内に開始する予定の番組
+        // ライブ中もしくは1時間以内に開始する予定の番組
         const programs = await prisma.program.findMany({
             where: {
                 OR: [{ status: 1 }, { status: 0, scheduledStartTime: { lte: oneHourAgo } }],
@@ -34,7 +34,7 @@ export const syncYouTubeProgramsWorker = new Worker(
             },
         });
 
-        // 直近5件のアーカイブを取得
+        // 直近5件のアーカイブはサイトに表示されるため、更新対象に含める
         const archives = await prisma.program.findMany({
             where: {
                 status: 2,
@@ -69,6 +69,7 @@ export const syncYouTubeProgramsWorker = new Worker(
         });
         programs.push(...addtionalSchedules);
 
+        // 動画情報取得ジョブをチャンクに分けて登録
         const chankSize = 50;
         while (programs.length > 0) {
             const chank = programs.splice(0, chankSize);

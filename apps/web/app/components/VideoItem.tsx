@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import * as Spinner from "react-loader-spinner";
 import { MdLiveTv } from "react-icons/md";
 import ReactPlayer from "react-player";
+import { AudioSpinner } from "./AudioSpinner";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { DateText } from "./DateText";
@@ -67,11 +67,12 @@ export const NoticeButton = (props: NoticeButtonProps) => {
 
     const noticeButtonHover = useHover(noticeButtonRef);
 
-    const subStatus = status.subscription;
+    const [subStatus, setSubStatus] = useState("invalid");
     const reqStatus = status.request;
 
     useEffect(() => {
-        if (subStatus === "invalid") return;
+        setSubStatus(status.subscription);
+        if (status.subscription === "invalid") return;
         setTextSize(null);
         const timerId = setTimeout(() => {
             if (textRef.current) {
@@ -84,7 +85,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
         return () => {
             clearTimeout(timerId);
         };
-    }, [subStatus, reqStatus]);
+    }, [status.subscription, reqStatus]);
 
     useEffect(() => {
         if (!noticeButtonHover && (reqStatus === "success" || reqStatus === "error")) {
@@ -108,7 +109,7 @@ export const NoticeButton = (props: NoticeButtonProps) => {
         <button
             ref={noticeButtonRef}
             className={clsx(
-                "absolute bottom-1 right-1 flex items-center p-1 bg-black/75 rounded text-white font-bold opacity-0 transition duration-200 ease-in-out",
+                "absolute top-1 right-1 flex items-center p-1 bg-black/75 rounded text-white font-bold opacity-0 transition duration-200 ease-in-out",
                 "group-hover:opacity-100",
                 "hover:bg-black/90",
                 props.show || reqStatus === "pending" ? "opacity-100" : "opacity-0",
@@ -179,27 +180,19 @@ export const Preview = (props: PreviewProps) => {
         <div ref={ref} className=" relative w-full h-full">
             {props.children}
             {showPlayer && (
-                <div className={clsx(" absolute top-0 left-0 w-full h-full bg-black", !playerReady && "opacity-0")}>
+                <div
+                    className={clsx(
+                        " absolute top-0 left-0 w-full h-full bg-black transition-opacity duration-500 ease-in-out",
+                        !playerReady && "opacity-0"
+                    )}
+                >
                     <ReactPlayer
-                        url={props.url}
+                        src={props.url}
                         playing
                         muted
-                        width="100%"
-                        height="100%"
-                        onReady={() => setPlayerReady(true)}
-                        onError={() => setPlayerReady(true)}
-                        config={{
-                            youtube: {
-                                playerVars: {
-                                    modestbranding: 1,
-                                    controls: 0,
-                                    disablekb: 1,
-                                    fs: 0,
-                                    rel: 0,
-                                    showinfo: 0,
-                                },
-                            },
-                        }}
+                        style={{ width: "100%", height: "100%", minHeight: "100%", minWidth: "100%" }}
+                        onPlay={() => setPlayerReady(true)}
+                        controls={false}
                     />
                     <a
                         href={props.url}
@@ -230,6 +223,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
 
     const ref = useRef<HTMLDivElement>(null);
     const hover = useHover(ref);
+    const nonce = useNonce();
 
     return (
         <div ref={ref} className={clsx("group relative aspect-video rounded-lg overflow-hidden", props.className)}>
@@ -242,7 +236,7 @@ export const Thumbnail = (props: ThumbnailProps) => {
             )}
             <div
                 className={clsx(
-                    "absolute flex items-center top-0 left-0 bg-black/75 px-2 py-1 rounded-br-lg text-white font-bold transition-opacity duration-200 ease-in-out",
+                    "absolute flex items-center bottom-1 right-1 bg-black/75 px-2 py-1 rounded-sm text-white font-bold transition-opacity duration-200 ease-in-out",
                     " group-hover:opacity-0",
                     props.isPlaying && " bg-linear-to-r from-sky-500 to-blue-600",
                     props.isLive && !props.isPlaying && "bg-red-500"
@@ -252,17 +246,9 @@ export const Thumbnail = (props: ThumbnailProps) => {
                     <>
                         <span className="text-white text-sm/[14px] mr-1" aria-hidden="true">
                             {props.isPlaying === "playing" ? (
-                                <Spinner.Audio
-                                    height="14"
-                                    width="14"
-                                    color="#fff"
-                                    ariaLabel="audio-loading"
-                                    wrapperStyle={{}}
-                                    wrapperClass="wrapper-class"
-                                    visible={true}
-                                />
+                                <AudioSpinner size={14} color="#fff" ariaLabel="audio-loading" nonce={nonce} />
                             ) : (
-                                <div className=" flex px-[1.5px] w-[14px] h-[14px] gap-px items-end">
+                                <div className=" flex px-[1.5px] w-3.5 h-3.5 gap-px items-end">
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
                                     <div className=" w-full h-px bg-white rounded-sm"></div>
@@ -327,7 +313,11 @@ const VideoDropdown = (props: VideoDropdownProps) => {
     const handleClickHoloTv: MouseEventHandler = async (e) => {
         e.stopPropagation();
         await setProgramById(props.programId);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        // スクロールをトップに移動
+        setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 100);
     };
 
     return (
@@ -471,7 +461,7 @@ export const WideVideoItemSkeleton = ({
 }: Pick<BaseVideoItemProps, "className" | "lineClamp">) => {
     return (
         <div className={clsx("flex gap-3 w-full h-full animate-pulse", className)}>
-            <div className="w-auto h-full aspect-video bg-gray-300 dark:bg-zinc-700 rounded-lg"></div>
+            <div className=" w-auto h-full aspect-video bg-gray-300 dark:bg-zinc-700 rounded-lg"></div>
             <div className="flex flex-col gap-2 w-full">
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-zinc-700"></div>

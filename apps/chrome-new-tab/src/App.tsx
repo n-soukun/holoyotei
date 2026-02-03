@@ -158,6 +158,10 @@ export default function App() {
         savePinnedSites(pinnedSites.filter((s) => s.id !== id));
     };
 
+    const handleEditSite = (site: PinnedSite) => {
+        savePinnedSites(pinnedSites.map((s) => (s.id === site.id ? site : s)));
+    };
+
     return (
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
             <div className="relative flex h-screen w-screen bg-background text-foreground overflow-hidden">
@@ -202,7 +206,12 @@ export default function App() {
 
                                 <SearchForm onSearch={handleSearch} />
 
-                                <PinnedSites sites={pinnedSites} onAdd={handleAddSite} onRemove={handleRemoveSite} />
+                                <PinnedSites
+                                    sites={pinnedSites}
+                                    onAdd={handleAddSite}
+                                    onRemove={handleRemoveSite}
+                                    onEdit={handleEditSite}
+                                />
                             </div>
                         </div>
                     </div>

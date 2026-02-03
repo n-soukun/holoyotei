@@ -2,14 +2,22 @@ import type { Route } from "./+types/programs";
 import { DataTable as ProgramDataTable } from "../../programs/data-table";
 import { columns as programColumns } from "../../programs/columns";
 import { TabList } from "./tab-list";
+import {
+  getDataTableParams,
+  useDataTableProps,
+} from "~/hooks/use-data-table-props";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const { findProgramsByTalentId } = await import("~/services/program.server");
   const talentId = Number(params.talentId);
+  const dataTableParams = getDataTableParams(request);
 
-  const programs = await findProgramsByTalentId(talentId);
+  const { programs, count } = await findProgramsByTalentId(
+    talentId,
+    dataTableParams
+  );
 
-  return { programs };
+  return { programs, count };
 }
 
 export const handle = {
@@ -20,6 +28,15 @@ export default function TalentPage({
   params,
   loaderData,
 }: Route.ComponentProps) {
+  const {
+    pagination,
+    setPagination,
+    columnFilters,
+    setColumnFilters,
+    sorting,
+    setSorting,
+  } = useDataTableProps();
+
   return (
     <>
       <TabList talentId={params.talentId} activeTab="programs" />
@@ -29,6 +46,13 @@ export default function TalentPage({
           <ProgramDataTable
             data={loaderData.programs}
             columns={programColumns}
+            rowCount={loaderData.count}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            columnFilters={columnFilters}
+            onColumnFiltersChange={setColumnFilters}
+            sorting={sorting}
+            onSortingChange={setSorting}
           />
         </div>
       </div>

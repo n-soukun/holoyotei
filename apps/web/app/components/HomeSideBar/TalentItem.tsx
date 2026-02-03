@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import clsx from "clsx";
 import { FaTrash } from "react-icons/fa";
 import { RxDragHandleDots2 } from "react-icons/rx";
@@ -7,6 +7,7 @@ import { ScrollableText } from "../../components/ScrollableText";
 import { TalentHoverCard } from "../../components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 import { useHoloTV } from "~/hooks/useHoloTV";
+import { Link } from "react-router";
 
 export interface TalentData {
     id: number;
@@ -40,47 +41,10 @@ export interface TalentItemProps {
 
 export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted, nonce }: TalentItemProps) => {
     const { setPlaying } = useHoloTV();
-    const ref = useRef<HTMLDivElement>(null);
-    const anchorRef = useRef<HTMLAnchorElement>(null);
     const { t } = useTranslation();
 
-    const [hover, setHover] = useState(false);
-    const [isFocusVidible, setIsFocusVisible] = useState(false);
-
-    useEffect(() => {
-        const node = ref.current;
-        if (node) {
-            const handleMouseEnter = () => {
-                setHover(true);
-            };
-
-            const handleMouseLeave = () => {
-                setHover(false);
-            };
-
-            node.addEventListener("mouseenter", handleMouseEnter);
-            node.addEventListener("mouseleave", handleMouseLeave);
-
-            if (anchorRef) {
-                const anchorNode = anchorRef.current;
-                if (anchorNode) {
-                    anchorNode.addEventListener("focus", () => {
-                        if (anchorNode.matches(":focus-visible")) {
-                            setIsFocusVisible(true);
-                        }
-                    });
-                    anchorNode.addEventListener("blur", () => {
-                        setIsFocusVisible(false);
-                    });
-                }
-            }
-
-            return () => {
-                node.removeEventListener("mouseenter", handleMouseEnter);
-                node.removeEventListener("mouseleave", handleMouseLeave);
-            };
-        }
-    }, [hover, isFocusVidible]);
+    const [isHovered, setIsHovered] = useState(false);
+    const [isFocusVisible, setIsFocusVisible] = useState(false);
 
     const handleClick = (e: React.MouseEvent) => {
         if (isEditing) {
@@ -98,16 +62,22 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
     };
 
     return (
-        <a
+        <Link
             className="block group focus:outline-hidden"
-            ref={anchorRef}
-            href={isEditing ? undefined : url}
+            to={isEditing ? "" : url}
             target={isEditing ? undefined : "_blank"}
             rel="noreferrer"
             onClick={handleClick}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocus={(e) => {
+                if (e.currentTarget.matches(":focus-visible")) {
+                    setIsFocusVisible(true);
+                }
+            }}
+            onBlur={() => setIsFocusVisible(false)}
         >
             <div
-                ref={ref}
                 className={clsx(
                     "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,box-shadow] duration-200 ",
                     "hover:bg-white/90 group-focus-visible:bg-white/90",
@@ -118,14 +88,14 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                               "group-focus-visible:shadow-md group-focus-visible:shadow-red-100 dark:group-focus-visible:shadow-red-900 ",
                           ]
                         : status === "online"
-                          ? [
-                                "hover:shadow-md hover:shadow-green-100 dark:hover:shadow-green-900",
-                                "group-focus-visible:shadow-md group-focus-visible:shadow-green-100 dark:group-focus-visible:shadow-green-900",
-                            ]
-                          : [
-                                "hover:shadow-md hover:shadow-sky-100 dark:hover:shadow-sky-900",
-                                "group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 dark:group-focus-visible:shadow-sky-900",
-                            ]
+                        ? [
+                              "hover:shadow-md hover:shadow-green-100 dark:hover:shadow-green-900",
+                              "group-focus-visible:shadow-md group-focus-visible:shadow-green-100 dark:group-focus-visible:shadow-green-900",
+                          ]
+                        : [
+                              "hover:shadow-md hover:shadow-sky-100 dark:hover:shadow-sky-900",
+                              "group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 dark:group-focus-visible:shadow-sky-900",
+                          ]
                 )}
             >
                 {isEditing && (
@@ -169,7 +139,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                     </div>
                     {!isEditing && (
                         <>
-                            {message && (hover || isFocusVidible) ? (
+                            {message && (isHovered || isFocusVisible) ? (
                                 <ScrollableText className="text-gray-600 dark:text-zinc-400 text-xs/5">
                                     {message}
                                 </ScrollableText>
@@ -188,7 +158,7 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                     </button>
                 )}
             </div>
-        </a>
+        </Link>
     );
 };
 
@@ -197,8 +167,8 @@ export const TalentItemSkeleton = () => {
         <div className=" flex items-center p-1.5 h-[52px]">
             <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
             <div className=" grow ml-3 min-w-0 flex flex-col">
-                <div className=" w-20 h-4 mt-[2px] rounded bg-gray-300 dark:bg-zinc-700"></div>
-                <div className=" w-36 h-3 mt-[6px] rounded bg-gray-300 dark:bg-zinc-700"></div>
+                <div className=" w-20 h-4 mt-0.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
+                <div className=" w-36 h-3 mt-1.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
             </div>
         </div>
     );

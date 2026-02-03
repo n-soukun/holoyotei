@@ -42,7 +42,25 @@ export default [
     ]),
     route("/app/programs", "routes/app/programs/layout.tsx", [
       index("routes/app/programs/index.tsx"),
-      route("/app/programs/:programId", "routes/app/programs/program.tsx"),
+      route(
+        "/app/programs/:programId",
+        "routes/app/programs/program/layout.tsx",
+        [
+          index("routes/app/programs/program/index.tsx"),
+          route(
+            "/app/programs/:programId/edit",
+            "routes/app/programs/program/edit.tsx"
+          ),
+          route(
+            "/app/programs/:programId/delete",
+            "routes/app/programs/program/delete.ts"
+          ),
+          route(
+            "/app/programs/:programId/colabo-talents",
+            "routes/app/programs/program/colabo-talents.tsx"
+          ),
+        ]
+      ),
     ]),
     route("/app/users", "routes/app/users/layout.tsx", [
       index("routes/app/users/index.tsx"),

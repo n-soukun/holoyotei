@@ -1,10 +1,10 @@
-import { redirect } from "react-router";
+import { redirect, useSubmit } from "react-router";
 import type { Prisma } from "@holoyotei/db";
 
 import type { Route } from "./+types/edit";
 
 import { TalentForm, formSchema } from "../form";
-import { PageHeader } from "~/components/page-header";
+import type z from "zod";
 
 export const handle = {
   breadcrumb: "タレント新規作成",
@@ -33,12 +33,24 @@ export default async function TalentEditPage({
     isGroup: loaderData.talent.isGroup,
   };
 
+  const submit = useSubmit();
+
+  const handleEdit = async (data: z.infer<typeof formSchema>) => {
+    await submit(
+      { data: JSON.stringify(data) },
+      {
+        method: "post",
+        action: `/app/talents/${loaderData.talent.id}/edit`,
+      }
+    );
+  };
+
   return (
     <div>
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium mb-4">基本情報の編集</h3>
-          <TalentForm defaultValues={defaultValues} />
+          <TalentForm defaultValues={defaultValues} onSubmit={handleEdit} />
         </div>
       </div>
     </div>
@@ -51,7 +63,8 @@ export async function action({ params, request }: Route.ActionArgs) {
 
   const talentId = Number(params.talentId);
 
-  const json = await request.json();
+  const formData = await request.formData();
+  const json = JSON.parse(formData.get("data") as string);
   const result = formSchema.safeParse(json);
   if (!result.success) {
     return new Response(JSON.stringify({ errors: result.error.format() }), {
@@ -63,14 +76,30 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
   const talentData = result.data;
 
-  const youtubeChannelInfo = await fetchYTChannelFromURL(
-    talentData.youtubeChannelUrl
-  );
-  if (!youtubeChannelInfo) {
+  let youtubeChannelInfo;
+  try {
+    youtubeChannelInfo = await fetchYTChannelFromURL(
+      talentData.youtubeChannelUrl
+    );
+    if (!youtubeChannelInfo) {
+      return new Response(
+        JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
+        {
+          status: 400,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Error fetching YouTube channel info:", error);
     return new Response(
-      JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
+      JSON.stringify({
+        error: "Error fetching YouTube channel information.",
+      }),
       {
-        status: 400,
+        status: 500,
         headers: {
           "Content-Type": "application/json",
         },
@@ -78,7 +107,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     );
   }
 
-  const createTalentData: Prisma.TalentUpdateInput = {
+  const updateTalentData: Prisma.TalentUpdateInput = {
     nameJp: talentData.nameJp,
     nameEn: talentData.nameEn,
     birthday: new Date(talentData.birthday),
@@ -93,24 +122,46 @@ export async function action({ params, request }: Route.ActionArgs) {
     isGraduated: talentData.isGraduated,
     isGroup: talentData.isGroup,
     ytChannels: {
-      create: {
-        channelId: youtubeChannelInfo.id!,
-        customUrl: youtubeChannelInfo.snippet?.customUrl || "",
-        title: youtubeChannelInfo.snippet?.title || "",
-        icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
-        bannerExternalUrl:
-          youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
-        url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
-        subscriberCount: parseInt(
-          youtubeChannelInfo.statistics?.subscriberCount || "0",
-          10
-        ),
-        callbackUrl: "",
+      upsert: {
+        where: {
+          platform_channelId: {
+            platform: "YouTube",
+            channelId: youtubeChannelInfo.id!,
+          },
+        },
+        create: {
+          channelId: youtubeChannelInfo.id!,
+          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
+          title: youtubeChannelInfo.snippet?.title || "",
+          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
+          bannerExternalUrl:
+            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
+          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
+          subscriberCount: parseInt(
+            youtubeChannelInfo.statistics?.subscriberCount || "0",
+            10
+          ),
+          callbackUrl: "",
+        },
+        update: {
+          channelId: youtubeChannelInfo.id!,
+          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
+          title: youtubeChannelInfo.snippet?.title || "",
+          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
+          bannerExternalUrl:
+            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
+          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
+          subscriberCount: parseInt(
+            youtubeChannelInfo.statistics?.subscriberCount || "0",
+            10
+          ),
+          callbackUrl: "",
+        },
       },
     },
   };
 
-  const createdTalent = await updateTalent(talentId, createTalentData);
+  const createdTalent = await updateTalent(talentId, updateTalentData);
 
   return redirect(`/app/talents/${createdTalent.id}`);
 }

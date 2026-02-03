@@ -69,29 +69,36 @@ export interface EditMyoshiDialogProps {
 export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditMyoshiDialogProps) => {
     const { t } = useTranslation();
     const [_open, setOpen] = useState(false);
+    const [defaultTalentsFetched, setdefaultTalentsFetched] = useState<boolean>(false);
     const [favoriteTalents, setFavoriteTalents] = useState<TalentItemData[]>([]);
 
     const myFavoritFetcher = useFetcher<MyFavoriteLoaderData>();
 
     const loadFavoriteTalents = () => {
-        myFavoritFetcher.load("/api/users/@me/favorite-talents").then(() => {
-            setFavoriteTalents(myFavoritFetcher.data ? myFavoritFetcher.data.talents : []);
-        });
+        myFavoritFetcher.load("/api/users/@me/favorite-talents");
     };
 
     useEffect(() => {
-        loadFavoriteTalents();
-    }, []);
-
-    useEffect(() => {
-        if (_open) {
-            loadFavoriteTalents();
+        if (myFavoritFetcher.data && !defaultTalentsFetched) {
+            console.log("Set default favorite talents");
+            setdefaultTalentsFetched(true);
+            setFavoriteTalents(myFavoritFetcher.data.talents);
         }
-    }, [_open]);
+    }, [myFavoritFetcher.data, defaultTalentsFetched]);
 
     useEffect(() => {
         if (typeof open === "boolean") {
             setOpen(open);
+            if (open) {
+                loadFavoriteTalents();
+            } else {
+                console.log("Reset favorite talents 1");
+                setdefaultTalentsFetched(false);
+            }
+        } else {
+            console.log("Reset favorite talents 2");
+            setdefaultTalentsFetched(false);
+            setOpen(false);
         }
     }, [open]);
 
@@ -117,7 +124,11 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                 setFavoriteTalents([...favoriteTalents, talent]);
             } else if (favoriteTalents.length >= 5) {
                 toast.error("My推しは5人までです");
+            } else {
+                toast.error("そのタレントはすでに登録されています");
             }
+        } else {
+            toast.error("タレントの情報の取得に失敗しました");
         }
     };
 

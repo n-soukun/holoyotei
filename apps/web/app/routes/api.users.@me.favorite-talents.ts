@@ -20,7 +20,14 @@ export async function loader({ request }: Route.LoaderArgs) {
         include: {
             favoriteTalents: {
                 include: {
-                    talent: true,
+                    talent: {
+                        select: {
+                            id: true,
+                            nameJp: true,
+                            nameEn: true,
+                            icon: true,
+                        },
+                    },
                 },
             },
         },

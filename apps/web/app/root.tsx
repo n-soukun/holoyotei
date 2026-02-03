@@ -1,6 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { LinksFunction } from "react-router";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData, useRouteError, data } from "react-router";
+import {
+    Links,
+    Meta,
+    Outlet,
+    Scripts,
+    ScrollRestoration,
+    useLoaderData,
+    useRouteError,
+    data,
+    useRevalidator,
+} from "react-router";
 import { useChangeLanguage } from "remix-i18next/react";
 import { useSetAtom } from "jotai";
 import { clsx } from "clsx";
@@ -55,9 +65,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // セッション情報を取得・更新
     const { session, headers } = await restoreSession(request);
 
-    // 言語設定をCookieに保存
-    headers.append("Set-Cookie", await localeCookie.serialize(locale));
-
+    // ユーザー情報を取得して読み込み
     let user = null;
     if (session?.has("user")) {
         user = await prisma.user.findUnique({
@@ -76,6 +84,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
             theme = user.theme === Theme.DARK ? Theme.DARK : user.theme === Theme.LIGHT ? Theme.LIGHT : theme;
         }
     }
+
+    // 言語設定をCookieに保存
+    headers.append("Set-Cookie", await localeCookie.serialize(locale));
 
     // サイドバー用データ取得
     const myoshiTalentsAsync = user?.id ? getMyoshiTalents(user.id) : undefined;
@@ -97,10 +108,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppWithProviders() {
     const { t } = useTranslation();
     const { locale, theme, user, nonce } = useLoaderData<typeof loader>();
+    const { revalidate } = useRevalidator();
     // Service Worker 登録処理
     useServiceWorker(user !== null);
 
     const setUser = useSetAtom(userAtom);
+    const previousUserIdRef = useRef<string | null>(user?.id ?? null);
 
     useEffect(() => {
         if (user) {
@@ -110,7 +123,14 @@ export default function AppWithProviders() {
                 email: user.email,
             });
         }
-    }, [user, setUser, t]);
+
+        // ユーザーIDが変わった場合のみ再取得（ログイン/ログアウト/ユーザー切り替え時）
+        const currentUserId = user?.id ?? null;
+        if (previousUserIdRef.current !== currentUserId) {
+            previousUserIdRef.current = currentUserId;
+            revalidate();
+        }
+    }, [user, setUser, t, revalidate]);
 
     useChangeLanguage(locale);
     return (
@@ -131,12 +151,12 @@ function App() {
     let { i18n } = useTranslation();
 
     return (
-        <html lang={locale} dir={i18n.dir(i18n.language)} className={clsx(theme)}>
+        <html lang={locale} dir={i18n.dir(locale)} className={clsx(theme)} suppressHydrationWarning>
             <head>
                 <meta charSet="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <Meta />
-                <PreventFlashOnWrongTheme ssrTheme={Boolean(dataTheme)} />
+                <PreventFlashOnWrongTheme nonce={nonce} ssrTheme={Boolean(dataTheme)} />
                 <Links nonce={nonce} />
             </head>
             <body>
@@ -150,9 +170,16 @@ function App() {
 }
 
 export function ErrorBoundary() {
-    const { nonce } = useLoaderData<typeof loader>();
+    const loaderData = useLoaderData<typeof loader>();
+
+    let nonce = "";
+    if (loaderData && typeof loaderData.nonce === "string") {
+        nonce = loaderData.nonce;
+    }
+
     const error = useRouteError();
     console.error(error);
+
     return (
         <html lang="en">
             <head>

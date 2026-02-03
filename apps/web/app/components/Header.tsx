@@ -1,17 +1,15 @@
 import { AccountMenu } from "./AccountMenu";
 import { Link } from "react-router";
-import { useTranslation } from "react-i18next";
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { IoMenu } from "react-icons/io5";
 import { BrandIcon } from "./BrandIcon";
 
 export interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
-    theme: "light" | "dark";
     onMenuClick?: () => void;
 }
 
-export const Header = ({ className, theme, onMenuClick, ...props }: HeaderProps) => {
+export const Header = ({ className, onMenuClick, ...props }: HeaderProps) => {
     const [pc, setPc] = useState(false);
 
     useEffect(() => {
@@ -53,7 +51,7 @@ export const Header = ({ className, theme, onMenuClick, ...props }: HeaderProps)
                     to={"/"}
                     className=" focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-300 rounded"
                 >
-                    <BrandIcon height={pc ? 42 : 32} theme={theme} />
+                    <BrandIcon height={pc ? 42 : 32} />
                 </Link>
             </div>
             <div className=" grow ml-4 items-center justify-center"></div>

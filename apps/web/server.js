@@ -9,10 +9,12 @@ import { randomBytes } from "crypto";
 import * as build from "./build/server/index.js";
 import { RouterContextProvider } from "react-router";
 
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
 const app = express();
 
-//nonceをランダムで作成
 app.use((req, res, next) => {
+    //nonceをランダムで作成
     res.locals.nonce = randomBytes(16).toString("hex");
     next();
 });
@@ -38,9 +40,15 @@ app.use(
                 ],
                 imgSrc: ["'self'", "data:", lh3, yt3, ytimg, "https:"],
                 styleSrc: ["'self'", "'unsafe-inline'", (req, res) => `'nonce-${res.locals.nonce}'`, "https:"],
-                frameSrc: ["'self'", "https://www.youtube.com", "/ads"],
+                frameSrc: ["'self'", "https://www.youtube.com", "https://player.twitch.tv/"],
                 connectSrc: ["'self'", "https://www.youtube.com"],
+
+                // 開発時はHTTPでも動作させる
+                upgradeInsecureRequests: IS_PRODUCTION ? [] : null,
             },
+
+            // 開発時はHTTPでも動作させる
+            hsts: IS_PRODUCTION ? true : false,
         },
         referrerPolicy: {
             policy: "strict-origin-when-cross-origin",
@@ -74,23 +82,6 @@ app.use((req, res, next) => {
     );
     next();
 });
-
-app.use(
-    "/ads",
-    helmet({
-        contentSecurityPolicy: {
-            useDefaults: false,
-            directives: {
-                "default-src": ["*"],
-                "script-src": ["*", "'unsafe-inline'", "'unsafe-eval'", "data:", "blob:"],
-                "img-src": ["*", "data:"],
-                "style-src": ["*", "'unsafe-inline'"],
-                "frame-src": ["*"],
-                "frame-ancestors": ["*"],
-            },
-        },
-    })
-);
 
 app.use(express.static("build/client"));
 

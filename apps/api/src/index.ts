@@ -1,5 +1,3 @@
-import "dotenv/config";
-import { serve } from "@hono/node-server";
 import { swaggerUI } from "@hono/swagger-ui";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
@@ -28,12 +26,9 @@ app.route("/rest/v1", restV1Route)
         })
     );
 
-serve(
-    {
-        fetch: app.fetch,
-        port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
-    },
-    (info) => {
-        console.log(`Server is running on http://localhost:${info.port}`);
-    }
-);
+const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
+export default {
+    port,
+    fetch: app.fetch,
+};

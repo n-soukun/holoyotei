@@ -40,31 +40,34 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
             const hub = "https://pubsubhubbub.appspot.com";
 
             const subscribeHandler = (data: { topic: string; hub: string | null }) => {
+                // 登録に成功した場合
                 if (data.topic === topic) {
-                    job.log("Subscribed");
+                    job.log("[INFO] 正常に登録されました");
                     resolve({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
                     pubsubhubbub?.removeListener("subscribe", subscribeHandler);
                 }
             };
 
             const deniedHandler = (data: { topic: string; hub: string | null }) => {
+                // 登録が拒否された場合
                 if (data.topic === topic) {
-                    job.log("Denied");
+                    job.log("[ERROR] 登録が拒否されました");
                     reject(new Error("Denied"));
                     pubsubhubbub?.removeListener("denied", deniedHandler);
                 }
             };
 
+            // イベントリスナーを登録
             pubsubhubbub.on("subscribe", subscribeHandler);
             pubsubhubbub.on("denied", deniedHandler);
 
             pubsubhubbub.subscribe(topic, hub);
-            job.log(`Subscribe ${topic} to ${hub}`);
-            job.log("Waiting for subscribe...");
+            job.log(`[INFO] ${topic}を${hub}へ登録します`);
+            job.log("[INFO] 登録完了を待機しています...");
 
             // 1分後にタイムアウト
             setTimeout(() => {
-                job.log("Timeout");
+                job.log("[ERROR] 登録がタイムアウトしました");
                 reject(new Error("Timeout"));
             }, 60 * 1000);
         });

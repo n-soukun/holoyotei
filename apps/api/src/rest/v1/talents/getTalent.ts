@@ -56,7 +56,7 @@ export const getTalentHandler: RouteHandler<typeof getTalentRoute, {}> = async (
         });
 
         if (!dbTalent) {
-            return c.json({ message: "Talent not found" }, 404);
+            return c.json({ message: "Not found" }, 404);
         }
 
         return c.json(dbTalent, 200);

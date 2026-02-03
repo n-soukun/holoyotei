@@ -14,23 +14,23 @@ export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivEl
 
 export const EndedProgramsWidget = ({ programs, userId, className, ...props }: EndedProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
-    const { xl, lg } = useBreakpoint();
+    const { xl } = useBreakpoint();
     return (
-        <div
-            className={clsx("xl:p-3.5 p-0 rounded-2xl overflow-hidden xl:bg-gray-100 dark:xl:bg-zinc-900", className)}
-            {...props}
-        >
-            <SectionTitle
-                size={lg ? "md" : "lg"}
-                icon={<MdVideoLibrary />}
-                bgGradient="from-orange-500 to-amber-400 dark:from-orange-600 dark:to-amber-500"
-            >
-                {t("feed.archives")}
-            </SectionTitle>
+        <div className={clsx("rounded-2xl overflow-hidden xl:bg-gray-100 dark:xl:bg-zinc-900", className)} {...props}>
+            <div className="xl:px-3.5 xl:py-2 xl:border-b">
+                <SectionTitle
+                    size={xl ? "md" : "lg"}
+                    icon={<MdVideoLibrary />}
+                    iconColor="text-orange-600 dark:text-orange-500"
+                    bgGradient="from-orange-600 to-amber-500 dark:from-orange-500 dark:to-amber-400"
+                >
+                    {t("feed.archives")}
+                </SectionTitle>
+            </div>
             <div
                 className={clsx(
-                    xl ? "h-[500px] grid-cols-1" : "md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
-                    " mt-3.5 grid  auto-rows-fr gap-4"
+                    xl ? "h-[532px] grid-cols-1" : "md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
+                    " grid  auto-rows-fr gap-4 xl:p-3.5 pt-3.5"
                 )}
             >
                 {programs.map((program, i) => (

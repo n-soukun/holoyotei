@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { DateText } from "./DateText";
 import { useTranslation } from "react-i18next";
 import { FadeInImage } from "./FadeInImage";
+import { useHoloTV } from "~/hooks/useHoloTV";
 
 export interface TalentHoverCardProps {
     className?: string;
@@ -17,6 +18,7 @@ export interface TalentHoverCardProps {
 
 export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCardProps) => {
     const { t } = useTranslation();
+    const { setPlaying } = useHoloTV();
     const [enable, setEnable] = useState(false);
     const { data, error, isLoading } = useSWR<TalentLoaderData>(enable ? "/api/talents/" + talentId : null, fetcher);
 
@@ -30,10 +32,28 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
         }
     };
 
+    const handleClickLatestProgram = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (data?.latestProgram) {
+            window.open(data.latestProgram.url, "_blank", "noopener,noreferrer");
+            setPlaying(false);
+        }
+    };
+
     return (
         <HoverCard onOpenChange={handleOpenChange}>
-            <HoverCardTrigger className={className}>{children}</HoverCardTrigger>
-            <HoverCardContent className=" p-0 border-none rounded-lg overflow-hidden">
+            <HoverCardTrigger className={className} asChild>
+                {children}
+            </HoverCardTrigger>
+            <HoverCardContent
+                className=" p-0 border-none rounded-lg overflow-hidden cursor-default"
+                onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }}
+            >
                 {error ? (
                     <div className=" p-2">
                         <div className=" p-4 bg-red-50 dark:bg-red-950 text-red-500 text-sm font-bold">
@@ -102,11 +122,14 @@ export const TalentHoverCard = ({ className, talentId, children }: TalentHoverCa
                                             {t("talent_info.up_next")}
                                         </div>
                                     )}
-                                    <div className=" mt-2 flex items-center bg-gray-100 dark:bg-zinc-800 rounded-lg overflow-hidden">
-                                        <div className=" group shrink-0 relative w-20 h-20 overflow-hidden">
+                                    <div
+                                        className=" mt-2  group/thc flex items-center bg-gray-100 dark:bg-zinc-800 rounded-lg overflow-hidden cursor-pointer"
+                                        onClick={handleClickLatestProgram}
+                                    >
+                                        <div className=" shrink-0 relative w-20 h-20 overflow-hidden">
                                             <img
                                                 src={data.latestProgram.thumbnail}
-                                                className=" w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                className=" w-full h-full object-cover group-hover/thc:scale-105 transition-transform duration-300"
                                                 alt="Thumbnail image"
                                             />
                                             {data.latestProgram.actualStartTime !== null && (

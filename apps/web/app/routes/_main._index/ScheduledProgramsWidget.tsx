@@ -4,7 +4,6 @@ import { FaClock } from "react-icons/fa";
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
-import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -13,17 +12,17 @@ export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLD
 
 export const ScheduledProgramsWidget = ({ programs, userId, className, ...props }: ScheduledProgramsWidgetProps) => {
     const { t, i18n } = useTranslation();
-    const { lg } = useBreakpoint();
     return (
         <div className={className} {...props}>
             <SectionTitle
-                size={lg ? "md" : "lg"}
+                size={"lg"}
                 icon={<FaClock />}
-                bgGradient="from-indigo-500 to-sky-400 dark:from-indigo-600 dark:to-sky-500"
+                iconColor="text-indigo-600 dark:text-indigo-500"
+                bgGradient="from-indigo-600 to-sky-500 dark:from-indigo-500 dark:to-sky-400"
             >
                 {t("feed.scheduled")}
             </SectionTitle>
-            <div className=" mt-3 grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
+            <div className=" mt-3 grid 2xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
                 {programs.map((program, i) => (
                     <VideoItem
                         key={i}
@@ -60,12 +59,13 @@ export const ScheduledProgramsWidgetSkeleton = ({ className }: { className?: str
         <div className={className}>
             <SectionTitle
                 icon={<FaClock />}
-                bgGradient="from-indigo-500 to-sky-400 dark:from-indigo-600 dark:to-sky-500"
+                iconColor="text-indigo-600 dark:text-indigo-500"
+                bgGradient="from-indigo-600 to-sky-500 dark:from-indigo-500 dark:to-sky-400"
             >
                 {t("feed.scheduled")}
             </SectionTitle>
-            <div className=" mt-3 grid grid-cols-3 gap-3">
-                {[...Array(6)].map((_, i) => (
+            <div className=" mt-3 grid 2xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
+                {[...Array(4)].map((_, i) => (
                     <TallVideoItemSkeleton key={i} />
                 ))}
             </div>

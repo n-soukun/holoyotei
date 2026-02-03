@@ -4,7 +4,7 @@ export async function fetchYTChannelFromURL(youtubeChannelUrl: string) {
   // IDか、@から始まるカスタムURLかを抽出する
   let channelId;
   let customUrl;
-  const channelIdMatch = youtubeChannelUrl.match(/channels\/([a-zA-Z0-9_-]+)/);
+  const channelIdMatch = youtubeChannelUrl.match(/channel\/([a-zA-Z0-9_-]+)/);
   const customUrlMatch = youtubeChannelUrl.match(/@([a-zA-Z0-9_-]+)/);
   if (channelIdMatch) {
     channelId = channelIdMatch[1];
@@ -18,11 +18,13 @@ export async function fetchYTChannelFromURL(youtubeChannelUrl: string) {
       id: [channelId],
     });
     return response.data.items?.[0];
-  } else {
+  } else if (customUrl) {
     const response = await youtubeClient.channels.list({
       part: ["snippet", "brandingSettings", "statistics", "id"],
-      forHandle: customUrl!,
+      forHandle: customUrl,
     });
     return response.data.items?.[0];
+  } else {
+    throw new Error("Invalid YouTube channel URL");
   }
 }

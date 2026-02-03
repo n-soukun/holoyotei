@@ -1,22 +1,28 @@
 import { useEffect } from "react";
 
-export const useFocusReturns = (onFocus: () => void) => {
-  useEffect(() => {
-    function handleVisibilityChange() {
-      if (document.visibilityState === "visible") {
-        onFocus();
-      }
-    }
+export const useFocusReturns = (onFocus: () => void | (() => unknown)) => {
+    useEffect(() => {
+        let cleanerFn: (() => unknown) | void;
 
-    const handleFocus = () => {
-      onFocus();
-    };
+        const handleFocus = () => {
+            if (cleanerFn) {
+                cleanerFn();
+                cleanerFn = undefined;
+            }
+            cleanerFn = onFocus();
+        };
 
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("focus", handleFocus);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("focus", handleFocus);
-    };
-  }, [onFocus]);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+                handleFocus();
+            }
+        };
+
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        window.addEventListener("focus", handleFocus);
+        return () => {
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+            window.removeEventListener("focus", handleFocus);
+        };
+    }, [onFocus]);
 };
