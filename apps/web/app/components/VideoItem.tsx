@@ -9,7 +9,7 @@ import { DateText } from "./DateText";
 import { TimeText } from "./TimeText";
 import { useFormattedDate } from "~/hooks/useFormattedDate";
 import { useFormattedNumber } from "~/hooks/useFormattedNumber";
-import { useEffect, useRef, useState, MouseEventHandler } from "react";
+import { Component, useEffect, useRef, useState, MouseEventHandler } from "react";
 import { useHover } from "~/hooks/useHover";
 import { useWebPushSubscriber } from "~/hooks/useWebPushSubscriber";
 import {
@@ -141,8 +141,8 @@ export const NoticeButton = (props: NoticeButtonProps) => {
                     {reqStatus === "error"
                         ? t("error.word")
                         : subStatus === "subscribed"
-                        ? t("video_info.notification_subscribed")
-                        : t("video_info.subscribe_notification")}
+                          ? t("video_info.notification_subscribed")
+                          : t("video_info.subscribe_notification")}
                 </span>
             </div>
         </button>
@@ -152,6 +152,29 @@ export const NoticeButton = (props: NoticeButtonProps) => {
 export interface PreviewProps {
     url: string;
     children: React.ReactNode;
+}
+
+class PreviewPlayerErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean }> {
+    constructor(props: { children: React.ReactNode }) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+        console.error("Video preview player error:", error, errorInfo);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return <div className="w-full h-full bg-black"></div>;
+        }
+
+        return this.props.children;
+    }
 }
 
 export const Preview = (props: PreviewProps) => {
@@ -186,14 +209,16 @@ export const Preview = (props: PreviewProps) => {
                         !playerReady && "opacity-0"
                     )}
                 >
-                    <ReactPlayer
-                        src={props.url}
-                        playing
-                        muted
-                        style={{ width: "100%", height: "100%", minHeight: "100%", minWidth: "100%" }}
-                        onPlay={() => setPlayerReady(true)}
-                        controls={false}
-                    />
+                    <PreviewPlayerErrorBoundary>
+                        <ReactPlayer
+                            src={props.url}
+                            playing
+                            muted
+                            style={{ width: "100%", height: "100%", minHeight: "100%", minWidth: "100%" }}
+                            onPlay={() => setPlayerReady(true)}
+                            controls={false}
+                        />
+                    </PreviewPlayerErrorBoundary>
                     <a
                         href={props.url}
                         target="_blank"
@@ -534,15 +559,15 @@ export const TallVideoItem = (props: BaseVideoItemProps) => {
                                               value: getFormattedDate(props.actualStartTime!, "relative"),
                                           })
                                     : isScheduled
-                                    ? t("video_info.scheduled_at", {
-                                          full_date: getFormattedDate(props.scheduledStartTime, "short"),
-                                      })
-                                    : t("video_info.ended_stream", {
-                                          value: getFormattedDate(
-                                              props.actualEndTime ?? props.scheduledStartTime,
-                                              "relative"
-                                          ),
-                                      })}
+                                      ? t("video_info.scheduled_at", {
+                                            full_date: getFormattedDate(props.scheduledStartTime, "short"),
+                                        })
+                                      : t("video_info.ended_stream", {
+                                            value: getFormattedDate(
+                                                props.actualEndTime ?? props.scheduledStartTime,
+                                                "relative"
+                                            ),
+                                        })}
                             </div>
                         </div>
                     </div>
