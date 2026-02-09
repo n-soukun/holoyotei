@@ -1,15 +1,69 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import ReactPlayer from "react-player";
 import { holotvPlayerVolumeAtom } from "~/atoms/holotvPlayer.atom";
+import { Button } from "~/components/ui/button";
 import { useHoloTV } from "~/hooks/useHoloTV";
 import { useNonce } from "~/hooks/useNonce";
 
 const isClient = typeof document !== "undefined";
 
-export function HoloTVPlayerWidget() {
+class PlayerErrorBoundary extends Component<{ children: React.ReactNode; nonce?: string }, { hasError: boolean }> {
+    constructor(props: { children: React.ReactNode; nonce?: string }) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+        console.error("HoloTV Player Error:", error, errorInfo);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div
+                    style={{
+                        width: "100%",
+                        height: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "#1a1a1a",
+                        color: "#fff",
+                        padding: "20px",
+                        textAlign: "center",
+                    }}
+                    nonce={this.props.nonce}
+                >
+                    <div>
+                        <p>動画の読み込みに失敗しました</p>
+                        <Button
+                            variant="link"
+                            onClick={() => this.setState({ hasError: false })}
+                            style={{
+                                marginTop: "10px",
+                                padding: "8px 16px",
+                                cursor: "pointer",
+                            }}
+                        >
+                            再試行
+                        </Button>
+                    </div>
+                </div>
+            );
+        }
+
+        return this.props.children;
+    }
+}
+
+function HoloTVPlayerWidgetInner() {
     const nonce = useNonce();
     const { program, isPlaying, setPlaying } = useHoloTV();
     const [volume, setVolume] = useAtom(holotvPlayerVolumeAtom);
@@ -62,5 +116,15 @@ export function HoloTVPlayerWidget() {
                 <div style={{ width: "100%", height: "100%" }} nonce={nonce}></div>
             )}
         </>
+    );
+}
+
+export function HoloTVPlayerWidget() {
+    const nonce = useNonce();
+
+    return (
+        <PlayerErrorBoundary nonce={nonce}>
+            <HoloTVPlayerWidgetInner />
+        </PlayerErrorBoundary>
     );
 }
