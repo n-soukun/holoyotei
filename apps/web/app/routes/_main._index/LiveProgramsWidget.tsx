@@ -4,6 +4,7 @@ import { IoPlay } from "react-icons/io5";
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
 import type { Program, Talent } from "@holoyotei/db";
+import { cn } from "~/lib/utils";
 
 export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
     programs: (Program & { talent: Talent | null })[];
@@ -23,7 +24,7 @@ export const LiveProgramsWidget = ({ programs, userId, className, ...props }: Li
                 {t("feed.live")}
             </SectionTitle>
             {programs.length > 0 ? (
-                <div className=" mt-3 grid 2xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3">
+                <div className={cn("mt-3 grid 2xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-3")}>
                     {programs.map((program, i) => (
                         <VideoItem
                             key={i}
@@ -35,7 +36,7 @@ export const LiveProgramsWidget = ({ programs, userId, className, ...props }: Li
                             thumbnail={program.thumbnail}
                             talentId={program.talent?.id || 0}
                             talentName={
-                                i18n.language === "ja" ? program.talent?.nameJp ?? "" : program.talent?.nameEn ?? ""
+                                i18n.language === "ja" ? (program.talent?.nameJp ?? "") : (program.talent?.nameEn ?? "")
                             }
                             talentIcon={program.talent?.icon ?? ""}
                             youtubeChannelUrl={program.talent?.youtubeChannelUrl}
