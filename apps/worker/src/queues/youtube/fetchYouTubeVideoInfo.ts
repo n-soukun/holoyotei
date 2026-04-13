@@ -46,13 +46,23 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         }
         job.log(`[INFO] 動画情報を取得しました: ${videoList.length}件`);
 
-        // アクセスできない（非公開になった）動画をDBから削除
-        const deletedItems = job.data.videoIdList.filter((videoId) => !videoList.some((item) => item.id === videoId));
-        if (deletedItems.length > 0) {
+        // アクセスできなかった動画
+        const canNotAccessItems = job.data.videoIdList.filter(
+            (videoId) => !videoList.some((item) => item.id === videoId)
+        );
+
+        // ライブ配信でない動画
+        const notLiveItems = videoList
+            .filter((item) => item.liveStreamingDetails === undefined)
+            .map((item) => item.id!);
+
+        // DBからアクセスできない動画とライブ配信でない動画を削除
+        const itemsToDelete = [...new Set([...canNotAccessItems, ...notLiveItems])];
+        if (itemsToDelete.length > 0) {
             await prisma.program.deleteMany({
                 where: {
                     videoId: {
-                        in: deletedItems,
+                        in: itemsToDelete,
                     },
                     platform: "YouTube",
                 },
@@ -60,31 +70,18 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         }
 
         // ライブ配信のみ抽出
-        // 終了済みも含む、ただし1週間以内に終了したものに限る
-        const oneWeekAgo = moment().subtract(7, "days").toDate();
-        const LiveStreams = videoList.filter((item) => {
-            if (item.liveStreamingDetails === undefined) {
-                return false;
-            }
-
-            const endTime = item.liveStreamingDetails.actualEndTime;
-            if (!endTime) {
-                return true;
-            }
-
-            return new Date(endTime) >= oneWeekAgo;
-        });
+        const liveStreams = videoList.filter((item) => item.liveStreamingDetails !== undefined);
 
         // ライブ配信がない場合は終了
-        if (!LiveStreams || LiveStreams.length === 0) {
+        if (!liveStreams || liveStreams.length === 0) {
             job.log("[INFO] ライブ配信は見つかりませんでした");
             return;
         }
 
-        job.log(`[INFO] ライブ配信を抽出しました: ${LiveStreams.length}件`);
+        job.log(`[INFO] ライブ配信を抽出しました: ${liveStreams.length}件`);
 
         // ライブ配信情報をDBに保存または更新
-        for (const item of LiveStreams) {
+        for (const item of liveStreams) {
             // タレントとコラボタレントの取得
             // タレントはYouTubeチャンネルと1:1で紐づいている前提
             // コラボタレントは動画の説明文に記載されている@ハンドルネームから取得
