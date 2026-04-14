@@ -2,7 +2,6 @@ import { useSubmit } from "react-router";
 import type z from "zod";
 
 import type { Route } from "./+types/index";
-import { TabList } from "../tab-list";
 import { channelColumns } from "./channel-columns";
 import { DataTable } from "~/components/data-table";
 import {
@@ -39,7 +38,6 @@ export default function TalentPage({
 
   return (
     <>
-      <TabList talentId={params.talentId} activeTab="channels" />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <div className="flex justify-between items-center mb-4">

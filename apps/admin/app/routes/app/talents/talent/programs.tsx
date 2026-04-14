@@ -1,7 +1,6 @@
 import type { Route } from "./+types/programs";
 import { DataTable as ProgramDataTable } from "../../programs/data-table";
 import { columns as programColumns } from "../../programs/columns";
-import { TabList } from "./tab-list";
 import {
   getDataTableParams,
   useDataTableProps,
@@ -39,7 +38,6 @@ export default function TalentPage({
 
   return (
     <>
-      <TabList talentId={params.talentId} activeTab="programs" />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium">プログラム一覧</h3>

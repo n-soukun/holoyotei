@@ -5,11 +5,13 @@ export function PageHeader({
   title,
   description,
   iconUrl,
+  thumbnail,
   bgUrl,
 }: {
   title: string;
   description?: string;
   iconUrl?: string;
+  thumbnail?: string;
   bgUrl?: string;
 }) {
   return (
@@ -37,6 +39,15 @@ export function PageHeader({
               alt="Icon"
               className="h-16 w-16 rounded-md object-cover"
             />
+          )}
+          {thumbnail && (
+            <div className=" aspect-video bg-black h-32 rounded-md overflow-hidden">
+              <img
+                src={thumbnail}
+                alt="Thumbnail"
+                className=" w-full h-full object-contain"
+              />
+            </div>
           )}
           <div>
             <h1 className="text-3xl font-bold">{title}</h1>

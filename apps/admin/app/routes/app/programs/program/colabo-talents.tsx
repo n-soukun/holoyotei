@@ -1,16 +1,14 @@
 import type { Route } from "./+types/colabo-talents";
 import { DataTable } from "../../talents/data-table";
 import { columns } from "../../talents/columns";
-import { TabList } from "./tab-list";
 import {
   getDataTableParams,
   useDataTableProps,
 } from "~/hooks/use-data-table-props";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { findColaboTalentsByProgramId } = await import(
-    "~/services/talents.server"
-  );
+  const { findColaboTalentsByProgramId } =
+    await import("~/services/talents.server");
   const programId = Number(params.programId);
   const { pagination, columnFilters } = getDataTableParams(request);
 
@@ -39,7 +37,6 @@ export default function ProgramColaboTalentsPage({
 
   return (
     <>
-      <TabList programId={params.programId} activeTab="colabo-talents" />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium">コラボタレント一覧</h3>

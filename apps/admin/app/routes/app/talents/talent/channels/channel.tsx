@@ -1,5 +1,4 @@
 import type { Route } from "./+types/channel";
-import { TabList } from "../tab-list";
 import {
   Card,
   CardContent,
@@ -10,6 +9,10 @@ import {
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Link, redirect } from "react-router";
 import { Button } from "~/components/ui/button";
+
+export const handle = {
+  breadcrumb: "チャンネル詳細",
+};
 
 export async function loader({ params }: Route.ComponentProps) {
   const { findChannelById } = await import("~/services/channel.server");
@@ -29,7 +32,6 @@ export default function TalentChannelPage({
 }: Route.ComponentProps) {
   return (
     <>
-      <TabList talentId={params.talentId} />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium">チャンネル詳細</h3>

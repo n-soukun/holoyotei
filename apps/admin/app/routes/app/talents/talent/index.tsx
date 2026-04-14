@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import type { Route } from "./+types/index";
-import { TabList } from "./tab-list";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
@@ -27,7 +26,6 @@ export default function TalentPage({
 }: Route.ComponentProps) {
   return (
     <>
-      <TabList talentId={params.talentId} activeTab="home" />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium">タレント詳細</h3>

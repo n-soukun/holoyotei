@@ -50,7 +50,7 @@ export const columns: ColumnDef<Talent>[] = [
     cell: ({ row }) => {
       const isGraduated = row.getValue<boolean>("isGraduated");
       return isGraduated ? (
-        <Badge variant="destructive">卒業済み</Badge>
+        <Badge variant="destructive">卒業</Badge>
       ) : (
         <Badge>活動中</Badge>
       );
