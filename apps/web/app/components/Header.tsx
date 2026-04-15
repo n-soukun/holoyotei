@@ -34,7 +34,7 @@ export const Header = ({ className, onMenuClick, ...props }: HeaderProps) => {
     return (
         <header
             className={clsx(
-                "flex items-center px-4 lg:py-4 py-2 lg:relative sticky lg:shadow-none shadow-md top-0 z-30 bg-background",
+                "flex items-center px-4 lg:py-4 py-2 lg:relative sticky lg:shadow-none shadow-md top-0 z-30 bg-background/90 backdrop-blur-sm",
                 className
             )}
             {...props}

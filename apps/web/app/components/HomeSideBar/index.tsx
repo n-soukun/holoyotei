@@ -7,6 +7,8 @@ import { TotalLiveViewrsWidget } from "./TotalLiveViewrsWidget";
 import { TalentData } from "./TalentItem";
 import { clsx } from "clsx";
 import { useBreakpoint } from "~/hooks/useBreakpoint";
+import { cn } from "~/lib/utils";
+import { Separator } from "../ui/separator";
 
 interface HomeSideBarProps {
     open: boolean;
@@ -39,9 +41,9 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
     return (
         <>
             <div
-                className={clsx(
+                className={cn(
                     "w-fit lg:h-auto lg:overflow-visible lg:top-0 lg:relative",
-                    "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 z-30 fixed",
+                    "w-0 h-[calc(100dvh_-_56px)] top-[56px] left-0 fixed",
                     open
                         ? " overflow-y-scroll w-full pointer-events-auto"
                         : "lg:pointer-events-auto pointer-events-none"
@@ -50,8 +52,8 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
             >
                 <div
                     className={clsx(
-                        "lg:translate-x-0 lg:transition-none lg:bg-background dark:lg:bg-background",
-                        " w-fit transition-transform duration-100 ease-in-out bg-gray-100 dark:bg-zinc-900",
+                        "lg:translate-x-0 lg:transition-none bg-background dark:bg-background",
+                        " w-fit transition-transform duration-100 ease-in-out",
                         !open && "translate-x-[-272px]"
                     )}
                     onClick={(e) => {
@@ -61,16 +63,15 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
                     <div
                         className={clsx(
                             " transition-[width] duration-100 ease-in-out",
-                            compoOpen ? "w-64" : "w-[60px]"
+                            compoOpen ? "w-64" : "w-[68px]"
                         )}
                     >
                         {myoshi ? (
-                            <Suspense fallback={<MyoshiListSkeleton className="mb-4" />}>
+                            <Suspense fallback={<MyoshiListSkeleton />}>
                                 <Await resolve={myoshi}>
                                     {(data) => (
                                         <MyoshiList
                                             open={compoOpen}
-                                            className=" mb-4"
                                             talents={data}
                                             onChange={() => revalidator.revalidate()}
                                         />
@@ -78,34 +79,31 @@ export const HomeSideBar: React.FC<HomeSideBarProps> = ({
                                 </Await>
                             </Suspense>
                         ) : (
-                            <DummyMyoshiList className="mb-4" open={compoOpen} />
+                            <DummyMyoshiList open={compoOpen} />
                         )}
+                        <div className=" pr-2">
+                            <Separator />
+                        </div>
                         <Suspense fallback={<TalentListSkeleton />}>
                             <Await resolve={recomended}>
                                 {(data) => <TalentList talents={data} open={compoOpen} />}
                             </Await>
                         </Suspense>
+                        <div className=" pr-2">
+                            <Separator />
+                        </div>
                         <Suspense
                             fallback={
                                 <div className=" h-12 bg-gray-100 dark:bg-gray-900 rounded-lg animate-pulse"></div>
                             }
                         >
                             <Await resolve={totalViewers}>
-                                {(data) => <TotalLiveViewrsWidget viewers={data} open={compoOpen} className="mt-4" />}
+                                {(data) => <TotalLiveViewrsWidget viewers={data} open={compoOpen} />}
                             </Await>
                         </Suspense>
                     </div>
                 </div>
             </div>
-            <div
-                className={clsx(
-                    lg
-                        ? " hidden"
-                        : "block fixed top-0 left-0 w-full h-dvh  z-10 transition-colors duration-100 ease-in-out",
-                    open && !lg && "bg-black/50 pointer-events-auto",
-                    !open && !lg && "bg-black/0 pointer-events-none"
-                )}
-            ></div>
         </>
     );
 };

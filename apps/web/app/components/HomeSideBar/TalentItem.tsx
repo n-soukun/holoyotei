@@ -1,7 +1,5 @@
 import { useState } from "react";
 import clsx from "clsx";
-import { FaTrash } from "react-icons/fa";
-import { RxDragHandleDots2 } from "react-icons/rx";
 
 import { ScrollableText } from "../../components/ScrollableText";
 import { TalentHoverCard } from "../../components/TalentHoverCard";
@@ -35,11 +33,19 @@ export interface TalentItemProps {
     status: TalentStatus;
     url: string;
     nonce?: string;
-    isEditing?: boolean;
-    onDeleted?: () => void;
+    talentHoverCardForceMount?: true;
 }
 
-export const TalentItem = ({ id, name, message, icon, status, url, isEditing, onDeleted, nonce }: TalentItemProps) => {
+export const TalentItem = ({
+    id,
+    name,
+    message,
+    icon,
+    status,
+    url,
+    talentHoverCardForceMount,
+    nonce,
+}: TalentItemProps) => {
     const { setPlaying } = useHoloTV();
     const { t } = useTranslation();
 
@@ -47,25 +53,14 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
     const [isFocusVisible, setIsFocusVisible] = useState(false);
 
     const handleClick = (e: React.MouseEvent) => {
-        if (isEditing) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-        }
         setPlaying(false);
-    };
-
-    const handleDelete = () => {
-        if (onDeleted) {
-            onDeleted();
-        }
     };
 
     return (
         <Link
             className="block group focus:outline-hidden"
-            to={isEditing ? "" : url}
-            target={isEditing ? undefined : "_blank"}
+            to={url}
+            target={"_blank"}
             rel="noreferrer"
             onClick={handleClick}
             onMouseEnter={() => setIsHovered(true)}
@@ -79,34 +74,15 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
         >
             <div
                 className={clsx(
-                    "flex items-center h-[52px] p-1.5 rounded-lg transition-[background-color,box-shadow] duration-200 ",
+                    "flex items-center h-[52px] p-2 rounded-lg transition-[background-color,box-shadow] duration-200 ",
                     "hover:bg-white/90 group-focus-visible:bg-white/90",
-                    "dark:hover:bg-zinc-800/90 dark:group-focus-visible:bg-gray-800/90",
-                    status === "live"
-                        ? [
-                              "hover:shadow-md hover:shadow-red-100 dark:hover:shadow-red-900 ",
-                              "group-focus-visible:shadow-md group-focus-visible:shadow-red-100 dark:group-focus-visible:shadow-red-900 ",
-                          ]
-                        : status === "online"
-                        ? [
-                              "hover:shadow-md hover:shadow-green-100 dark:hover:shadow-green-900",
-                              "group-focus-visible:shadow-md group-focus-visible:shadow-green-100 dark:group-focus-visible:shadow-green-900",
-                          ]
-                        : [
-                              "hover:shadow-md hover:shadow-sky-100 dark:hover:shadow-sky-900",
-                              "group-focus-visible:shadow-md group-focus-visible:shadow-sky-100 dark:group-focus-visible:shadow-sky-900",
-                          ]
+                    "dark:hover:bg-zinc-800/90 dark:group-focus-visible:bg-gray-800/90"
                 )}
             >
-                {isEditing && (
-                    <div className="mr-1.5 text-gray-500">
-                        <RxDragHandleDots2 />
-                    </div>
-                )}
-                <TalentHoverCard talentId={id} className="shrink-0">
+                <TalentHoverCard talentId={id} className="shrink-0" forceMount={talentHoverCardForceMount}>
                     <div className="relative">
                         <img
-                            className="w-9 h-9 rounded-full overflow-hidden"
+                            className="w-8 h-8 rounded-full overflow-hidden"
                             src={icon}
                             alt={t("screen_reader.talent_icon", { name })}
                         />
@@ -129,34 +105,19 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
                     </div>
                 </TalentHoverCard>
                 <div className=" grow ml-3 min-w-0 flex flex-col">
-                    <div
-                        className={clsx(
-                            " text-gray-800 dark:text-zinc-200 text-base/5 font-medium",
-                            isEditing ? "text-sm line-clamp-2" : "line-clamp-1"
-                        )}
-                    >
+                    <div className={clsx(" text-gray-800 dark:text-zinc-200 text-sm/5 font-medium line-clamp-1")}>
                         {name}
                     </div>
-                    {!isEditing && (
-                        <>
-                            {message && (isHovered || isFocusVisible) ? (
-                                <ScrollableText className="text-gray-600 dark:text-zinc-400 text-xs/5">
-                                    {message}
-                                </ScrollableText>
-                            ) : (
-                                <div className="text-gray-600 dark:text-zinc-400 text-xs/5 line-clamp-1">{message}</div>
-                            )}
-                        </>
-                    )}
+                    <>
+                        {message && (isHovered || isFocusVisible) ? (
+                            <ScrollableText className="text-gray-600 dark:text-zinc-400 text-xs/5">
+                                {message}
+                            </ScrollableText>
+                        ) : (
+                            <div className="text-gray-600 dark:text-zinc-400 text-xs/5 line-clamp-1">{message}</div>
+                        )}
+                    </>
                 </div>
-                {isEditing && (
-                    <button
-                        className=" ml-1.5 p-2 text-xs text-gray-400 hover:text-red-500 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition-colors duration-100 "
-                        onClick={handleDelete}
-                    >
-                        <FaTrash />
-                    </button>
-                )}
             </div>
         </Link>
     );
@@ -165,10 +126,10 @@ export const TalentItem = ({ id, name, message, icon, status, url, isEditing, on
 export const TalentItemSkeleton = () => {
     return (
         <div className=" flex items-center p-1.5 h-[52px]">
-            <div className="shrink-0 w-9 h-9 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
+            <div className="shrink-0 w-8 h-8 rounded-full bg-gray-300 dark:bg-zinc-700"></div>
             <div className=" grow ml-3 min-w-0 flex flex-col">
-                <div className=" w-20 h-4 mt-0.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
-                <div className=" w-36 h-3 mt-1.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
+                <div className=" w-20 h-3 mt-0.5 rounded bg-gray-300 dark:bg-zinc-700"></div>
+                <div className=" w-36 h-3 mt-1.25 rounded bg-gray-300 dark:bg-zinc-700"></div>
             </div>
         </div>
     );

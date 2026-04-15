@@ -300,7 +300,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                         {(value) => <EndedProgramsWidget programs={value} userId={userId} />}
                     </Await>
                 </Suspense>
-                <Footer nonce={nonce} className="mt-4 sticky top-4" />
+                <Footer nonce={nonce} className="mt-4 sticky top-[88px]" />
             </div>
         </div>
     );

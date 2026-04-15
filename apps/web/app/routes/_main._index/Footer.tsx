@@ -10,13 +10,7 @@ export const Footer = ({ nonce, className, ...props }: FooterProps) => {
         <div className={className} {...props}>
             <div className="flex justify-center">
                 <div className="flex items-center justify-center w-[300px] h-[250px] bg-slate-100 dark:bg-zinc-900">
-                    {/* <iframe
-                        src="/ads/pc-300x250.html"
-                        width="300"
-                        height="250"
-                        className=" border-none"
-                        title="ads"
-                    ></iframe> */}
+                    <img src="/ad-300x250.jpg" alt="Advertisement" className="w-full h-full object-cover" />
                 </div>
             </div>
             <div className=" mt-4 text-center">

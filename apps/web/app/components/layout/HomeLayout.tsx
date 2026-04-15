@@ -1,4 +1,3 @@
-import { clsx } from "clsx";
 import { Header } from "../Header";
 import { useEffect, useState } from "react";
 import { HomeSideBar } from "../HomeSideBar";
@@ -6,6 +5,8 @@ import { TalentData } from "../HomeSideBar/TalentItem";
 import { useBreakpoint } from "~/hooks/useBreakpoint";
 import { useAtom } from "jotai";
 import { sidebarTypeAtom } from "~/atoms/layout.atom";
+import { ScrollArea } from "~/components/ui/scroll-area";
+import { cn } from "~/lib/utils";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
     sidebarData: {
@@ -42,10 +43,18 @@ export const HomeLayout = ({ children, className, sidebarData, ...props }: HomeL
         return () => document.body.classList.remove("overflow-hidden");
     }, [open]);
     return (
-        <main className={clsx(" w-full mx-auto", className)} {...props}>
-            <Header onMenuClick={handleMenuClick} />
-            <div className={clsx("flex lg:px-4")}>
-                <div className=" lg:mr-4">
+        <main className={cn(" w-full mx-auto", className)} {...props}>
+            <div className=" fixed top-0 left-0 w-full z-40">
+                <Header onMenuClick={handleMenuClick} />
+            </div>
+            <div
+                className={cn(
+                    " fixed top-[72px] left-0 h-[calc(100dvh-72px)] z-20",
+                    size === "full" ? "w-64" : "w-[68px]"
+                )}
+                onClick={handleCloseMenu}
+            >
+                <ScrollArea className={cn("w-full h-full ")}>
                     <HomeSideBar
                         size={size}
                         open={open}
@@ -54,9 +63,20 @@ export const HomeLayout = ({ children, className, sidebarData, ...props }: HomeL
                         recomended={sidebarData.recommendedTalents}
                         totalViewers={sidebarData.totalLiveViewers}
                     />
-                </div>
+                </ScrollArea>
+            </div>
+            <div className={cn("lg:px-4", lg ? "mt-[72px]" : "mt-14", lg ? (size === "full" ? "ml-64" : "ml-17") : "")}>
                 {children}
             </div>
+            <div
+                className={cn(
+                    lg
+                        ? " hidden"
+                        : "block fixed top-0 left-0 w-full h-dvh  z-10 transition-colors duration-100 ease-in-out",
+                    open && !lg && "bg-black/50 pointer-events-auto",
+                    !open && !lg && "bg-black/0 pointer-events-none"
+                )}
+            ></div>
         </main>
     );
 };

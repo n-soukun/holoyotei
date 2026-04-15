@@ -20,12 +20,12 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
     return (
         <div
             className={clsx(
-                "w-64 rounded-2xl lg:bg-gray-100 lg:dark:bg-zinc-900 transition-[width,padding] duration-100 ease-in-out",
-                !open && "w-[60px] overflow-hidden",
+                "w-64 transition-[width,padding] duration-100 ease-in-out py-3 pr-2",
+                !open && "w-[68px] overflow-hidden",
                 className
             )}
         >
-            <div className={clsx(" py-2  border-b", open ? "px-3.5" : "px-5")}>
+            <div className={clsx(" py-1 ", open ? "px-6" : "px-5")}>
                 <SectionTitle
                     open={open}
                     icon={<FaStar />}
@@ -35,7 +35,7 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>
-            <div className={clsx("py-2", open ? " px-2" : " px-1.5")}>
+            <div className={clsx(open ? " px-4" : " px-1.5")}>
                 <div className="flex flex-col">
                     {talents.map((talent) => (
                         <TalentItem
@@ -47,10 +47,10 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
                                 talent.isLive
                                     ? talent.programTitle || ""
                                     : talent.scheduledAt
-                                    ? t("video_info.scheduled_stream", {
-                                          value: formateDate(new Date(talent.scheduledAt), "short"),
-                                      })
-                                    : undefined
+                                      ? t("video_info.scheduled_stream", {
+                                            value: formateDate(new Date(talent.scheduledAt), "short"),
+                                        })
+                                      : undefined
                             }
                             status={talent.isLive ? "live" : "offline"}
                             url={talent.url}
@@ -64,8 +64,8 @@ export const TalentList = ({ className, talents, open = true }: TalentListProps)
 
 export const TalentListSkeleton = ({ className }: { className?: string }) => {
     return (
-        <div className={clsx("w-64 rounded-2xl lg:bg-gray-100 lg:dark:bg-zinc-900", className)}>
-            <div className="py-2  border-b px-3.5">
+        <div className={clsx("w-64 py-3", className)}>
+            <div className="py-1 px-6">
                 <SectionTitle
                     icon={<FaStar />}
                     iconColor="text-sky-600 dark:text-sky-500"
@@ -74,7 +74,7 @@ export const TalentListSkeleton = ({ className }: { className?: string }) => {
                     <Trans i18nKey="talent_list.recommend" />
                 </SectionTitle>
             </div>
-            <div className=" p-2">
+            <div className=" px-4">
                 <div className="flex flex-col">
                     {[...Array(12)].map((_, i) => (
                         <TalentItemSkeleton key={i} />
