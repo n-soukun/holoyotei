@@ -7,6 +7,7 @@ import { useAtom } from "jotai";
 import { sidebarTypeAtom } from "~/atoms/layout.atom";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { cn } from "~/lib/utils";
+import { useNonce } from "~/hooks/useNonce";
 
 export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
     sidebarData: {
@@ -17,6 +18,7 @@ export interface HomeLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const HomeLayout = ({ children, className, sidebarData, ...props }: HomeLayoutProps) => {
+    const nonce = useNonce();
     const [open, setOpen] = useState(false);
     const [size, setSize] = useAtom(sidebarTypeAtom);
 
@@ -54,7 +56,7 @@ export const HomeLayout = ({ children, className, sidebarData, ...props }: HomeL
                 )}
                 onClick={handleCloseMenu}
             >
-                <ScrollArea className={cn("w-full h-full ")}>
+                <ScrollArea className={cn("w-full h-full ")} nonce={nonce}>
                     <HomeSideBar
                         size={size}
                         open={open}
