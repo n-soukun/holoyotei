@@ -1,6 +1,5 @@
 import crypto from "crypto";
 import { Emitter } from "strict-event-emitter";
-import { type Request, type Response } from "express";
 import z from "zod";
 
 // 通知リクエストのヘッダー
@@ -64,20 +63,21 @@ export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
         this.secret = secret;
     }
 
-    async handler(req: Request, res: Response): Promise<void> {
+    async handler(req: Request, res: Response): Promise<Response> {
+        const rawBody = await req.text();
         const secret = this.getSecret();
-        const message = this.getHmacMessage(req);
+        const message = this.getHmacMessage(req, rawBody);
         const hmac = HMAC_PREFIX + this.getHmac(secret, message); // 比較する署名
 
-        const signature = req.headers[TWITCH_MESSAGE_SIGNATURE];
+        const signature = req.headers.get(TWITCH_MESSAGE_SIGNATURE);
 
         if (true === this.verifyMessage(hmac, signature as string)) {
             console.log("signatures match");
 
             // ボディからJSONオブジェクトを取得し、メッセージを処理できるようにする
-            const notification = JSON.parse(req.body);
+            const notification = JSON.parse(rawBody);
 
-            if (MESSAGE_TYPE_NOTIFICATION === req.header(MESSAGE_TYPE)) {
+            if (MESSAGE_TYPE_NOTIFICATION === req.headers.get(MESSAGE_TYPE)) {
                 if (notification.subscription.type === "stream.online") {
                     this.emit("streamOnline", StreamOnlineWebhookScheme.parse(notification));
                 } else if (notification.subscription.type === "stream.offline") {
@@ -87,22 +87,45 @@ export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
                 console.log(`Event type: ${notification.subscription.type}`);
                 console.log(JSON.stringify(notification.event, null, 4));
 
-                res.sendStatus(204);
-            } else if (MESSAGE_TYPE_VERIFICATION === req.header(MESSAGE_TYPE)) {
-                res.set("Content-Type", "text/plain").status(200).send(notification.challenge);
-            } else if (MESSAGE_TYPE_REVOCATION === req.header(MESSAGE_TYPE)) {
-                res.sendStatus(204);
-
+                return this.overrideResponse(res, {
+                    init: {
+                        status: 204,
+                    },
+                });
+            } else if (MESSAGE_TYPE_VERIFICATION === req.headers.get(MESSAGE_TYPE)) {
+                return this.overrideResponse(res, {
+                    body: notification.challenge,
+                    init: {
+                        status: 200,
+                        headers: {
+                            "Content-Type": "text/plain",
+                        },
+                    },
+                });
+            } else if (MESSAGE_TYPE_REVOCATION === req.headers.get(MESSAGE_TYPE)) {
                 console.log(`${notification.subscription.type} notifications revoked!`);
                 console.log(`reason: ${notification.subscription.status}`);
                 console.log(`condition: ${JSON.stringify(notification.subscription.condition, null, 4)}`);
+                return this.overrideResponse(res, {
+                    init: {
+                        status: 204,
+                    },
+                });
             } else {
-                res.sendStatus(204);
-                console.log(`Unknown message type: ${req.header(MESSAGE_TYPE)}`);
+                console.log(`Unknown message type: ${req.headers.get(MESSAGE_TYPE)}`);
+                return this.overrideResponse(res, {
+                    init: {
+                        status: 204,
+                    },
+                });
             }
         } else {
             console.log("403"); // Signatures didn't match.
-            res.sendStatus(403);
+            return this.overrideResponse(res, {
+                init: {
+                    status: 403,
+                },
+            });
         }
     }
 
@@ -111,8 +134,8 @@ export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
     }
 
     // HMACを作成するために使うメッセージを構築する
-    private getHmacMessage(req: Request) {
-        return req.headers[TWITCH_MESSAGE_ID] + (req.headers[TWITCH_MESSAGE_TIMESTAMP] as string) + req.body;
+    private getHmacMessage(req: Request, body: string) {
+        return req.headers.get(TWITCH_MESSAGE_ID) + (req.headers.get(TWITCH_MESSAGE_TIMESTAMP) as string) + body;
     }
 
     // HMACを取得する
@@ -123,5 +146,45 @@ export class TwitchEventSub extends Emitter<TwitchEventSubEvents> {
     // 自分のハッシュがTwitchがヘッダーで渡したハッシュと一致するかを検証する
     private verifyMessage(hmac: string, verifySignature: string) {
         return crypto.timingSafeEqual(Buffer.from(hmac), Buffer.from(verifySignature));
+    }
+
+    private overrideResponse(
+        res: Response,
+        data?: {
+            body?: string;
+            init?: ResponseInit;
+        }
+    ): Response {
+        // ステータスコードを設定
+        let statusCode = res.status;
+        if (data?.init?.status) {
+            statusCode = data.init.status;
+        }
+
+        // ステータスメッセージを設定
+        let statusText = res.statusText;
+        if (data?.init?.statusText) {
+            statusText = data.init.statusText;
+        }
+
+        // ヘッダーを設定
+        let headers = res.headers;
+        if (data?.init?.headers) {
+            for (const [key, value] of Object.entries(data.init.headers)) {
+                headers.set(key, value);
+            }
+        }
+
+        // レスポンスボディを書き込んで終了
+        let body: ReadableStream<any> | string | null = res.body;
+        if (data?.body !== undefined) {
+            body = data.body;
+        }
+
+        return new Response(body, {
+            status: statusCode,
+            statusText: statusText,
+            headers: headers,
+        });
     }
 }

@@ -1,31 +1,5 @@
 import * as crypto from "crypto";
 import { Emitter } from "strict-event-emitter";
-import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "http";
-
-type TypedArray =
-    | Int8Array
-    | Uint8Array
-    | Uint8ClampedArray
-    | Int16Array
-    | Uint16Array
-    | Int32Array
-    | Uint32Array
-    | Float64Array
-    | Float32Array
-    | Float64Array
-    | BigInt64Array
-    | BigUint64Array;
-
-type ResponseBody =
-    | Blob
-    | ArrayBuffer
-    | TypedArray
-    | DataView
-    | FormData
-    | ReadableStream
-    | URLSearchParams
-    | string
-    | null;
 
 export interface PubSubHubBubOptions {
     callbackUrl: string;
@@ -41,7 +15,7 @@ type PubSubHubBubEvents = {
     denied: [data: { topic: string; hub: string | null }];
     subscribe: [data: { lease: number; topic: string; hub: string | null }];
     unsubscribe: [data: { lease: number; topic: string; hub: string | null }];
-    feed: [data: { topic: string; hub: string | null; callback: string; feed: Buffer; headers: IncomingHttpHeaders }];
+    feed: [data: { topic: string; hub: string | null; callback: string; feed: Buffer; headers: Headers }];
 };
 
 export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
@@ -122,7 +96,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         return topic;
     }
 
-    async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<ServerResponse> {
+    async handleRequest(req: Request, res: Response): Promise<Response> {
         if (req.method === "GET") {
             return this.onGetRequest(req, res);
         } else if (req.method === "POST") {
@@ -132,7 +106,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
     }
 
-    private async onGetRequest(req: IncomingMessage, res: ServerResponse): Promise<ServerResponse> {
+    private async onGetRequest(req: Request, res: Response): Promise<Response> {
         if (req.url === undefined) {
             return this.sendError(req, res, 400, "Bad Request");
         }
@@ -181,12 +155,9 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
     }
 
-    private async onPostRequest(req: IncomingMessage, res: ServerResponse): Promise<ServerResponse> {
+    private async onPostRequest(req: Request, res: Response): Promise<Response> {
         const bodyChanks: Buffer[] = [];
-        if (req.url === undefined) {
-            return this.sendError(req, res, 400, "Bad Request");
-        }
-        if (!req.headers) {
+        if (req.url === undefined || !req.headers) {
             return this.sendError(req, res, 400, "Bad Request");
         }
         const params = new URLSearchParams(req.url.split("?")[1]);
@@ -197,7 +168,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         let signatureParts, algo, signature, hmac;
 
         // Link ヘッダーから topic と hub を取得
-        const link = req.headers["link"] ?? "";
+        const link = req.headers.get("link") ?? "";
         if (link && typeof link !== "string") {
             return this.sendError(req, res, 400, "Bad Request");
         }
@@ -217,12 +188,12 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
             return this.sendError(req, res, 400, "Bad Request");
         }
 
-        if (this.secret && !req.headers["x-hub-signature"]) {
+        if (this.secret && !req.headers.get("x-hub-signature")) {
             return this.sendError(req, res, 403, "Forbidden");
         }
 
         if (this.secret) {
-            signatureParts = req.headers["x-hub-signature"];
+            signatureParts = req.headers.get("x-hub-signature");
             if (typeof signatureParts !== "string") {
                 return this.sendError(req, res, 400, "Bad Request");
             }
@@ -237,31 +208,23 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
             }
         }
 
-        // IncomingMessage からボディを読み取り
-        await new Promise<void>((resolve, reject) => {
-            req.on("data", (chunk: Buffer) => {
-                bodyChanks.push(chunk);
-                bodyLen += chunk.byteLength;
+        // Web 標準 Request からボディを読み取り
+        let bodyBuffer: Buffer;
+        try {
+            bodyBuffer = Buffer.from(await req.arrayBuffer());
+        } catch {
+            return this.sendError(req, res, 400, "Bad Request");
+        }
 
-                if (this.secret) {
-                    hmac!.update(chunk);
-                }
-
-                if (bodyLen > this.maxContentSize) {
-                    tooLarge = true;
-                    req.destroy(); // ストリームを停止
-                    resolve();
-                }
-            });
-
-            req.on("end", () => {
-                resolve();
-            });
-
-            req.on("error", (err) => {
-                reject(err);
-            });
-        });
+        bodyLen = bodyBuffer.byteLength;
+        if (bodyLen > this.maxContentSize) {
+            tooLarge = true;
+        } else {
+            bodyChanks.push(bodyBuffer);
+            if (this.secret) {
+                hmac!.update(bodyBuffer);
+            }
+        }
 
         if (tooLarge) {
             return this.sendError(req, res, 413, "Request Entity Too Large");
@@ -295,7 +258,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         this.emit("feed", {
             topic,
             hub,
-            callback: "http://" + req.headers["host"] + req.url,
+            callback: "http://" + req.headers.get("host") + req.url,
             feed: Buffer.concat(bodyChanks, bodyLen),
             headers: req.headers,
         });
@@ -303,7 +266,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         return response;
     }
 
-    private sendError(req: IncomingMessage, res: ServerResponse, code: number, message: string): ServerResponse {
+    private sendError(req: Request, res: Response, code: number, message: string): Response {
         const content =
             "<!DOCTYPE html>\n" +
             "<html>\n" +
@@ -337,36 +300,42 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
     }
 
     private overrideResponse(
-        res: ServerResponse,
+        res: Response,
         data?: {
             body?: string;
-            init?: { status?: number; statusText?: string; headers?: Record<string, string> };
+            init?: ResponseInit;
         }
-    ): ServerResponse {
+    ): Response {
         // ステータスコードを設定
+        let statusCode = res.status;
         if (data?.init?.status) {
-            res.statusCode = data.init.status;
+            statusCode = data.init.status;
         }
 
         // ステータスメッセージを設定
+        let statusText = res.statusText;
         if (data?.init?.statusText) {
-            res.statusMessage = data.init.statusText;
+            statusText = data.init.statusText;
         }
 
         // ヘッダーを設定
+        let headers = res.headers;
         if (data?.init?.headers) {
             for (const [key, value] of Object.entries(data.init.headers)) {
-                res.setHeader(key, value);
+                headers.set(key, value);
             }
         }
 
         // レスポンスボディを書き込んで終了
+        let body: ReadableStream<any> | string | null = res.body;
         if (data?.body !== undefined) {
-            res.end(data.body);
-        } else {
-            res.end();
+            body = data.body;
         }
 
-        return res;
+        return new Response(body, {
+            status: statusCode,
+            statusText: statusText,
+            headers: headers,
+        });
     }
 }

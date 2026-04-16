@@ -1,5 +1,4 @@
 import { Logger, ILogObj } from "tslog";
-import { FlowProducer } from "bullmq";
 import { workers } from "./queues/index.js";
 import { deleteOldProgramsQueue } from "./queues/deleteOldPrograms.js";
 import { syncTalentsInfoQueue } from "./queues/syncTalentsInfo.js";

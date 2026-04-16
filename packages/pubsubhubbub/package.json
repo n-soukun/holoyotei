@@ -10,6 +10,9 @@
         },
         "./express": {
             "import": "./dist/express/index.js"
+        },
+        "./hono": {
+            "import": "./dist/hono/index.js"
         }
     },
     "scripts": {
@@ -20,14 +23,18 @@
     "author": "",
     "license": "ISC",
     "packageManager": "pnpm@10.10.0",
+    "peerDependencies": {
+        "express": ">=5",
+        "hono": ">=4"
+    },
     "devDependencies": {
         "@types/express": "^5.0.3",
         "@types/node": "^24.7.0",
+        "hono": "^4.12.14",
         "typescript": "^5.9.3"
     },
     "dependencies": {
         "crypto": "^1.0.1",
-        "express": "^5.1.0",
         "strict-event-emitter": "^0.5.1"
     }
 }

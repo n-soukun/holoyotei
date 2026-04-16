@@ -1,5 +1,5 @@
 import { TwiCasClient } from "twicas-api";
-import { TwiCasWebHookReceiver } from "twicas-api/express";
+import { TwiCasWebHookReceiver } from "twicas-api/hono";
 
 import env from "../env.js";
 import { Prisma } from "@holoyotei/db";

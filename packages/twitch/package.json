@@ -5,6 +5,16 @@
     "main": "dist/index.js",
     "types": "src/index.ts",
     "type": "module",
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./src/index.ts"
+        },
+        "./hono": {
+            "import": "./dist/event-sub/hono.js",
+            "types": "./src/event-sub/hono.ts"
+        }
+    },
     "scripts": {
         "build": "swc src -d dist --strip-leading-paths",
         "test": "pnpm run test:type && pnpm run test:jest",
@@ -16,7 +26,8 @@
     "license": "ISC",
     "packageManager": "pnpm@10.10.0",
     "peerDependencies": {
-        "express": "^5.1.0"
+        "express": ">=5",
+        "hono": ">=4"
     },
     "dependencies": {
         "axios": "^1.8.4",
@@ -31,6 +42,7 @@
         "@types/jest": "^30.0.0",
         "@types/node": "^24.10.0",
         "cross-env": "^10.1.0",
+        "hono": "^4.12.14",
         "jest": "^30.2.0",
         "ts-jest": "^29.4.5",
         "ts-node": "^10.9.2",
