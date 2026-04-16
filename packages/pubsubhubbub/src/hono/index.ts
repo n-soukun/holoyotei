@@ -8,9 +8,13 @@ export async function pubsubHonoAdapter(c: Context, subscriber: PubSubHubBub) {
     for (const [key, value] of response.headers) {
         c.header(key, value);
     }
-    if (response.body) {
-        return c.body(response.body);
-    } else {
+    if (response.status === 204 || response.status === 205 || response.status === 304) {
         return c.body(null);
     }
+
+    if (response.body) {
+        return c.body(response.body);
+    }
+
+    return c.body(null);
 }

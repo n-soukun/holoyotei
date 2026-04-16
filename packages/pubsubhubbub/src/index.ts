@@ -245,20 +245,17 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
 
         const response = this.overrideResponse(res, {
-            body: "",
+            body: null,
             init: {
                 status: 204,
                 statusText: "No Content",
-                headers: {
-                    "Content-Type": "text/plain",
-                },
             },
         });
 
         this.emit("feed", {
             topic,
             hub,
-            callback: "http://" + req.headers.get("host") + req.url,
+            callback: req.url,
             feed: Buffer.concat(bodyChanks, bodyLen),
             headers: req.headers,
         });
@@ -302,7 +299,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
     private overrideResponse(
         res: Response,
         data?: {
-            body?: string;
+            body?: string | ReadableStream | null;
             init?: ResponseInit;
         }
     ): Response {
@@ -327,9 +324,14 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         }
 
         // レスポンスボディを書き込んで終了
-        let body: ReadableStream<any> | string | null = res.body;
+        let body: string | ReadableStream | null = res.body;
         if (data?.body !== undefined) {
             body = data.body;
+        }
+
+        // 204/205/304 は RFC 上レスポンスボディを持てない
+        if (statusCode === 204 || statusCode === 205 || statusCode === 304) {
+            body = null;
         }
 
         return new Response(body, {
