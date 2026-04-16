@@ -1,4 +1,4 @@
-import { Queue, Worker } from "bullmq";
+import { Queue, UnrecoverableError, Worker } from "bullmq";
 import { pubsubhubbub } from "../../lib/pubsubhubbub.js";
 import { connection } from "../../lib/ioredis.js";
 
@@ -18,6 +18,11 @@ export const subscribeYouTubeChannelFeedQueue = new Queue<
 >("subscribeYouTubeChannelFeed", {
     connection,
     defaultJobOptions: {
+        attempts: 5, // 最大5回リトライ
+        backoff: {
+            type: "exponential", // リトライごとに待機時間が指数関数的に増加
+            delay: 30 * 1000, // 初回リトライは30秒後
+        },
         removeOnComplete: {
             age: 60 * 60, // 1時間保持,
             count: 100, // 最大100件保持
@@ -35,14 +40,15 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
     (job) => {
         return new Promise<subscribeYouTubeChannelFeedJobResult>((resolve, reject) => {
             if (!pubsubhubbub) throw new Error("PubSubHubBub is not initialized");
+            const subscriber = pubsubhubbub;
 
             const topic = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${job.data.channelId}`;
             const hub = "https://pubsubhubbub.appspot.com";
             let isSettled = false;
 
             const cleanup = () => {
-                pubsubhubbub.removeListener("subscribe", subscribeHandler);
-                pubsubhubbub.removeListener("denied", deniedHandler);
+                subscriber.removeListener("subscribe", subscribeHandler);
+                subscriber.removeListener("denied", deniedHandler);
                 clearTimeout(timeoutId);
             };
 
@@ -72,7 +78,7 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
                 // 登録が拒否された場合
                 if (data.topic === topic) {
                     job.log("[ERROR] 登録が拒否されました");
-                    rejectOnce(new Error("Denied"));
+                    rejectOnce(new UnrecoverableError("Denied"));
                 }
             };
 
@@ -82,10 +88,10 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
             }, 60 * 1000);
 
             // イベントリスナーを登録
-            pubsubhubbub.on("subscribe", subscribeHandler);
-            pubsubhubbub.on("denied", deniedHandler);
+            subscriber.on("subscribe", subscribeHandler);
+            subscriber.on("denied", deniedHandler);
 
-            void pubsubhubbub.subscribe(topic, hub).catch((error) => {
+            void subscriber.subscribe(topic, hub).catch((error) => {
                 job.log(`[ERROR] 購読リクエスト送信失敗: ${error instanceof Error ? error.message : String(error)}`);
                 rejectOnce(error instanceof Error ? error : new Error(String(error)));
             });
