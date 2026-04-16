@@ -38,13 +38,33 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
 
             const topic = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${job.data.channelId}`;
             const hub = "https://pubsubhubbub.appspot.com";
+            let isSettled = false;
+
+            const cleanup = () => {
+                pubsubhubbub.removeListener("subscribe", subscribeHandler);
+                pubsubhubbub.removeListener("denied", deniedHandler);
+                clearTimeout(timeoutId);
+            };
+
+            const resolveOnce = (value: subscribeYouTubeChannelFeedJobResult) => {
+                if (isSettled) return;
+                isSettled = true;
+                cleanup();
+                resolve(value);
+            };
+
+            const rejectOnce = (error: Error) => {
+                if (isSettled) return;
+                isSettled = true;
+                cleanup();
+                reject(error);
+            };
 
             const subscribeHandler = (data: { topic: string; hub: string | null }) => {
                 // 登録に成功した場合
                 if (data.topic === topic) {
                     job.log("[INFO] 正常に登録されました");
-                    resolve({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
-                    pubsubhubbub?.removeListener("subscribe", subscribeHandler);
+                    resolveOnce({ channelId: job.data.channelId, topic: data.topic, hub: data.hub });
                 }
             };
 
@@ -52,24 +72,25 @@ export const subscribeYouTubeChannelFeedWorker = new Worker<subscribeYouTubeChan
                 // 登録が拒否された場合
                 if (data.topic === topic) {
                     job.log("[ERROR] 登録が拒否されました");
-                    reject(new Error("Denied"));
-                    pubsubhubbub?.removeListener("denied", deniedHandler);
+                    rejectOnce(new Error("Denied"));
                 }
             };
+
+            const timeoutId = setTimeout(() => {
+                job.log("[ERROR] 登録がタイムアウトしました");
+                rejectOnce(new Error("Timeout"));
+            }, 60 * 1000);
 
             // イベントリスナーを登録
             pubsubhubbub.on("subscribe", subscribeHandler);
             pubsubhubbub.on("denied", deniedHandler);
 
-            pubsubhubbub.subscribe(topic, hub);
+            void pubsubhubbub.subscribe(topic, hub).catch((error) => {
+                job.log(`[ERROR] 購読リクエスト送信失敗: ${error instanceof Error ? error.message : String(error)}`);
+                rejectOnce(error instanceof Error ? error : new Error(String(error)));
+            });
             job.log(`[INFO] ${topic}を${hub}へ登録します`);
             job.log("[INFO] 登録完了を待機しています...");
-
-            // 1分後にタイムアウト
-            setTimeout(() => {
-                job.log("[ERROR] 登録がタイムアウトしました");
-                reject(new Error("Timeout"));
-            }, 60 * 1000);
         });
     },
     {

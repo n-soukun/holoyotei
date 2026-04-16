@@ -91,6 +91,7 @@ export class PubSubHubBub extends Emitter<PubSubHubBubEvents> {
         if (response.status !== 202 && response.status !== 204) {
             const err = new Error("Invalid response status" + response.status) as Error & { responseBody?: string };
             err.responseBody = response.body?.toString() || "";
+            throw err;
         }
 
         return topic;
