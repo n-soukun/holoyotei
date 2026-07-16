@@ -11,7 +11,7 @@
         "pubsubhubbub": "pnpm --filter @holoyotei/pubsubhubbub"
     },
     "keywords": [],
-    "author": "",
-    "license": "ISC",
+    "author": "n-soukun",
+    "license": "MIT",
     "packageManager": "pnpm@10.10.0"
 }

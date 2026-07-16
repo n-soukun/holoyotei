@@ -1,14 +1,59 @@
 # holoyotei
 
-To install dependencies:
+ホロよていは、箱推しのホロリスに向けたライブ配信情報提供サイトです。
 
-```bash
-pnpm install
+## 主な機能
+
+### ライブ配信一覧
+
+トップページで、現在配信中の番組や、今後の配信予定を一覧で見ることができます。
+
+### holoTV
+
+好きな配信を上部のプレイヤーでチャット付きで見ることができます。配信が終わったら、自動的に次の配信に切り替わるので、24時間配信を流し続けることができます。
+
+### プッシュ通知
+
+配信の開始をプッシュ通知でお知らせします。ゲリラ配信の通知はもちろん、My推しに登録したタレントの配信開始や配信枠の作成なども通知できます！
+
+## APIについて
+
+holoyoteiではAPIを公開しています。
+詳しくは[こちらの仕様書](https://api.holoyotei.net/rest/v1/doc)を参照ください。
+
+```
+https://api.holoyotei.net
 ```
 
-To run:
+## 技術スタック
 
-```bash
-pnpm worker build
-pnpm worker start
-```
+holoyoteiは以下のような構成になっています。
+
+### フロントエンド (apps/web)
+
+|                   |                 |
+| ----------------- | --------------- |
+| フレームワーク    | React Router v7 |
+| CSSフレームワーク | TailwindCSS     |
+| UIライブラリー    | shadcn/ui       |
+| 状態管理          | jotai           |
+
+### バックエンド
+
+#### ワーカー (apps/worker)
+
+|                |         |
+| -------------- | ------- |
+| フレームワーク | express |
+| job管理        | BullMQ  |
+
+#### API (apps/api)
+
+|                |         |
+| -------------- | ------- |
+| フレームワーク | hono    |
+| スキーマ       | OpenAPI |
+
+## ライセンス
+
+MIT License (see `LICENSE` file).
