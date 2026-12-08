@@ -11,9 +11,20 @@ import type { InternalApi } from "./index.js";
 
 export type { InternalApi };
 
-export function createInternalApiClient(baseUrl: string, token: string) {
+export type InternalApiClientOptions = {
+    baseUrl: string;
+    /** 呼び出し元アプリの認証に使う `INTERNAL_API_TOKEN` */
+    internalToken: string;
+    /** ログイン中ならそのユーザーの Auth0 アクセストークン。`/me` 以下を呼ぶときは必須 */
+    accessToken?: string | null | undefined;
+};
+
+export function createInternalApiClient({ baseUrl, internalToken, accessToken }: InternalApiClientOptions) {
     return hc<InternalApi>(baseUrl, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+            "X-Internal-Token": internalToken,
+            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
     });
 }
 
@@ -30,8 +41,8 @@ export type RecommendedProgramResponse = InferResponseType<Client["programs"]["r
 export type TalentSummaryResponse = InferResponseType<Client["talents"]["$get"], 200>["talents"][number];
 export type TalentCardResponse = InferResponseType<Client["talents"][":talentId"]["$get"], 200>;
 export type SidebarTalentResponse = InferResponseType<
-    Client["users"][":userId"]["favorite-talents"]["activity"]["$get"],
+    Client["me"]["favorite-talents"]["activity"]["$get"],
     200
 >["talents"][number];
 
-export type UserResponse = InferResponseType<Client["users"][":userId"]["$get"], 200>;
+export type UserResponse = InferResponseType<Client["me"]["$get"], 200>;

@@ -1,21 +1,15 @@
 import { HomeLayout } from "~/components/layout/HomeLayout";
-import { Outlet } from "react-router";
+import { data, Outlet } from "react-router";
 
 import { Route } from "./+types/_main";
 import { getSidebarData } from "~/modules/sidebar.server";
-import { sessionStorage } from "~/modules/sessions.server";
+import { getAuth } from "~/modules/accessToken.server";
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
-
-    let user = null;
-    if (session.has("user")) {
-        user = session.get("user")!;
-    }
+export async function loader({ request }: Route.LoaderArgs) {
+    const { accessToken, headers } = await getAuth(request);
 
     // サイドバー用データ取得
-    return getSidebarData(user?.id ?? null);
+    return data(getSidebarData(accessToken), { headers });
 }
 
 export default function MainLayout({ loaderData }: Route.ComponentProps) {

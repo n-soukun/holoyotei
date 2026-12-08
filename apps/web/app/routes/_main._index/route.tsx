@@ -1,13 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { Await, useRevalidator } from "react-router";
-import type { MetaFunction } from "react-router";
+import { Await, data, useRevalidator } from "react-router";
 import type { InferRequestType } from "hono/client";
 
-import { internalApi } from "../../lib/internalApi.server";
+import { internalApi, internalApiAs } from "../../lib/internalApi.server";
 import type { ProgramWithTalent } from "~/types/internalApi";
 
-import { sessionStorage } from "../../modules/sessions.server";
+import { getAuth } from "../../modules/accessToken.server";
 
 import { topicAtom } from "../../atoms/topic.atom";
 import { useFocusReturns } from "../../hooks/useFocusReturns";
@@ -28,13 +27,12 @@ import { getOneWeekRangeDates } from "~/utils/date";
 import clsx from "clsx";
 import { theaterModeAtom } from "~/atoms/layout.atom";
 
-export const meta: MetaFunction = ({ data: _data }) => {
-    const data = _data as Awaited<ReturnType<typeof loader>>;
+export const meta = ({ loaderData }: Route.MetaArgs) => {
     return [
-        { title: data.title },
+        { title: loaderData?.title },
         {
             name: "description",
-            content: data.description,
+            content: loaderData?.description,
         },
         {
             name: "google-adsense-account",
@@ -74,10 +72,10 @@ async function getEndedPrograms() {
     return fetchPrograms({ status: "2", sort: "-actualEndTime", limit: "5" });
 }
 
-async function getUserSubscribedTopics(userId: string, scheduledPrograms: Promise<ProgramWithTalent[]>) {
+async function getUserSubscribedTopics(accessToken: string, scheduledPrograms: Promise<ProgramWithTalent[]>) {
     const [awaitedPrograms, res] = await Promise.all([
         scheduledPrograms,
-        internalApi.users[":userId"].topics.$get({ param: { userId } }),
+        internalApiAs(accessToken).me.topics.$get(),
     ]);
     if (!res.ok) {
         throw new Error(`Failed to get user topics: ${res.status}`);
@@ -113,34 +111,37 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
     const description = t("description");
 
     // セッション情報を取得
-    const session = await sessionStorage.getSession(request.headers.get("Cookie"));
-    const userId = session.has("user") ? session.get("user")?.id : null;
+    const { accessToken, session, headers } = await getAuth(request);
+    const userId = accessToken ? session.get("user")?.id : null;
 
     const liveProgramsAsync = getLivePrograms();
     const endedProgramsAsync = getEndedPrograms();
     const scheduledProgramsAsync = getScheduledPrograms();
 
-    const topics = userId ? getUserSubscribedTopics(userId, scheduledProgramsAsync) : undefined;
+    const topics = accessToken ? getUserSubscribedTopics(accessToken, scheduledProgramsAsync) : undefined;
 
     const hotProgramsAsync = orderProgramsByViews(liveProgramsAsync);
 
     // ライブ配信の視聴者数上位3つを抜き出す
     const hotProgramsFeedAsync = createHotProgramsFeed(hotProgramsAsync, scheduledProgramsAsync);
-    return {
-        nonce,
-        title,
-        description,
-        livePrograms: liveProgramsAsync,
-        scheduledPrograms: scheduledProgramsAsync,
-        hotPrograms: hotProgramsFeedAsync,
-        endedPrograms: endedProgramsAsync,
-        topics,
-        timestamp: Date.now(),
-        userId: userId ?? null,
-    };
+    return data(
+        {
+            nonce,
+            title,
+            description,
+            livePrograms: liveProgramsAsync,
+            scheduledPrograms: scheduledProgramsAsync,
+            hotPrograms: hotProgramsFeedAsync,
+            endedPrograms: endedProgramsAsync,
+            topics,
+            timestamp: Date.now(),
+            userId: userId ?? null,
+        },
+        { headers }
+    );
 };
 
-export type LoaderData = Awaited<ReturnType<typeof loader>>;
+export type LoaderData = Route.ComponentProps["loaderData"];
 
 export default function Index({ loaderData }: Route.ComponentProps) {
     const setTopic = useSetAtom(topicAtom);

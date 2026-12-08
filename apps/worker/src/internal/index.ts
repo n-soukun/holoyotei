@@ -1,19 +1,16 @@
 /**
  * 内部API（/internal/v1）。apps/web などから DB へのアクセスを肩代わりする。
- * 仕様は openapi/internal-api.yaml を参照。
+ * 仕様は openapi/internal-api.yaml を参照。認証は ./auth.ts を参照。
  *
  * Hono RPC で型を共有するため、ルートは必ずメソッドチェーンで定義すること。
  * 静的なパス（/programs/recommended など）はパラメータ付きのパスより先に定義する。
  */
 import { Hono } from "hono";
-import type { Context } from "hono";
-import { bearerAuth } from "hono/bearer-auth";
 import { HTTPException } from "hono/http-exception";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { Logger, ILogObj } from "tslog";
 
-import env from "../env.js";
 import {
     getProgramForPlayer,
     getProgramStatus,
@@ -24,8 +21,6 @@ import {
 import { getTalentCard, listRecommendedTalents, listTalents } from "../services/talent.js";
 import {
     deleteUser,
-    findUserByEmail,
-    getUser,
     listFavoriteTalents,
     listFavoriteTalentsActivity,
     listUserTopicIds,
@@ -37,21 +32,9 @@ import {
     upsertWebPushSubscription,
 } from "../services/user.js";
 import { ProgramStatus } from "../services/shared.js";
+import { error, internalTokenAuth, optionalUser, requireToken, requireUser } from "./auth.js";
 
 const log: Logger<ILogObj> = new Logger({ name: "internal-api" });
-
-//==================== エラーレスポンス ====================//
-
-const errorMessages = {
-    400: "Bad Request",
-    401: "Unauthorized",
-    404: "Not Found",
-    500: "Internal Server Error",
-} as const;
-type ErrorStatus = keyof typeof errorMessages;
-
-const errorBody = <S extends ErrorStatus>(status: S) => ({ status: "error" as const, message: errorMessages[status] });
-const error = <S extends ErrorStatus>(c: Context, status: S) => c.json(errorBody(status), status);
 
 /** zod で検証し、失敗したら共通のエラー形式で 400 を返す */
 const validate = <T extends "query" | "param" | "json", S extends z.ZodType>(target: T, schema: S) =>
@@ -73,21 +56,11 @@ const positiveIntSchema = z.coerce.number().int().positive();
 
 const programIdParam = z.object({ programId: positiveIntSchema });
 const talentIdParam = z.object({ talentId: positiveIntSchema });
-const userIdParam = z.object({ userId: z.string().min(1) });
-const emailSchema = z.email();
 
 //==================== ルート ====================//
 
 export const internalApi = new Hono()
-    .use(
-        bearerAuth({
-            token: env.INTERNAL_API_TOKEN!,
-            noAuthenticationHeader: { message: errorBody(401) },
-            // Authorization ヘッダーの形式が不正なときは 400 になる
-            invalidAuthenticationHeader: { message: errorBody(400) },
-            invalidToken: { message: errorBody(401) },
-        })
-    )
+    .use(internalTokenAuth)
 
     //---------- programs ----------//
     .get(
@@ -110,10 +83,11 @@ export const internalApi = new Hono()
     )
     .get(
         "/programs/recommended",
-        validate("query", z.object({ userId: z.string().min(1).optional(), omit: idListSchema.optional() })),
+        optionalUser,
+        validate("query", z.object({ omit: idListSchema.optional() })),
         async (c) => {
-            const { userId, omit } = c.req.valid("query");
-            const result = await getRecommendedProgram({ userId, omitProgramIds: omit ?? [] });
+            const { omit } = c.req.valid("query");
+            const result = await getRecommendedProgram({ userId: c.var.user?.id, omitProgramIds: omit ?? [] });
             return c.json(result, 200);
         }
     )
@@ -168,36 +142,30 @@ export const internalApi = new Hono()
         return c.json(talent, 200);
     })
 
-    //---------- users ----------//
+    //---------- me（ログイン中のユーザー自身） ----------//
     .post(
-        "/users/sync",
+        "/me/sync",
+        requireToken,
         validate(
             "json",
-            z.object({
-                email: emailSchema,
+            z.strictObject({
                 name: z.string().nullable().optional(),
                 icon: z.string().nullable().optional(),
             })
         ),
         async (c) => {
-            const { email, name, icon } = c.req.valid("json");
-            const user = await syncUser({ email, name: name ?? null, icon: icon ?? null });
+            const { name, icon } = c.req.valid("json");
+            // email は必ずトークンから取る
+            const user = await syncUser({ email: c.var.tokenUser.email, name: name ?? null, icon: icon ?? null });
             return c.json(user, 200);
         }
     )
-    .post("/users/lookup", validate("json", z.object({ email: emailSchema })), async (c) => {
-        const user = await findUserByEmail(c.req.valid("json").email);
-        if (!user) return error(c, 404);
-        return c.json(user, 200);
-    })
-    .get("/users/:userId", validate("param", userIdParam), async (c) => {
-        const user = await getUser(c.req.valid("param").userId);
-        if (!user) return error(c, 404);
-        return c.json(user, 200);
+    .get("/me", requireUser, async (c) => {
+        return c.json(c.var.user, 200);
     })
     .patch(
-        "/users/:userId",
-        validate("param", userIdParam),
+        "/me",
+        requireUser,
         validate(
             "json",
             z
@@ -213,14 +181,14 @@ export const internalApi = new Hono()
                 .refine((value) => Object.keys(value).length > 0)
         ),
         async (c) => {
-            const user = await updateUserSettings(c.req.valid("param").userId, c.req.valid("json"));
+            const user = await updateUserSettings(c.var.user.id, c.req.valid("json"));
             if (!user) return error(c, 404);
             return c.json(user, 200);
         }
     )
-    .delete("/users/:userId", validate("param", userIdParam), async (c) => {
+    .delete("/me", requireUser, async (c) => {
         try {
-            const deleted = await deleteUser(c.req.valid("param").userId);
+            const deleted = await deleteUser(c.var.user.id);
             if (!deleted) return error(c, 404);
         } catch (err) {
             log.error("Failed to delete user:", err);
@@ -228,14 +196,14 @@ export const internalApi = new Hono()
         }
         return c.body(null, 204);
     })
-    .get("/users/:userId/favorite-talents", validate("param", userIdParam), async (c) => {
-        const talents = await listFavoriteTalents(c.req.valid("param").userId);
+    .get("/me/favorite-talents", requireUser, async (c) => {
+        const talents = await listFavoriteTalents(c.var.user.id);
         if (!talents) return error(c, 404);
         return c.json({ talents, size: talents.length }, 200);
     })
     .put(
-        "/users/:userId/favorite-talents",
-        validate("param", userIdParam),
+        "/me/favorite-talents",
+        requireUser,
         validate(
             "json",
             z.object({
@@ -246,58 +214,50 @@ export const internalApi = new Hono()
             })
         ),
         async (c) => {
-            const result = await replaceFavoriteTalents(c.req.valid("param").userId, c.req.valid("json").talentIds);
+            const result = await replaceFavoriteTalents(c.var.user.id, c.req.valid("json").talentIds);
             if (!result.ok) return error(c, result.reason === "user_not_found" ? 404 : 400);
             return c.json({ talents: result.talents, size: result.talents.length }, 200);
         }
     )
     .get(
-        "/users/:userId/favorite-talents/activity",
-        validate("param", userIdParam),
+        "/me/favorite-talents/activity",
+        requireUser,
         validate(
             "query",
             z.object({ scheduledBefore: z.iso.datetime({ offset: true }).transform((v) => new Date(v)) })
         ),
         async (c) => {
-            const talents = await listFavoriteTalentsActivity(
-                c.req.valid("param").userId,
-                c.req.valid("query").scheduledBefore
-            );
+            const talents = await listFavoriteTalentsActivity(c.var.user.id, c.req.valid("query").scheduledBefore);
             return c.json({ talents }, 200);
         }
     )
-    .get("/users/:userId/topics", validate("param", userIdParam), async (c) => {
-        const topicIds = await listUserTopicIds(c.req.valid("param").userId);
+    .get("/me/topics", requireUser, async (c) => {
+        const topicIds = await listUserTopicIds(c.var.user.id);
         if (!topicIds) return error(c, 404);
         return c.json({ topicIds }, 200);
     })
-    .put(
-        "/users/:userId/topics/:topicId",
-        validate("param", z.object({ userId: z.string().min(1), topicId: z.string().min(1) })),
-        async (c) => {
-            const { userId, topicId } = c.req.valid("param");
-            if (!(await subscribeTopic(userId, topicId))) return error(c, 404);
-            return c.body(null, 204);
-        }
-    )
+    .put("/me/topics/:topicId", requireUser, validate("param", z.object({ topicId: z.string().min(1) })), async (c) => {
+        if (!(await subscribeTopic(c.var.user.id, c.req.valid("param").topicId))) return error(c, 404);
+        return c.body(null, 204);
+    })
     .delete(
-        "/users/:userId/topics/:topicId",
-        validate("param", z.object({ userId: z.string().min(1), topicId: z.string().min(1) })),
+        "/me/topics/:topicId",
+        requireUser,
+        validate("param", z.object({ topicId: z.string().min(1) })),
         async (c) => {
-            const { userId, topicId } = c.req.valid("param");
-            if (!(await unsubscribeTopic(userId, topicId))) return error(c, 404);
+            if (!(await unsubscribeTopic(c.var.user.id, c.req.valid("param").topicId))) return error(c, 404);
             return c.body(null, 204);
         }
     )
     .put(
-        "/users/:userId/web-push-subscriptions",
-        validate("param", userIdParam),
+        "/me/web-push-subscriptions",
+        requireUser,
         validate(
             "json",
             z.object({ endpoint: z.string().min(1), p256dh: z.string().min(1), auth: z.string().min(1) })
         ),
         async (c) => {
-            const ok = await upsertWebPushSubscription(c.req.valid("param").userId, c.req.valid("json"));
+            const ok = await upsertWebPushSubscription(c.var.user.id, c.req.valid("json"));
             if (!ok) return error(c, 404);
             return c.body(null, 204);
         }

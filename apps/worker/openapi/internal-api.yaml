@@ -1,7 +1,7 @@
 openapi: "3.1.0"
 info:
     title: holoyotei worker 内部API
-    version: 0.1.0
+    version: 0.2.0
     description: |
         apps/worker が提供する内部API。apps/web などのアプリが DB（@holoyotei/db / Prisma）に
         直接アクセスする代わりに、このAPIを経由してデータを読み書きする。
@@ -9,16 +9,49 @@ info:
         第一段階では apps/web が現在行っている DB アクセスをすべて置き換えられる範囲を定義する。
 
         ## 方針
-        - 外部公開しない。worker の既存 Hono サーバーに `/internal/v1` 配下として追加する想定。
+        - 外部公開しない。worker の既存 Hono サーバーに `/internal/v1` 配下として追加する。
           リバースプロキシ等で外部から `/internal/*` に到達できないようにすること。
-        - 認証は共有シークレットの Bearer トークン（環境変数 `INTERNAL_API_TOKEN` を想定。
-          worker の既存 `API_TOKEN` は別用途のため流用しない）。
-        - エンドユーザーの認証・セッション管理は引き続き web の責務。web はセッションから得た
-          `userId` をパスに入れて呼び出す。worker は呼び出し元（web）を信頼する。
-        - 日時はすべて ISO 8601（UTC）文字列。現在 web の loader は Prisma の `Date` を返しているため、
-          移行時に web 側の型を文字列に合わせること。
+        - 日時はすべて ISO 8601（UTC）文字列。
         - 表示用のロケール処理（`name` の選択など）は web 側で行い、worker は `nameJp` / `nameEn` を両方返す。
         - レスポンスの形は web の既存 loader の戻り値に近づけ、web の変更量を抑える。
+
+        ## 認証
+        認証は2段階で行う。
+
+        | 段階 | 確かめること | 方法 |
+        |---|---|---|
+        | 呼び出し元アプリ | web などの正規アプリからの呼び出しか | `X-Internal-Token` ヘッダーの共有シークレット（`INTERNAL_API_TOKEN`）。すべてのエンドポイントで必須 |
+        | ユーザー | どのユーザーからの操作か | `Authorization: Bearer <Auth0 のアクセストークン>`。ユーザーに関わるエンドポイントで使う |
+
+        `INTERNAL_API_TOKEN` だけでは公開データしか読めない。ユーザーのデータを読み書きするには、
+        Auth0 が発行したそのユーザーのアクセストークンが必要になる。
+
+        ### アクセストークンの検証
+        worker は Auth0 のアクセストークン（RS256 で署名された JWT）を次の内容で検証する。
+
+        | 項目 | 期待する値 |
+        |---|---|
+        | 署名 | `https://{AUTH0_DOMAIN}/.well-known/jwks.json` の公開鍵で検証できる（公開鍵はキャッシュする） |
+        | `alg` | `RS256` のみ |
+        | `iss` | `https://{AUTH0_DOMAIN}/`（末尾のスラッシュを含む。カスタムドメインでログインしている場合はそのドメイン） |
+        | `aud` | Auth0 に登録した内部APIの Identifier（`AUTH0_AUDIENCE`） |
+        | `exp` | 期限切れでない |
+        | `https://holoyotei/email` | ユーザーの email。Auth0 の post-login Action で追加する |
+        | `https://holoyotei/email_verified` | `true` であること。`false` なら 403 を返す |
+
+        worker はトークンの email でユーザーを特定する（将来は Auth0 の `sub` で特定する方式に移行する予定）。
+        アクセストークンはログアウト後も期限まで使えるため、Auth0 側で有効期限を短く（1時間程度）し、
+        worker はリクエストのたびにユーザーが DB に存在するかを確かめる。
+
+        ### アクセスできる範囲
+        | 区分 | エンドポイント | ユーザーのトークン |
+        |---|---|---|
+        | 公開 | `/programs`、`/programs/{programId}`、`/programs/{programId}/status`、`/programs/live/viewers`、`/talents`、`/talents/recommended`、`/talents/{talentId}` | 不要（送られても使わない） |
+        | ログインしていれば内容が変わる | `/programs/recommended` | 任意。送られたトークンが不正なら 401 を返し、未ログイン扱いには切り替えない |
+        | 本人のみ | `/me` 以下すべて | 必須 |
+
+        パスにユーザーIDを含むエンドポイントはない。ユーザーは常にトークンから決まるため、
+        他人のリソースを指定してアクセスすることはできない。
 
         ## Program.status
         | 値 | 意味 |
@@ -31,24 +64,24 @@ info:
         | web の現行箇所 | 置き換え先 |
         |---|---|
         | `routes/_main._index/route.tsx` getLivePrograms / getScheduledPrograms / getEndedPrograms | `GET /programs` |
-        | `routes/_main._index/route.tsx` getUserSubscribedTopics | `GET /users/{userId}/topics` |
+        | `routes/_main._index/route.tsx` getUserSubscribedTopics | `GET /me/topics` |
         | `routes/api.programs.$id.ts` | `GET /programs/{programId}` |
         | `routes/api.programs.$id.status.ts` | `GET /programs/{programId}/status` |
         | `routes/api.programs.recommended.ts` | `GET /programs/recommended` |
-        | `services/getTotalLiveViewers.ts` | `GET /programs/live/viewers` |
+        | `modules/sidebar.server.ts` getTotalLiveViewers | `GET /programs/live/viewers` |
         | `routes/api.talents.ts` | `GET /talents` |
         | `routes/api.talents.$id.ts` | `GET /talents/{talentId}` |
-        | `services/getRecomendedTalents.ts` | `GET /talents/recommended` |
-        | `modules/auth.server.ts`（ログイン時の upsert） | `POST /users/sync` |
-        | `modules/refreshToken.server.ts`（email での取得） | `POST /users/lookup` |
-        | `root.tsx` / `api.users.@me.ts` loader / `_main.settings.account.tsx` / `_main.settings.notification/route.tsx` loader | `GET /users/{userId}` |
-        | `root.tsx`（locale 同期）/ `api_.locales.ts` / `api_.themes.ts` / `_main.settings.notification/route.tsx` action | `PATCH /users/{userId}` |
-        | `api.users.@me.ts` action（DELETE） | `DELETE /users/{userId}` |
-        | `api.users.@me.favorite-talents.ts` loader | `GET /users/{userId}/favorite-talents` |
-        | `api.users.@me.favorite-talents.ts` action | `PUT /users/{userId}/favorite-talents` |
-        | `services/getMyoshiTalents.ts` | `GET /users/{userId}/favorite-talents/activity` |
-        | `api.users.@me.topics.ts` | `PUT` / `DELETE /users/{userId}/topics/{topicId}` |
-        | `api.users.@me.web-push-subscription.ts` | `PUT /users/{userId}/web-push-subscriptions` |
+        | `modules/sidebar.server.ts` getRecommendedTalents | `GET /talents/recommended` |
+        | `modules/auth.server.ts`（ログイン時の作成・更新） | `POST /me/sync` |
+        | `modules/refreshToken.server.ts`（セッション復元時のユーザー取得） | `GET /me`（更新したアクセストークンで呼ぶ） |
+        | `root.tsx` / `api.users.@me.ts` loader / `_main.settings.account.tsx` / `_main.settings.notification/route.tsx` loader | `GET /me` |
+        | `root.tsx`（locale 保存）/ `api_.locales.ts` / `api_.themes.ts` / `_main.settings.notification/route.tsx` action | `PATCH /me` |
+        | `api.users.@me.ts` action（DELETE） | `DELETE /me` |
+        | `api.users.@me.favorite-talents.ts` loader | `GET /me/favorite-talents` |
+        | `api.users.@me.favorite-talents.ts` action | `PUT /me/favorite-talents` |
+        | `modules/sidebar.server.ts` getMyoshiTalents | `GET /me/favorite-talents/activity` |
+        | `api.users.@me.topics.ts` | `PUT` / `DELETE /me/topics/{topicId}` |
+        | `api.users.@me.web-push-subscription.ts` | `PUT /me/web-push-subscriptions` |
 
 servers:
     - url: http://localhost:3000/internal/v1
@@ -62,8 +95,8 @@ tags:
       description: 番組（配信）
     - name: talents
       description: タレント
-    - name: users
-      description: ユーザーと、そのお気に入り・通知設定
+    - name: me
+      description: ログイン中のユーザー自身と、そのお気に入り・通知設定
 
 paths:
     /programs:
@@ -181,19 +214,21 @@ paths:
             description: |
                 埋め込み可能（`isEmbeddable = true`）で、`omit` に含まれない番組から次の順で選ぶ。
 
-                1. `userId` があれば、お気に入りタレントを `order` 順に見て、
+                1. ユーザーのトークンがあれば、そのユーザーのお気に入りタレントを `order` 順に見て、
                    そのタレントの配信中の番組 → そのタレントが出演している配信中のコラボ番組、の順で最初に見つかったもの
                    （この場合 `isFavorite = true`）
                 2. 配信中で同接数が分かっている番組のうち、同接数が最も多いもの
                 3. 配信予定または配信中の番組のうち、開始予定が最も早いもの（同順位は `id` 昇順）
 
                 該当がなければ `program` は `null`。
+
+                ユーザーのトークンは任意。送られた場合は検証し、不正なら 401 を返す（未ログイン扱いには切り替えない）。
+                email が確認済みでなければ 403 を返す。トークンは正しいがユーザーが DB にいなければ、お気に入りなしとして扱う。
+            security:
+                - internalToken: []
+                - internalToken: []
+                  userToken: []
             parameters:
-                - name: userId
-                  in: query
-                  description: ログイン中ならそのユーザーID。
-                  schema:
-                      type: string
                 - name: omit
                   in: query
                   description: 除外する番組IDのカンマ区切り。
@@ -221,6 +256,8 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
 
     /programs/live/viewers:
         get:
@@ -340,23 +377,28 @@ paths:
                 "404":
                     $ref: "#/components/responses/NotFound"
 
-    /users/sync:
+    /me/sync:
         post:
-            tags: [users]
-            operationId: syncUser
-            summary: ログイン時に Auth0 のプロフィールでユーザーを作成または更新する
-            description: email で検索し、あれば `name` と `icon` を更新、なければ作成する。
+            tags: [me]
+            operationId: syncMe
+            summary: ログイン時にユーザーを作成または更新する
+            description: |
+                アクセストークンの email でユーザーを探し、あれば `name` と `icon` を更新、なければ作成する。
+                email は必ずトークンから取り、リクエスト本文では受け取らない。
+                `name` と `icon` は web が Auth0 の `/userinfo` から取得した値を送る。
+
+                `/me` 以下で唯一、DB にユーザーがいなくても呼べるエンドポイント。
+            security:
+                - internalToken: []
+                  userToken: []
             requestBody:
                 required: true
                 content:
                     application/json:
                         schema:
                             type: object
-                            required: [email]
+                            additionalProperties: false
                             properties:
-                                email:
-                                    type: string
-                                    format: email
                                 name:
                                     type: [string, "null"]
                                 icon:
@@ -373,47 +415,17 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
 
-    /users/lookup:
-        post:
-            tags: [users]
-            operationId: lookupUserByEmail
-            summary: email でユーザーを取得する
-            description: |
-                リフレッシュトークンでセッションを復元するときに使う。
-                worker のアクセスログは URL を記録するため、email をクエリ文字列に載せないよう POST にしている。
-            requestBody:
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            type: object
-                            required: [email]
-                            properties:
-                                email:
-                                    type: string
-                                    format: email
-            responses:
-                "200":
-                    description: ユーザー
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/User"
-                "400":
-                    $ref: "#/components/responses/BadRequest"
-                "401":
-                    $ref: "#/components/responses/Unauthorized"
-                "404":
-                    $ref: "#/components/responses/NotFound"
-
-    /users/{userId}:
-        parameters:
-            - $ref: "#/components/parameters/UserId"
+    /me:
         get:
-            tags: [users]
-            operationId: getUser
-            summary: ユーザーを取得する
+            tags: [me]
+            operationId: getMe
+            summary: ログイン中のユーザーを取得する
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "200":
                     description: ユーザー
@@ -423,15 +435,20 @@ paths:
                                 $ref: "#/components/schemas/User"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
         patch:
-            tags: [users]
-            operationId: updateUser
-            summary: ユーザーの設定を更新する
+            tags: [me]
+            operationId: updateMe
+            summary: ログイン中のユーザーの設定を更新する
             description: |
                 送ったプロパティだけを更新する。言語・テーマ・通知設定の変更で使う。
                 少なくとも1つのプロパティが必要。
+            security:
+                - internalToken: []
+                  userToken: []
             requestBody:
                 required: true
                 content:
@@ -449,12 +466,14 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
         delete:
-            tags: [users]
-            operationId: deleteUser
-            summary: ユーザーを削除する
+            tags: [me]
+            operationId: deleteMe
+            summary: ログイン中のユーザーを削除する（退会）
             description: |
                 Auth0 と DB の両方からユーザーを削除する。
                 1. Auth0 Management API で email が一致するユーザーを探し、あれば削除する
@@ -463,24 +482,31 @@ paths:
 
                 Auth0 の削除に失敗した場合は DB を消さずに 500 を返す。
                 web はこのAPIが成功したらセッションを破棄する。
+                削除後は同じアクセストークンで `/me` を呼んでも 404 になる。
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "204":
                     description: 削除した
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
                 "500":
                     $ref: "#/components/responses/InternalServerError"
 
-    /users/{userId}/favorite-talents:
-        parameters:
-            - $ref: "#/components/parameters/UserId"
+    /me/favorite-talents:
         get:
-            tags: [users]
-            operationId: listFavoriteTalents
+            tags: [me]
+            operationId: listMyFavoriteTalents
             summary: お気に入りタレントを取得する
             description: お気に入り登録の `order` 昇順で返す。
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "200":
                     description: お気に入りタレント
@@ -490,11 +516,13 @@ paths:
                                 $ref: "#/components/schemas/TalentSummaryList"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
         put:
-            tags: [users]
-            operationId: replaceFavoriteTalents
+            tags: [me]
+            operationId: replaceMyFavoriteTalents
             summary: お気に入りタレントを置き換える
             description: |
                 既存のお気に入りをすべて消し、`talentIds` の並び順を `order` として登録し直す。
@@ -502,6 +530,9 @@ paths:
                 番組の通知トピックの購読はそのまま残す。
                 すべて1つのトランザクションで行う。
                 存在しないタレントIDが含まれていれば何も変更せず 400 を返す。
+            security:
+                - internalToken: []
+                  userToken: []
             requestBody:
                 required: true
                 content:
@@ -529,21 +560,24 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
 
-    /users/{userId}/favorite-talents/activity:
+    /me/favorite-talents/activity:
         get:
-            tags: [users]
-            operationId: listFavoriteTalentsActivity
+            tags: [me]
+            operationId: listMyFavoriteTalentsActivity
             summary: サイドバー用に、お気に入りタレントと直近の配信を取得する
             description: |
                 お気に入りの `order` 昇順で、各タレントについて次を返す。
                 - 終了していない担当番組のうち `scheduledBefore` より前に始まる最も早いもの
                 - 終了していないコラボ出演番組のうち同条件で最も早いもの
-                ユーザーが存在しなければ空配列を返す。
+            security:
+                - internalToken: []
+                  userToken: []
             parameters:
-                - $ref: "#/components/parameters/UserId"
                 - name: scheduledBefore
                   in: query
                   required: true
@@ -568,18 +602,22 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/UserNotFound"
 
-    /users/{userId}/topics:
+    /me/topics:
         get:
-            tags: [users]
-            operationId: listUserTopics
-            summary: ユーザーが購読している通知トピックのIDを取得する
+            tags: [me]
+            operationId: listMyTopics
+            summary: 購読している通知トピックのIDを取得する
             description: |
                 web は配信予定の番組の `topicId` と照合し、通知ボタンの状態を決める。
-                （現行コードは配信予定番組の topicId で絞って問い合わせているが、
-                ユーザーの購読数は少ないため全件を返して web 側で照合する。）
-            parameters:
-                - $ref: "#/components/parameters/UserId"
+                ユーザーの購読数は少ないため全件を返して web 側で照合する。
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "200":
                     description: 購読中のトピックID
@@ -595,12 +633,13 @@ paths:
                                             type: string
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
 
-    /users/{userId}/topics/{topicId}:
+    /me/topics/{topicId}:
         parameters:
-            - $ref: "#/components/parameters/UserId"
             - name: topicId
               in: path
               required: true
@@ -608,15 +647,20 @@ paths:
               schema:
                   type: string
         put:
-            tags: [users]
-            operationId: subscribeTopic
+            tags: [me]
+            operationId: subscribeMyTopic
             summary: 通知トピックを購読する
             description: 既に購読済みでも成功として扱う。
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "204":
                     description: 購読した
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
                     description: ユーザーまたはトピックが存在しない
                     content:
@@ -624,27 +668,33 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Error"
         delete:
-            tags: [users]
-            operationId: unsubscribeTopic
+            tags: [me]
+            operationId: unsubscribeMyTopic
             summary: 通知トピックの購読をやめる
             description: 購読していなくても成功として扱う。
+            security:
+                - internalToken: []
+                  userToken: []
             responses:
                 "204":
                     description: 購読をやめた
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
 
-    /users/{userId}/web-push-subscriptions:
+    /me/web-push-subscriptions:
         put:
-            tags: [users]
-            operationId: upsertWebPushSubscription
+            tags: [me]
+            operationId: upsertMyWebPushSubscription
             summary: Web Push の購読情報を登録する
             description: |
-                `endpoint` で検索し、あれば上書き（`userId` も付け替える）、なければ作成する。
-            parameters:
-                - $ref: "#/components/parameters/UserId"
+                `endpoint` で検索し、あれば上書き（ログイン中のユーザーに付け替える）、なければ作成する。
+            security:
+                - internalToken: []
+                  userToken: []
             requestBody:
                 required: true
                 content:
@@ -666,15 +716,25 @@ paths:
                     $ref: "#/components/responses/BadRequest"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "404":
-                    $ref: "#/components/responses/NotFound"
+                    $ref: "#/components/responses/UserNotFound"
 
 components:
     securitySchemes:
         internalToken:
+            type: apiKey
+            in: header
+            name: X-Internal-Token
+            description: 呼び出し元アプリの認証。worker と web で共有する `INTERNAL_API_TOKEN`。
+        userToken:
             type: http
             scheme: bearer
-            description: worker と web で共有する `INTERNAL_API_TOKEN`。
+            bearerFormat: JWT
+            description: |
+                ユーザーの認証。Auth0 が発行したアクセストークン（`aud` = 内部APIの Identifier）。
+                検証内容は冒頭の「アクセストークンの検証」を参照。
 
     parameters:
         ProgramId:
@@ -691,13 +751,6 @@ components:
             schema:
                 type: integer
                 minimum: 1
-        UserId:
-            name: userId
-            in: path
-            required: true
-            description: User の `id`（cuid）。
-            schema:
-                type: string
 
     responses:
         BadRequest:
@@ -710,7 +763,11 @@ components:
                         status: error
                         message: Bad Request
         Unauthorized:
-            description: 内部APIトークンがない、または一致しない
+            description: |
+                次のいずれか。
+                - `X-Internal-Token` がない、または一致しない
+                - ユーザーのトークンが必要なのに送られていない
+                - ユーザーのトークンが不正（署名・`iss`・`aud`・期限のいずれかが合わない、email のクレームがない）
             content:
                 application/json:
                     schema:
@@ -718,8 +775,26 @@ components:
                     example:
                         status: error
                         message: Unauthorized
+        Forbidden:
+            description: トークンは正しいが、email が確認済みでない（`https://holoyotei/email_verified` が true でない）
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Forbidden
         NotFound:
             description: 対象が存在しない
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Not Found
+        UserNotFound:
+            description: トークンは正しいが、対応するユーザーが DB にいない（未登録、または退会済み）。`POST /me/sync` で作成する
             content:
                 application/json:
                     schema:

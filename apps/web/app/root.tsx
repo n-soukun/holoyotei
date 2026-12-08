@@ -22,7 +22,7 @@ import { Toaster } from "./components/ui/sonner";
 import styles from "./styles/tailwind.css?url";
 import sonnerStyles from "sonner/dist/styles.css?url";
 
-import { internalApi } from "./lib/internalApi.server";
+import { internalApiAs } from "./lib/internalApi.server";
 import LogoBlack from "./assets/holoyotei_alpha_black.png";
 import { useServiceWorker } from "./hooks/useServiceWorker";
 import { userAtom } from "./atoms/user.atom";
@@ -30,7 +30,7 @@ import { themeSessionResolver } from "./modules/theme.server";
 
 import type { User } from "./types/internalApi";
 import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18next";
-import { restoreSession } from "./modules/refreshToken.server";
+import { getAuth } from "./modules/accessToken.server";
 import { HoloTVProvider } from "./hooks/useHoloTV";
 import { NonceProvider } from "./hooks/useNonce";
 
@@ -60,19 +60,20 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     let theme = getTheme();
     let locale = getLocale(context);
 
-    // セッション情報を取得・更新
-    const { session, headers } = await restoreSession(request);
+    // ログイン状態を取得（必要ならアクセストークンを更新）
+    const { accessToken, headers } = await getAuth(request);
 
     // ユーザー情報を取得して読み込み
     let user: User | null = null;
-    if (session?.has("user")) {
-        const res = await internalApi.users[":userId"].$get({ param: { userId: session.get("user")!.id } });
+    if (accessToken) {
+        const api = internalApiAs(accessToken);
+        const res = await api.me.$get();
         user = res.ok ? await res.json() : null;
 
         if (user) {
             if (user.locale === null) {
                 // 言語設定が未保存なら、いま使っている言語を保存する
-                await internalApi.users[":userId"].$patch({ param: { userId: user.id }, json: { locale } });
+                await api.me.$patch({ json: { locale } });
             }
             locale = user.locale ?? locale;
             theme = user.theme === Theme.DARK ? Theme.DARK : user.theme === Theme.LIGHT ? Theme.LIGHT : theme;

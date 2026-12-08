@@ -1,46 +1,33 @@
 import { z } from "zod";
-import { internalApi, toErrorResponse } from "../lib/internalApi.server";
-import { sessionStorage } from "../modules/sessions.server";
+import { data } from "react-router";
+import { internalApiAs, toErrorResponse } from "../lib/internalApi.server";
+import { requireAuth } from "../modules/accessToken.server";
 
 import type { Route } from "./+types/api.users.@me.favorite-talents";
 import { getErrorResponse } from "~/utils/errorResponses";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
+    const { accessToken, headers } = await requireAuth(request);
 
-    if (!session.has("user")) {
-        throw getErrorResponse(401);
-    }
-
-    const userId = session.get("user")!.id;
-
-    const res = await internalApi.users[":userId"]["favorite-talents"].$get({ param: { userId } });
+    const res = await internalApiAs(accessToken).me["favorite-talents"].$get();
     if (!res.ok) {
         throw toErrorResponse(res);
     }
 
-    return await res.json();
+    return data(await res.json(), { headers });
 }
 
-export type LoaderData = Awaited<ReturnType<typeof loader>>;
+export type LoaderData = Route.ComponentProps["loaderData"];
 
 export async function action({ request }: Route.ActionArgs) {
     if (request.method !== "POST") {
         throw getErrorResponse(405);
     }
 
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
+    const { accessToken, headers } = await requireAuth(request);
 
-    if (!session.has("user")) {
-        throw getErrorResponse(401);
-    }
-
-    const userId = session.get("user")!.id;
-
-    const data = await request.json();
-    const result = z.object({ talentId: z.string() }).safeParse(data);
+    const body = await request.json();
+    const result = z.object({ talentId: z.string() }).safeParse(body);
     if (!result.success) {
         console.error(result.error);
         throw getErrorResponse(400);
@@ -55,13 +42,10 @@ export async function action({ request }: Route.ActionArgs) {
         throw getErrorResponse(400);
     }
 
-    const res = await internalApi.users[":userId"]["favorite-talents"].$put({
-        param: { userId },
-        json: { talentIds },
-    });
+    const res = await internalApiAs(accessToken).me["favorite-talents"].$put({ json: { talentIds } });
     if (!res.ok) {
         throw toErrorResponse(res);
     }
 
-    return await res.json();
+    return data(await res.json(), { headers });
 }

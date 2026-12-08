@@ -1,5 +1,50 @@
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import env from "../env.js";
 import { keyv } from "./keyv.js";
+
+//==================== アクセストークンの検証 ====================//
+
+/** Auth0 の post-login Action でアクセストークンに追加している独自クレームの接頭辞 */
+const CLAIM_NAMESPACE = "https://holoyotei/";
+
+const issuer = `https://${env.AUTH0_DOMAIN}/`;
+// 公開鍵は jose がキャッシュし、未知の鍵 ID が来たときだけ取り直す
+const jwks = createRemoteJWKSet(new URL(".well-known/jwks.json", issuer));
+
+/** 検証済みのアクセストークンから取り出したユーザー情報 */
+export type AccessTokenUser = {
+    sub: string;
+    email: string;
+    emailVerified: boolean;
+};
+
+/**
+ * Auth0 のアクセストークンを検証する（署名・alg・iss・aud・exp）。
+ * トークンが不正なら null を返す。公開鍵の取得失敗など、トークン以外の原因の失敗は例外を投げる。
+ */
+export async function verifyAccessToken(token: string): Promise<AccessTokenUser | null> {
+    try {
+        const { payload } = await jwtVerify(token, jwks, {
+            issuer,
+            audience: env.AUTH0_AUDIENCE!,
+            algorithms: ["RS256"],
+        });
+
+        const email = payload[`${CLAIM_NAMESPACE}email`];
+        const emailVerified = payload[`${CLAIM_NAMESPACE}email_verified`];
+        if (typeof payload.sub !== "string" || typeof email !== "string" || email === "") {
+            return null;
+        }
+        return { sub: payload.sub, email, emailVerified: emailVerified === true };
+    } catch (error) {
+        // 公開鍵の取得がタイムアウトしたのはトークンのせいではない
+        if (error instanceof errors.JWKSTimeout) throw error;
+        if (error instanceof errors.JOSEError) return null;
+        throw error;
+    }
+}
+
+//==================== Management API ====================//
 
 const MANAGEMENT_TOKEN_CACHE_KEY = "auth0_management_token";
 

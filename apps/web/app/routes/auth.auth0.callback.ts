@@ -14,7 +14,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
             const session = await sessionStorage.getSession(request.headers.get("Cookie"));
 
             // セッションにユーザー情報とトークンを保存
-            session.set("user", profile);
+            session.set("user", { id: profile.id, email: profile.email });
             session.set("accessToken", accessToken);
             session.set("provider", provider);
 

@@ -22,10 +22,6 @@ export async function findUserByEmail(email: string): Promise<User | null> {
     return prisma.user.findUnique({ where: { email } });
 }
 
-export async function getUser(userId: string): Promise<User | null> {
-    return prisma.user.findUnique({ where: { id: userId } });
-}
-
 /** 言語・テーマ・通知設定のうち変更できる項目 */
 export type UserSettingsUpdate = Partial<
     Pick<

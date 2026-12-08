@@ -1,12 +1,12 @@
-import { sessionStorage } from "~/modules/sessions.server";
+import { requireAuthOrRedirect } from "~/modules/accessToken.server";
 
 import type { Route } from "./+types/_main.settings.account";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
-import { Form, redirect, useFetcher, useNavigate } from "react-router";
+import { data, Form, redirect, useFetcher, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { SettingHeader } from "~/components/SettingHeader";
-import { internalApi } from "~/lib/internalApi.server";
+import { internalApiAs } from "~/lib/internalApi.server";
 import { getErrorResponse } from "~/utils/errorResponses";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -26,21 +26,14 @@ export const meta = ({ loaderData }: Route.MetaArgs) => {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
-
-    if (!session.has("user")) {
-        throw redirect("/login");
-    }
+    const { accessToken, session, headers } = await requireAuthOrRedirect(request);
 
     let provider = "unknown";
     if (session.has("provider")) {
         provider = session.get("provider");
     }
 
-    const userId = session.get("user")!.id;
-
-    const res = await internalApi.users[":userId"].$get({ param: { userId } });
+    const res = await internalApiAs(accessToken).me.$get();
     if (!res.ok) {
         throw getErrorResponse(500);
     }
@@ -48,11 +41,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const title = "アカウント設定 | ホロよてい";
 
-    return {
-        title,
-        user,
-        provider,
-    };
+    return data(
+        {
+            title,
+            user,
+            provider,
+        },
+        { headers }
+    );
 }
 
 export default function AcountSetting({ loaderData }: Route.ComponentProps) {

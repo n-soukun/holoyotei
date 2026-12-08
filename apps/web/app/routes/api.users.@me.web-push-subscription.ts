@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { sessionStorage } from "../modules/sessions.server";
+import { data } from "react-router";
+import { requireAuth } from "../modules/accessToken.server";
 import { getErrorResponse } from "../utils/errorResponses";
-import { internalApi, toErrorResponse } from "../lib/internalApi.server";
+import { internalApiAs, toErrorResponse } from "../lib/internalApi.server";
 
 import type { Route } from "./+types/api.users.@me.web-push-subscription";
 
@@ -14,14 +15,7 @@ const setSubscriptionRequestScheme = z.object({
 export type ActionData = { message: string; status: "success" | "error" };
 
 export async function action({ request }: Route.ActionArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
-
-    if (!session.has("user")) {
-        throw getErrorResponse(401);
-    }
-
-    const userId = session.get("user")!.id;
+    const { accessToken, headers } = await requireAuth(request);
 
     switch (request.method) {
         case "POST": {
@@ -36,18 +30,12 @@ export async function action({ request }: Route.ActionArgs) {
                 throw getErrorResponse(400);
             }
 
-            const res = await internalApi.users[":userId"]["web-push-subscriptions"].$put({
-                param: { userId },
-                json: result.data,
-            });
+            const res = await internalApiAs(accessToken).me["web-push-subscriptions"].$put({ json: result.data });
             if (!res.ok) {
                 throw toErrorResponse(res);
             }
 
-            return {
-                message: "OK",
-                status: "success",
-            } satisfies ActionData;
+            return data({ message: "OK", status: "success" } satisfies ActionData, { headers });
         }
         default:
             throw getErrorResponse(405);

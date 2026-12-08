@@ -32,6 +32,10 @@ const TWITCH_EVENTSUB_SECRET = process.env.TWITCH_EVENTSUB_SECRET;
 // 内部API（apps/web などから呼ばれる）
 const INTERNAL_API_TOKEN = process.env.INTERNAL_API_TOKEN;
 
+// Auth0（内部APIのアクセストークン検証）
+const AUTH0_DOMAIN = process.env.AUTH0_DOMAIN;
+const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
+
 // Auth0 Management API（ユーザー削除に使う）
 const AUTH0_CLIENT_ID = process.env.AUTH0_CLIENT_ID;
 const AUTH0_CLIENT_SECRET = process.env.AUTH0_CLIENT_SECRET;
@@ -88,6 +92,12 @@ if (!TWICAS_WEBHOOK_SIGNAITURE) {
 if (!INTERNAL_API_TOKEN) {
     throw new Error("INTERNAL_API_TOKEN is not set");
 }
+if (!AUTH0_DOMAIN) {
+    throw new Error("AUTH0_DOMAIN is not set");
+}
+if (!AUTH0_AUDIENCE) {
+    throw new Error("AUTH0_AUDIENCE is not set");
+}
 if (!AUTH0_CLIENT_ID) {
     throw new Error("AUTH0_CLIENT_ID is not set");
 }
@@ -117,6 +127,8 @@ export default {
     TWICAS_CLIENT_SECRET,
     TWICAS_WEBHOOK_SIGNAITURE,
     INTERNAL_API_TOKEN,
+    AUTH0_DOMAIN,
+    AUTH0_AUDIENCE,
     AUTH0_CLIENT_ID,
     AUTH0_CLIENT_SECRET,
     AUTH0_MANAGEMENT_API,

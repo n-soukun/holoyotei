@@ -2,7 +2,7 @@ import { Authenticator } from "remix-auth";
 import { Auth0Strategy } from "remix-auth-auth0";
 import type { User } from "~/types/internalApi";
 import { env } from "../config/env";
-import { internalApi } from "../lib/internalApi.server";
+import { internalApiAs } from "../lib/internalApi.server";
 
 interface Auth0ReturnData {
     accessToken: string;
@@ -18,6 +18,8 @@ const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
         clientId: env.AUTH0_CLIENT_ID,
         clientSecret: env.AUTH0_CLIENT_SECRET,
         scopes: ["openid", "profile", "email", "offline_access"],
+        // 内部API向けのアクセストークン（JWT）を受け取る
+        audience: env.AUTH0_AUDIENCE,
     },
     async ({ tokens }) => {
         // Auth0からのユーザープロフィールを取得
@@ -41,9 +43,9 @@ const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
             throw new Error("Email not found in Auth0 profile");
         }
 
-        // ユーザー情報をデータベースに保存または更新
-        const res = await internalApi.users.sync.$post({
-            json: { email: profile.email, name: profile.name ?? null, icon: profile.picture ?? null },
+        // ユーザー情報をデータベースに保存または更新（email は worker がトークンから取る）
+        const res = await internalApiAs(tokens.accessToken()).me.sync.$post({
+            json: { name: profile.name ?? null, icon: profile.picture ?? null },
         });
         if (!res.ok) {
             throw new Error(`Failed to sync user: ${res.status}`);

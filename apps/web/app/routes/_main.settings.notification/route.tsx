@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import type { User } from "~/types/internalApi";
-import { redirect } from "react-router";
+import { data } from "react-router";
 
-import { sessionStorage } from "../../modules/sessions.server";
+import { requireAuth, requireAuthOrRedirect } from "../../modules/accessToken.server";
 import { NotificationSettingForm } from "./form";
 import { getErrorResponse } from "../../utils/errorResponses";
-import { internalApi } from "../../lib/internalApi.server";
+import { internalApiAs } from "../../lib/internalApi.server";
 
 import type { Route } from "./+types/route";
 import { getInstance } from "~/middlewares/i18next";
@@ -26,16 +26,9 @@ export const meta = ({ loaderData }: Route.MetaArgs) => {
 };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
+    const { accessToken, headers } = await requireAuthOrRedirect(request);
 
-    if (!session.has("user")) {
-        throw redirect("/login");
-    }
-
-    const userId = session.get("user")!.id;
-
-    const res = await internalApi.users[":userId"].$get({ param: { userId } });
+    const res = await internalApiAs(accessToken).me.$get();
     if (!res.ok) {
         throw getErrorResponse(500);
     }
@@ -46,11 +39,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     const title = t("settings.notification.title");
     const description = t("description");
 
-    return {
-        user: user,
-        title,
-        description,
-    };
+    return data(
+        {
+            user: user,
+            title,
+            description,
+        },
+        { headers }
+    );
 }
 
 export type LoaderData = {
@@ -60,19 +56,11 @@ export type LoaderData = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
-
-    if (!session.has("user")) {
-        throw getErrorResponse(401);
-    }
-
-    const userId = session.get("user")!.id;
+    const { accessToken, headers } = await requireAuth(request);
 
     const formData = await request.formData();
 
-    const res = await internalApi.users[":userId"].$patch({
-        param: { userId },
+    const res = await internalApiAs(accessToken).me.$patch({
         json: {
             notificationGerira: formData.get("notification_gerira") === "true",
             notificationGeriraMode: formData.get("notification_gerira_mode") === "myoshi" ? "myoshi" : "all",
@@ -84,10 +72,13 @@ export async function action({ request }: Route.ActionArgs) {
         throw getErrorResponse(500);
     }
 
-    return {
-        message: "OK",
-        status: "success",
-    };
+    return data(
+        {
+            message: "OK",
+            status: "success",
+        },
+        { headers }
+    );
 }
 
 export default function Settings({ loaderData }: Route.ComponentProps) {
