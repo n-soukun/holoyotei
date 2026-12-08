@@ -59,7 +59,7 @@ export default defineConfig({
         noExternal: ["react-i18next", "i18next", "remix-i18next"],
     },
     optimizeDeps: {
-        exclude: ["@prisma/client", "cookie-signature"],
+        exclude: ["cookie-signature"],
     },
     server: {
         port: 8787, // 変更したいポート番号

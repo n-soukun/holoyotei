@@ -16,7 +16,7 @@ import { FaTrash } from "react-icons/fa";
 
 import { LoaderData as MyFavoriteLoaderData } from "../routes/api.users.@me.favorite-talents";
 import { LoaderData as TalentLoaderData } from "../routes/api.talents.$id";
-import { Talent } from "@holoyotei/db";
+import type { TalentSummary } from "~/types/internalApi";
 import { SortableList } from "./SortableList";
 import { Button } from "./ui/button";
 import { AddTalentPopover } from "./AddTalentPopover";
@@ -112,7 +112,7 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
     const handleFavoriteTalentsChange = (items: { id: string; component: React.ReactNode }[]) => {
         const newFavoriteTalents = items
             .map((item) => favoriteTalents.find((t) => t.id.toString() === item.id))
-            .filter((t): t is Talent => t !== undefined);
+            .filter((t): t is TalentSummary => t !== undefined);
         setFavoriteTalents(newFavoriteTalents);
     };
 

@@ -1,8 +1,8 @@
 import { Authenticator } from "remix-auth";
 import { Auth0Strategy } from "remix-auth-auth0";
-import { User } from "@holoyotei/db";
+import type { User } from "~/types/internalApi";
 import { env } from "../config/env";
-import { prisma } from "../lib/prisma";
+import { internalApi } from "../lib/internalApi.server";
 
 interface Auth0ReturnData {
     accessToken: string;
@@ -42,18 +42,13 @@ const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
         }
 
         // ユーザー情報をデータベースに保存または更新
-        let user = await prisma.user.upsert({
-            where: { email: profile.email },
-            update: {
-                name: profile.name,
-                icon: profile.picture,
-            },
-            create: {
-                email: profile.email,
-                name: profile.name,
-                icon: profile.picture,
-            },
+        const res = await internalApi.users.sync.$post({
+            json: { email: profile.email, name: profile.name ?? null, icon: profile.picture ?? null },
         });
+        if (!res.ok) {
+            throw new Error(`Failed to sync user: ${res.status}`);
+        }
+        const user = await res.json();
         return { accessToken: tokens.accessToken(), refreshToken: tokens.refreshToken(), provider, profile: user };
     }
 );

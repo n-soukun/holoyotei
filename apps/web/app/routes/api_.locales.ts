@@ -4,9 +4,7 @@ import { z } from "zod";
 
 import { sessionStorage } from "../modules/sessions.server";
 import { resources } from "../config/i18n";
-import { User } from "@holoyotei/db";
-import { env } from "../config/env";
-import { prisma } from "../lib/prisma";
+import { internalApi } from "../lib/internalApi.server";
 
 import type { Route } from "./+types/api_.locales";
 import { localeCookie } from "~/middlewares/i18next";
@@ -68,14 +66,14 @@ export const action = async ({ request }: Route.ActionArgs) => {
         });
     }
 
-    let user: User | null = null;
     if (session.has("user")) {
         const userId = session.get("user")!.id;
-        user = await prisma.user.update({
-            where: { id: userId },
-            data: { locale: lng },
-        });
-        session.set("user", user);
+        const res = await internalApi.users[":userId"].$patch({ param: { userId }, json: { locale: lng } });
+        if (res.ok) {
+            session.set("user", await res.json());
+        } else {
+            console.error("Failed to update user locale:", res.status);
+        }
     }
 
     const serializedCookie = await localeCookie.serialize(lng);

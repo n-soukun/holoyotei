@@ -4,6 +4,12 @@
     "description": "",
     "main": "index.js",
     "type": "module",
+    "exports": {
+        "./internal-api": {
+            "types": "./src/internal/client.ts",
+            "default": "./src/internal/client.ts"
+        }
+    },
     "scripts": {
         "start": "node --enable-source-maps ./dist/index.js",
         "dev": "tsx watch src/index.ts",
@@ -22,6 +28,7 @@
         "@holoyotei/pubsubhubbub": "workspace:*",
         "@holoyotei/twitch": "workspace:*",
         "@hono/node-server": "^1.19.14",
+        "@hono/zod-validator": "^0.9.1",
         "@keyv/redis": "^5.1.2",
         "axios": "^1.8.4",
         "bullmq": "^5.45.1",

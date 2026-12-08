@@ -1,27 +1,13 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Program, Talent } from "@holoyotei/db";
+import type { ProgramForPlayer } from "~/types/internalApi";
 
 import { LoaderData as ProgramsItemLoaderData } from "~/routes/api.programs.$id";
 import { LoaderData as ProgramsStatusLoaderData } from "~/routes/api.programs.$id.status";
 import { LoaderData as RecomendProgramLoaderData } from "~/routes/api.programs.recommended";
 import { useRevalidator } from "react-router";
 
-type ProgramPickKeys =
-    | "id"
-    | "videoId"
-    | "title"
-    | "status"
-    | "url"
-    | "scheduledStartTime"
-    | "topicId"
-    | "platform"
-    | "isEmbeddable";
-type TalentPickKeys = "id" | "nameJp" | "nameEn" | "icon" | "youtubeChannelUrl";
-
-export type ProgramWithTalent = Pick<Program, ProgramPickKeys> & {
-    talent?: Pick<Talent, TalentPickKeys> | null;
-};
+export type ProgramWithTalent = ProgramForPlayer;
 
 export interface HoloTvState {
     program: ProgramWithTalent | null;

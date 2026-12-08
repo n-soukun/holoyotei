@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import type { User } from "@holoyotei/db";
+import type { User } from "~/types/internalApi";
 import { redirect } from "react-router";
 
 import { sessionStorage } from "../../modules/sessions.server";
 import { NotificationSettingForm } from "./form";
 import { getErrorResponse } from "../../utils/errorResponses";
-import { prisma } from "../../lib/prisma";
+import { internalApi } from "../../lib/internalApi.server";
 
 import type { Route } from "./+types/route";
 import { getInstance } from "~/middlewares/i18next";
@@ -35,11 +35,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
     const userId = session.get("user")!.id;
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-
-    if (!user) {
-        return getErrorResponse(500);
+    const res = await internalApi.users[":userId"].$get({ param: { userId } });
+    if (!res.ok) {
+        throw getErrorResponse(500);
     }
+    const user = await res.json();
 
     // meta情報
     let { t } = getInstance(context);
@@ -71,15 +71,18 @@ export async function action({ request }: Route.ActionArgs) {
 
     const formData = await request.formData();
 
-    await prisma.user.update({
-        where: { id: userId },
-        data: {
+    const res = await internalApi.users[":userId"].$patch({
+        param: { userId },
+        json: {
             notificationGerira: formData.get("notification_gerira") === "true",
-            notificationGeriraMode: formData.get("notification_gerira_mode")?.toString() ?? "all",
+            notificationGeriraMode: formData.get("notification_gerira_mode") === "myoshi" ? "myoshi" : "all",
             notificationMyoshiStartProgram: formData.get("notification_myoshi_start") === "true",
             notificationMyoshiCreateProgram: formData.get("notification_myoshi_create") === "true",
         },
     });
+    if (!res.ok) {
+        throw getErrorResponse(500);
+    }
 
     return {
         message: "OK",

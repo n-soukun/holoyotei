@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "../lib/prisma";
+import { internalApi, toErrorResponse } from "../lib/internalApi.server";
 import { sessionStorage } from "../modules/sessions.server";
 import { getErrorResponse } from "../utils/errorResponses";
 
@@ -34,32 +34,17 @@ export async function action({ request }: Route.ActionArgs) {
                 throw getErrorResponse(400);
             }
 
-            if (result.data.mode === "subscribe") {
-                await prisma.user.update({
-                    where: { id: userId },
-                    data: {
-                        topics: {
-                            connect: { id: result.data.topicId },
-                        },
-                    },
-                });
-            } else if (result.data.mode === "unsubscribe") {
-                await prisma.user.update({
-                    where: { id: userId },
-                    data: {
-                        topics: {
-                            disconnect: { id: result.data.topicId },
-                        },
-                    },
-                });
-            } else {
-                throw getErrorResponse(400);
+            const topic = internalApi.users[":userId"].topics[":topicId"];
+            const param = { userId, topicId: result.data.topicId };
+            const res = result.data.mode === "subscribe" ? await topic.$put({ param }) : await topic.$delete({ param });
+            if (!res.ok) {
+                throw toErrorResponse(res);
             }
 
             return {
                 message: "OK",
                 status: "success",
-            };
+            } satisfies ActionData;
         }
         default:
             throw getErrorResponse(405);

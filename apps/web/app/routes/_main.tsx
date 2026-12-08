@@ -2,9 +2,7 @@ import { HomeLayout } from "~/components/layout/HomeLayout";
 import { Outlet } from "react-router";
 
 import { Route } from "./+types/_main";
-import { getMyoshiTalents } from "~/services/getMyoshiTalents";
-import { getRecommendedTalents } from "~/services/getRecomendedTalents";
-import { getTotalLiveViewers } from "~/services/getTotalLiveViewers";
+import { getSidebarData } from "~/modules/sidebar.server";
 import { sessionStorage } from "~/modules/sessions.server";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -17,21 +15,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     }
 
     // サイドバー用データ取得
-    const myoshiTalentsAsync = user?.id ? getMyoshiTalents(user.id) : undefined;
-    const recommendedTalentsAsync = user?.id
-        ? getRecommendedTalents(
-              15 - ((await myoshiTalentsAsync)?.length ?? 0),
-              (await myoshiTalentsAsync)?.map((t) => t.id)
-          )
-        : getRecommendedTalents();
-
-    const totalLiveViewersAsync = getTotalLiveViewers();
-
-    return {
-        myoshiTalentsAsync,
-        recommendedTalentsAsync,
-        totalLiveViewersAsync,
-    };
+    return getSidebarData(user?.id ?? null);
 }
 
 export default function MainLayout({ loaderData }: Route.ComponentProps) {

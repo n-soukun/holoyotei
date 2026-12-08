@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Form, redirect, useFetcher, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { SettingHeader } from "~/components/SettingHeader";
-import { prisma } from "~/lib/prisma";
+import { internalApi } from "~/lib/internalApi.server";
 import { getErrorResponse } from "~/utils/errorResponses";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -40,13 +40,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const userId = session.get("user")!.id;
 
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-    });
-
-    if (!user) {
+    const res = await internalApi.users[":userId"].$get({ param: { userId } });
+    if (!res.ok) {
         throw getErrorResponse(500);
     }
+    const user = await res.json();
 
     const title = "アカウント設定 | ホロよてい";
 

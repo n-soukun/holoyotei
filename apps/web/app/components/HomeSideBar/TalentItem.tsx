@@ -6,22 +6,9 @@ import { TalentHoverCard } from "../../components/TalentHoverCard";
 import { useTranslation } from "react-i18next";
 import { useHoloTV } from "~/hooks/useHoloTV";
 import { Link } from "react-router";
+import type { SidebarTalent } from "~/types/internalApi";
 
-export interface TalentData {
-    id: number;
-    nameJp: string;
-    nameEn: string;
-    icon: string;
-    programTitle: string | null;
-    scheduledAt: string | null;
-    url: string;
-    isLive: boolean;
-    colabo?: {
-        title: string;
-        isLive: boolean;
-        scheduledAt: string;
-    } | null;
-}
+export type TalentData = SidebarTalent;
 
 export type TalentStatus = "live" | "online" | "offline";
 

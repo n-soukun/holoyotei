@@ -14,6 +14,7 @@ import { twicasWebHookReceiver } from "./lib/twicas.js";
 import env from "./env.js";
 import { queues } from "./queues/index.js";
 import { pubsubhubbub } from "./lib/pubsubhubbub.js";
+import { internalApi } from "./internal/index.js";
 
 const log: Logger<ILogObj> = new Logger({
     name: "hono",
@@ -77,6 +78,9 @@ app.all("/callback/eventsub", async (c) => {
 app.post("/callback/twitcasting", async (c) => {
     return twicasWebHookReceiver.handleRequest(c);
 });
+
+// 内部API（apps/web などから呼ばれる。外部に公開しないこと）
+app.route("/internal/v1", internalApi);
 
 // publicディレクトリの静的ファイルを提供
 app.use("/*", serveStatic({ root: "./public" }));

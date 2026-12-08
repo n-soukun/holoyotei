@@ -3,10 +3,10 @@ import { FaClock } from "react-icons/fa";
 
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
-import type { Program, Talent } from "@holoyotei/db";
+import type { ProgramWithTalent } from "~/types/internalApi";
 
 export interface ScheduledProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
-    programs: (Program & { talent: Talent | null })[];
+    programs: ProgramWithTalent[];
     userId?: string | null;
 }
 

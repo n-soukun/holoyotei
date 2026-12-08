@@ -2,9 +2,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { Await, useRevalidator } from "react-router";
 import type { MetaFunction } from "react-router";
-import { Program } from "@holoyotei/db";
+import type { InferRequestType } from "hono/client";
 
-import { prisma } from "../../lib/prisma";
+import { internalApi } from "../../lib/internalApi.server";
+import type { ProgramWithTalent } from "~/types/internalApi";
 
 import { sessionStorage } from "../../modules/sessions.server";
 
@@ -48,112 +49,44 @@ export const header = () => {
     };
 };
 
+async function fetchPrograms(query: InferRequestType<typeof internalApi.programs.$get>["query"]) {
+    const res = await internalApi.programs.$get({ query });
+    if (!res.ok) {
+        throw new Error(`Failed to get programs: ${res.status}`);
+    }
+    return (await res.json()).programs;
+}
+
 async function getLivePrograms() {
-    return prisma.program.findMany({
-        where: {
-            status: 1,
-        },
-        orderBy: [
-            {
-                scheduledStartTime: "asc",
-            },
-            {
-                id: "asc",
-            },
-        ],
-        include: {
-            talent: {
-                include: {
-                    ytChannels: {
-                        orderBy: {
-                            subscriberCount: "desc",
-                        },
-                        take: 1,
-                    },
-                },
-            },
-        },
-    });
+    return fetchPrograms({ status: "1", sort: "scheduledStartTime" });
 }
 
 async function getScheduledPrograms() {
     const { end: oneWeekLater } = getOneWeekRangeDates();
-
-    return prisma.program.findMany({
-        where: {
-            status: 0,
-            scheduledStartTime: {
-                lt: oneWeekLater, // 1週間以内の配信予定
-            },
-        },
-        orderBy: [
-            {
-                scheduledStartTime: "asc",
-            },
-            {
-                id: "asc",
-            },
-        ],
-        include: {
-            talent: {
-                include: {
-                    ytChannels: {
-                        orderBy: {
-                            subscriberCount: "desc",
-                        },
-                        take: 1,
-                    },
-                },
-            },
-        },
+    return fetchPrograms({
+        status: "0",
+        scheduledBefore: oneWeekLater.toISOString(), // 1週間以内の配信予定
+        sort: "scheduledStartTime",
     });
 }
 
 async function getEndedPrograms() {
-    return prisma.program.findMany({
-        where: {
-            status: 2,
-        },
-        orderBy: [
-            {
-                actualEndTime: "desc",
-            },
-            {
-                id: "asc",
-            },
-        ],
-        include: {
-            talent: {
-                include: {
-                    ytChannels: {
-                        orderBy: {
-                            subscriberCount: "desc",
-                        },
-                        take: 1,
-                    },
-                },
-            },
-        },
-        take: 5,
-    });
+    return fetchPrograms({ status: "2", sort: "-actualEndTime", limit: "5" });
 }
 
-async function getUserSubscribedTopics(userId: string, scheduledPrograms: Promise<Program[]>) {
-    const awaitedPrograms = await scheduledPrograms;
-    const topicIds = awaitedPrograms.map((p) => p.topicId).filter((id) => id !== null);
-    return prisma.webPushTopic.findMany({
-        where: {
-            id: { in: topicIds },
-            users: {
-                some: {
-                    id: userId,
-                },
-            },
-        },
-        select: {
-            id: true,
-        },
-    });
+async function getUserSubscribedTopics(userId: string, scheduledPrograms: Promise<ProgramWithTalent[]>) {
+    const [awaitedPrograms, res] = await Promise.all([
+        scheduledPrograms,
+        internalApi.users[":userId"].topics.$get({ param: { userId } }),
+    ]);
+    if (!res.ok) {
+        throw new Error(`Failed to get user topics: ${res.status}`);
+    }
+    const subscribed = new Set((await res.json()).topicIds);
+    return awaitedPrograms
+        .map((p) => p.topicId)
+        .filter((id): id is string => id !== null && subscribed.has(id))
+        .map((id) => ({ id }));
 }
 
 async function orderProgramsByViews(programs: ReturnType<typeof getLivePrograms>) {

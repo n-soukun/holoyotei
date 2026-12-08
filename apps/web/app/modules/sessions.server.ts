@@ -1,6 +1,6 @@
 // app/sessions.ts
 import { createCookieSessionStorage, SessionData } from "react-router";
-import type { User } from "@holoyotei/db";
+import type { User } from "~/types/internalApi";
 
 export type SessionUserData = Pick<User, "id" | "email">;
 

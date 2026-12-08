@@ -1,0 +1,1171 @@
+openapi: "3.1.0"
+info:
+    title: holoyotei worker 内部API
+    version: 0.1.0
+    description: |
+        apps/worker が提供する内部API。apps/web などのアプリが DB（@holoyotei/db / Prisma）に
+        直接アクセスする代わりに、このAPIを経由してデータを読み書きする。
+
+        第一段階では apps/web が現在行っている DB アクセスをすべて置き換えられる範囲を定義する。
+
+        ## 方針
+        - 外部公開しない。worker の既存 Hono サーバーに `/internal/v1` 配下として追加する想定。
+          リバースプロキシ等で外部から `/internal/*` に到達できないようにすること。
+        - 認証は共有シークレットの Bearer トークン（環境変数 `INTERNAL_API_TOKEN` を想定。
+          worker の既存 `API_TOKEN` は別用途のため流用しない）。
+        - エンドユーザーの認証・セッション管理は引き続き web の責務。web はセッションから得た
+          `userId` をパスに入れて呼び出す。worker は呼び出し元（web）を信頼する。
+        - 日時はすべて ISO 8601（UTC）文字列。現在 web の loader は Prisma の `Date` を返しているため、
+          移行時に web 側の型を文字列に合わせること。
+        - 表示用のロケール処理（`name` の選択など）は web 側で行い、worker は `nameJp` / `nameEn` を両方返す。
+        - レスポンスの形は web の既存 loader の戻り値に近づけ、web の変更量を抑える。
+
+        ## Program.status
+        | 値 | 意味 |
+        |---|---|
+        | 0 | 配信予定 |
+        | 1 | 配信中 |
+        | 2 | 配信終了 |
+
+        ## web の現行コードとの対応
+        | web の現行箇所 | 置き換え先 |
+        |---|---|
+        | `routes/_main._index/route.tsx` getLivePrograms / getScheduledPrograms / getEndedPrograms | `GET /programs` |
+        | `routes/_main._index/route.tsx` getUserSubscribedTopics | `GET /users/{userId}/topics` |
+        | `routes/api.programs.$id.ts` | `GET /programs/{programId}` |
+        | `routes/api.programs.$id.status.ts` | `GET /programs/{programId}/status` |
+        | `routes/api.programs.recommended.ts` | `GET /programs/recommended` |
+        | `services/getTotalLiveViewers.ts` | `GET /programs/live/viewers` |
+        | `routes/api.talents.ts` | `GET /talents` |
+        | `routes/api.talents.$id.ts` | `GET /talents/{talentId}` |
+        | `services/getRecomendedTalents.ts` | `GET /talents/recommended` |
+        | `modules/auth.server.ts`（ログイン時の upsert） | `POST /users/sync` |
+        | `modules/refreshToken.server.ts`（email での取得） | `POST /users/lookup` |
+        | `root.tsx` / `api.users.@me.ts` loader / `_main.settings.account.tsx` / `_main.settings.notification/route.tsx` loader | `GET /users/{userId}` |
+        | `root.tsx`（locale 同期）/ `api_.locales.ts` / `api_.themes.ts` / `_main.settings.notification/route.tsx` action | `PATCH /users/{userId}` |
+        | `api.users.@me.ts` action（DELETE） | `DELETE /users/{userId}` |
+        | `api.users.@me.favorite-talents.ts` loader | `GET /users/{userId}/favorite-talents` |
+        | `api.users.@me.favorite-talents.ts` action | `PUT /users/{userId}/favorite-talents` |
+        | `services/getMyoshiTalents.ts` | `GET /users/{userId}/favorite-talents/activity` |
+        | `api.users.@me.topics.ts` | `PUT` / `DELETE /users/{userId}/topics/{topicId}` |
+        | `api.users.@me.web-push-subscription.ts` | `PUT /users/{userId}/web-push-subscriptions` |
+
+servers:
+    - url: http://localhost:3000/internal/v1
+      description: ローカルの worker（API_PORT の既定値 3000）
+
+security:
+    - internalToken: []
+
+tags:
+    - name: programs
+      description: 番組（配信）
+    - name: talents
+      description: タレント
+    - name: users
+      description: ユーザーと、そのお気に入り・通知設定
+
+paths:
+    /programs:
+        get:
+            tags: [programs]
+            operationId: listPrograms
+            summary: 番組一覧を取得する
+            description: |
+                トップページの「配信中」「配信予定」「配信終了」ウィジェット用。
+                各番組には担当タレントと、そのタレントの登録者数最多の YouTube チャンネルを1件含める。
+
+                web での呼び出し例:
+                - 配信中: `status=1&sort=scheduledStartTime`
+                - 配信予定: `status=0&scheduledBefore=<1週間後>&sort=scheduledStartTime`
+                - 配信終了: `status=2&sort=-actualEndTime&limit=5`
+
+                同順位の場合は常に `id` 昇順で並べる。
+            parameters:
+                - name: status
+                  in: query
+                  required: true
+                  schema:
+                      $ref: "#/components/schemas/ProgramStatus"
+                - name: scheduledBefore
+                  in: query
+                  description: この日時より前に開始予定の番組だけを返す（`scheduledStartTime < scheduledBefore`）。
+                  schema:
+                      type: string
+                      format: date-time
+                - name: sort
+                  in: query
+                  description: 並び順。先頭に `-` を付けると降順。
+                  schema:
+                      type: string
+                      enum: [scheduledStartTime, -scheduledStartTime, actualEndTime, -actualEndTime]
+                      default: scheduledStartTime
+                - name: limit
+                  in: query
+                  description: 最大件数。省略時は全件。
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 500
+            responses:
+                "200":
+                    description: 番組一覧
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [programs]
+                                properties:
+                                    programs:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/ProgramWithTalent"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /programs/{programId}:
+        get:
+            tags: [programs]
+            operationId: getProgram
+            summary: 番組を1件取得する
+            description: HoloTV プレイヤー用。web の `/api/programs/:id` の置き換え。
+            parameters:
+                - $ref: "#/components/parameters/ProgramId"
+            responses:
+                "200":
+                    description: 番組
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ProgramForPlayer"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /programs/{programId}/status:
+        get:
+            tags: [programs]
+            operationId: getProgramStatus
+            summary: 番組の状態だけを取得する
+            description: HoloTV が定期的に呼ぶ軽量な状態確認用。
+            parameters:
+                - $ref: "#/components/parameters/ProgramId"
+            responses:
+                "200":
+                    description: 番組の状態
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [status]
+                                properties:
+                                    status:
+                                        $ref: "#/components/schemas/ProgramStatus"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /programs/recommended:
+        get:
+            tags: [programs]
+            operationId: getRecommendedProgram
+            summary: HoloTV で再生するおすすめ番組を1件選ぶ
+            description: |
+                埋め込み可能（`isEmbeddable = true`）で、`omit` に含まれない番組から次の順で選ぶ。
+
+                1. `userId` があれば、お気に入りタレントを `order` 順に見て、
+                   そのタレントの配信中の番組 → そのタレントが出演している配信中のコラボ番組、の順で最初に見つかったもの
+                   （この場合 `isFavorite = true`）
+                2. 配信中で同接数が分かっている番組のうち、同接数が最も多いもの
+                3. 配信予定または配信中の番組のうち、開始予定が最も早いもの（同順位は `id` 昇順）
+
+                該当がなければ `program` は `null`。
+            parameters:
+                - name: userId
+                  in: query
+                  description: ログイン中ならそのユーザーID。
+                  schema:
+                      type: string
+                - name: omit
+                  in: query
+                  description: 除外する番組IDのカンマ区切り。
+                  schema:
+                      type: string
+                      pattern: "^\\d+(,\\d+)*$"
+                  example: "12,34"
+            responses:
+                "200":
+                    description: おすすめ番組
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [program, isFavorite]
+                                properties:
+                                    program:
+                                        oneOf:
+                                            - $ref: "#/components/schemas/ProgramStatusOnly"
+                                            - type: "null"
+                                    isFavorite:
+                                        type: boolean
+                                        description: お気に入りタレントの番組から選ばれたとき true。
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /programs/live/viewers:
+        get:
+            tags: [programs]
+            operationId: getTotalLiveViewers
+            summary: 配信中の番組の同接数の合計を取得する
+            responses:
+                "200":
+                    description: 同接数の合計
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [total]
+                                properties:
+                                    total:
+                                        type: integer
+                                        minimum: 0
+                                        description: 同接数が不明な番組は 0 として数える。
+                                        example: 123456
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /talents:
+        get:
+            tags: [talents]
+            operationId: listTalents
+            summary: タレント一覧を取得する
+            parameters:
+                - name: isGroup
+                  in: query
+                  description: 省略時は絞り込まない。
+                  schema:
+                      type: boolean
+                - name: isGraduated
+                  in: query
+                  description: 省略時は絞り込まない。
+                  schema:
+                      type: boolean
+                - name: sort
+                  in: query
+                  description: 並び順。web はロケールが ja なら `nameJp`、それ以外は `nameEn` を指定する。
+                  schema:
+                      type: string
+                      enum: [nameJp, nameEn]
+                      default: nameJp
+            responses:
+                "200":
+                    description: タレント一覧
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/TalentSummaryList"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /talents/recommended:
+        get:
+            tags: [talents]
+            operationId: listRecommendedTalents
+            summary: サイドバー用のおすすめタレントを取得する
+            description: |
+                1. 配信中の番組を同接数の多い順（同接数不明は最後）に並べ、その担当タレントを `omitTalentIds` を除いて最大 `size` 件取る。
+                2. 足りなければ、卒業していない個人タレントを YouTube 登録者数の多い順に補う（重複と `omitTalentIds` は除く）。
+            parameters:
+                - name: size
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 0
+                      maximum: 50
+                      default: 15
+                - name: omitTalentIds
+                  in: query
+                  description: 除外するタレントIDのカンマ区切り。web ではお気に入りタレントを渡す。
+                  schema:
+                      type: string
+                      pattern: "^\\d+(,\\d+)*$"
+            responses:
+                "200":
+                    description: おすすめタレント
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [talents]
+                                properties:
+                                    talents:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/SidebarTalent"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /talents/{talentId}:
+        get:
+            tags: [talents]
+            operationId: getTalent
+            summary: タレントのホバーカード用の情報を取得する
+            parameters:
+                - $ref: "#/components/parameters/TalentId"
+            responses:
+                "200":
+                    description: タレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/TalentCard"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /users/sync:
+        post:
+            tags: [users]
+            operationId: syncUser
+            summary: ログイン時に Auth0 のプロフィールでユーザーを作成または更新する
+            description: email で検索し、あれば `name` と `icon` を更新、なければ作成する。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [email]
+                            properties:
+                                email:
+                                    type: string
+                                    format: email
+                                name:
+                                    type: [string, "null"]
+                                icon:
+                                    type: [string, "null"]
+                                    description: Auth0 の `picture`。
+            responses:
+                "200":
+                    description: 作成または更新後のユーザー
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /users/lookup:
+        post:
+            tags: [users]
+            operationId: lookupUserByEmail
+            summary: email でユーザーを取得する
+            description: |
+                リフレッシュトークンでセッションを復元するときに使う。
+                worker のアクセスログは URL を記録するため、email をクエリ文字列に載せないよう POST にしている。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [email]
+                            properties:
+                                email:
+                                    type: string
+                                    format: email
+            responses:
+                "200":
+                    description: ユーザー
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /users/{userId}:
+        parameters:
+            - $ref: "#/components/parameters/UserId"
+        get:
+            tags: [users]
+            operationId: getUser
+            summary: ユーザーを取得する
+            responses:
+                "200":
+                    description: ユーザー
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        patch:
+            tags: [users]
+            operationId: updateUser
+            summary: ユーザーの設定を更新する
+            description: |
+                送ったプロパティだけを更新する。言語・テーマ・通知設定の変更で使う。
+                少なくとも1つのプロパティが必要。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UserUpdate"
+            responses:
+                "200":
+                    description: 更新後のユーザー
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        delete:
+            tags: [users]
+            operationId: deleteUser
+            summary: ユーザーを削除する
+            description: |
+                Auth0 と DB の両方からユーザーを削除する。
+                1. Auth0 Management API で email が一致するユーザーを探し、あれば削除する
+                   （マネージメントトークンは worker だけが持ち、Redis にキャッシュする）
+                2. DB からユーザーを削除する（お気に入り・Web Push 購読は onDelete: Cascade で消える）
+
+                Auth0 の削除に失敗した場合は DB を消さずに 500 を返す。
+                web はこのAPIが成功したらセッションを破棄する。
+            responses:
+                "204":
+                    description: 削除した
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "500":
+                    $ref: "#/components/responses/InternalServerError"
+
+    /users/{userId}/favorite-talents:
+        parameters:
+            - $ref: "#/components/parameters/UserId"
+        get:
+            tags: [users]
+            operationId: listFavoriteTalents
+            summary: お気に入りタレントを取得する
+            description: お気に入り登録の `order` 昇順で返す。
+            responses:
+                "200":
+                    description: お気に入りタレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/TalentSummaryList"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        put:
+            tags: [users]
+            operationId: replaceFavoriteTalents
+            summary: お気に入りタレントを置き換える
+            description: |
+                既存のお気に入りをすべて消し、`talentIds` の並び順を `order` として登録し直す。
+                あわせてユーザーのタレント用通知トピック（`talent-{id}`）を新しいお気に入りに合わせる。
+                番組の通知トピックの購読はそのまま残す。
+                すべて1つのトランザクションで行う。
+                存在しないタレントIDが含まれていれば何も変更せず 400 を返す。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [talentIds]
+                            properties:
+                                talentIds:
+                                    type: array
+                                    maxItems: 5
+                                    uniqueItems: true
+                                    items:
+                                        type: integer
+                                        minimum: 1
+                                    example: [3, 1, 7]
+            responses:
+                "200":
+                    description: 更新後のお気に入りタレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/TalentSummaryList"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /users/{userId}/favorite-talents/activity:
+        get:
+            tags: [users]
+            operationId: listFavoriteTalentsActivity
+            summary: サイドバー用に、お気に入りタレントと直近の配信を取得する
+            description: |
+                お気に入りの `order` 昇順で、各タレントについて次を返す。
+                - 終了していない担当番組のうち `scheduledBefore` より前に始まる最も早いもの
+                - 終了していないコラボ出演番組のうち同条件で最も早いもの
+                ユーザーが存在しなければ空配列を返す。
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+                - name: scheduledBefore
+                  in: query
+                  required: true
+                  description: web では今日を含む1週間後の日時を渡す。
+                  schema:
+                      type: string
+                      format: date-time
+            responses:
+                "200":
+                    description: お気に入りタレントと直近の配信
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [talents]
+                                properties:
+                                    talents:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/SidebarTalent"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /users/{userId}/topics:
+        get:
+            tags: [users]
+            operationId: listUserTopics
+            summary: ユーザーが購読している通知トピックのIDを取得する
+            description: |
+                web は配信予定の番組の `topicId` と照合し、通知ボタンの状態を決める。
+                （現行コードは配信予定番組の topicId で絞って問い合わせているが、
+                ユーザーの購読数は少ないため全件を返して web 側で照合する。）
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            responses:
+                "200":
+                    description: 購読中のトピックID
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [topicIds]
+                                properties:
+                                    topicIds:
+                                        type: array
+                                        items:
+                                            type: string
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /users/{userId}/topics/{topicId}:
+        parameters:
+            - $ref: "#/components/parameters/UserId"
+            - name: topicId
+              in: path
+              required: true
+              description: WebPushTopic の `id`（`topic` 文字列ではない）。
+              schema:
+                  type: string
+        put:
+            tags: [users]
+            operationId: subscribeTopic
+            summary: 通知トピックを購読する
+            description: 既に購読済みでも成功として扱う。
+            responses:
+                "204":
+                    description: 購読した
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    description: ユーザーまたはトピックが存在しない
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+        delete:
+            tags: [users]
+            operationId: unsubscribeTopic
+            summary: 通知トピックの購読をやめる
+            description: 購読していなくても成功として扱う。
+            responses:
+                "204":
+                    description: 購読をやめた
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /users/{userId}/web-push-subscriptions:
+        put:
+            tags: [users]
+            operationId: upsertWebPushSubscription
+            summary: Web Push の購読情報を登録する
+            description: |
+                `endpoint` で検索し、あれば上書き（`userId` も付け替える）、なければ作成する。
+            parameters:
+                - $ref: "#/components/parameters/UserId"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [endpoint, p256dh, auth]
+                            properties:
+                                endpoint:
+                                    type: string
+                                p256dh:
+                                    type: string
+                                auth:
+                                    type: string
+            responses:
+                "204":
+                    description: 登録した
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+components:
+    securitySchemes:
+        internalToken:
+            type: http
+            scheme: bearer
+            description: worker と web で共有する `INTERNAL_API_TOKEN`。
+
+    parameters:
+        ProgramId:
+            name: programId
+            in: path
+            required: true
+            schema:
+                type: integer
+                minimum: 1
+        TalentId:
+            name: talentId
+            in: path
+            required: true
+            schema:
+                type: integer
+                minimum: 1
+        UserId:
+            name: userId
+            in: path
+            required: true
+            description: User の `id`（cuid）。
+            schema:
+                type: string
+
+    responses:
+        BadRequest:
+            description: パラメータまたはリクエスト本文が不正
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Bad Request
+        Unauthorized:
+            description: 内部APIトークンがない、または一致しない
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Unauthorized
+        NotFound:
+            description: 対象が存在しない
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Not Found
+        InternalServerError:
+            description: worker 内部、または worker が呼び出した外部サービスでエラーが起きた
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Internal Server Error
+
+    schemas:
+        Error:
+            description: web の `utils/errorResponses.ts` と同じ形。
+            type: object
+            required: [status, message]
+            properties:
+                status:
+                    type: string
+                    const: error
+                message:
+                    type: string
+
+        ProgramStatus:
+            type: integer
+            enum: [0, 1, 2]
+            description: 0 = 配信予定、1 = 配信中、2 = 配信終了
+
+        Platform:
+            type: string
+            description: 配信プラットフォーム。
+            examples: [YouTube, Twitch, TwitCasting]
+
+        Program:
+            description: Program テーブルの公開してよい列。
+            type: object
+            required:
+                - id
+                - videoId
+                - title
+                - description
+                - url
+                - thumbnail
+                - status
+                - platform
+                - scheduledStartTime
+                - scheduledEndTime
+                - actualStartTime
+                - actualEndTime
+                - concurrentViewers
+                - viewCount
+                - duration
+                - isEmbeddable
+                - talentId
+                - topicId
+                - createdAt
+                - updatedAt
+            properties:
+                id:
+                    type: integer
+                videoId:
+                    type: string
+                title:
+                    type: string
+                description:
+                    type: string
+                url:
+                    type: string
+                thumbnail:
+                    type: string
+                status:
+                    $ref: "#/components/schemas/ProgramStatus"
+                platform:
+                    $ref: "#/components/schemas/Platform"
+                scheduledStartTime:
+                    type: string
+                    format: date-time
+                scheduledEndTime:
+                    type: [string, "null"]
+                    format: date-time
+                actualStartTime:
+                    type: [string, "null"]
+                    format: date-time
+                actualEndTime:
+                    type: [string, "null"]
+                    format: date-time
+                concurrentViewers:
+                    type: [integer, "null"]
+                viewCount:
+                    type: [integer, "null"]
+                duration:
+                    type: [integer, "null"]
+                    description: 秒。
+                isEmbeddable:
+                    type: boolean
+                talentId:
+                    type: [integer, "null"]
+                topicId:
+                    type: [string, "null"]
+                    description: 番組の Web Push 通知トピックID。
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+
+        YouTubeChannelSummary:
+            type: object
+            required: [id, channelId, title, icon, url, subscriberCount]
+            properties:
+                id:
+                    type: integer
+                channelId:
+                    type: string
+                title:
+                    type: string
+                icon:
+                    type: string
+                url:
+                    type: string
+                subscriberCount:
+                    type: integer
+
+        Talent:
+            description: Talent テーブルの列。
+            type: object
+            required:
+                - id
+                - nameJp
+                - nameEn
+                - birthday
+                - debut
+                - icon
+                - banner
+                - youtubeChannelUrl
+                - youtubeSubscribers
+                - isGraduated
+                - isGroup
+                - topicId
+            properties:
+                id:
+                    type: integer
+                nameJp:
+                    type: string
+                nameEn:
+                    type: string
+                birthday:
+                    type: string
+                    format: date-time
+                    description: 年は 2016 年に固定。
+                debut:
+                    type: string
+                    format: date-time
+                icon:
+                    type: string
+                banner:
+                    type: [string, "null"]
+                youtubeChannelUrl:
+                    type: [string, "null"]
+                youtubeSubscribers:
+                    type: integer
+                isGraduated:
+                    type: boolean
+                isGroup:
+                    type: boolean
+                topicId:
+                    type: [string, "null"]
+
+        TalentWithMainChannel:
+            allOf:
+                - $ref: "#/components/schemas/Talent"
+                - type: object
+                  required: [ytChannels]
+                  properties:
+                      ytChannels:
+                          type: array
+                          maxItems: 1
+                          description: 登録者数が最も多い YouTube チャンネル（0件または1件）。
+                          items:
+                              $ref: "#/components/schemas/YouTubeChannelSummary"
+
+        ProgramWithTalent:
+            description: "トップページのウィジェット用。現行の `include: { talent: { include: { ytChannels } } }` に相当。"
+            allOf:
+                - $ref: "#/components/schemas/Program"
+                - type: object
+                  required: [talent]
+                  properties:
+                      talent:
+                          oneOf:
+                              - $ref: "#/components/schemas/TalentWithMainChannel"
+                              - type: "null"
+
+        ProgramForPlayer:
+            description: HoloTV プレイヤー用の番組。
+            type: object
+            required: [id, videoId, title, status, url, scheduledStartTime, topicId, platform, isEmbeddable, talent]
+            properties:
+                id:
+                    type: integer
+                videoId:
+                    type: string
+                title:
+                    type: string
+                status:
+                    $ref: "#/components/schemas/ProgramStatus"
+                url:
+                    type: string
+                scheduledStartTime:
+                    type: string
+                    format: date-time
+                topicId:
+                    type: [string, "null"]
+                platform:
+                    $ref: "#/components/schemas/Platform"
+                isEmbeddable:
+                    type: boolean
+                talent:
+                    oneOf:
+                        - type: object
+                          required: [id, nameJp, nameEn, icon, youtubeChannelUrl]
+                          properties:
+                              id:
+                                  type: integer
+                              nameJp:
+                                  type: string
+                              nameEn:
+                                  type: string
+                              icon:
+                                  type: string
+                              youtubeChannelUrl:
+                                  type: [string, "null"]
+                        - type: "null"
+
+        ProgramStatusOnly:
+            type: object
+            required: [id, status]
+            properties:
+                id:
+                    type: integer
+                status:
+                    $ref: "#/components/schemas/ProgramStatus"
+
+        TalentSummary:
+            type: object
+            required: [id, nameJp, nameEn, icon]
+            properties:
+                id:
+                    type: integer
+                nameJp:
+                    type: string
+                nameEn:
+                    type: string
+                icon:
+                    type: string
+
+        TalentSummaryList:
+            type: object
+            required: [talents, size]
+            properties:
+                talents:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/TalentSummary"
+                size:
+                    type: integer
+                    description: "`talents` の件数。"
+
+        SidebarTalent:
+            description: web の `components/HomeSideBar/TalentItem.tsx` の `TalentData` と同じ形。
+            type: object
+            required: [id, nameJp, nameEn, icon, programTitle, scheduledAt, url, isLive]
+            properties:
+                id:
+                    type: integer
+                nameJp:
+                    type: string
+                nameEn:
+                    type: string
+                icon:
+                    type: string
+                programTitle:
+                    type: [string, "null"]
+                    description: 直近（または配信中）の担当番組のタイトル。
+                scheduledAt:
+                    type: [string, "null"]
+                    format: date-time
+                url:
+                    type: string
+                    description: 担当番組 → コラボ番組 → メインの YouTube チャンネルの順で最初にある URL。どれもなければ空文字。
+                isLive:
+                    type: boolean
+                    description: 担当番組が配信中なら true。
+                colabo:
+                    description: お気に入りのアクティビティでのみ返す。直近のコラボ出演番組。
+                    oneOf:
+                        - type: object
+                          required: [title, isLive, scheduledAt]
+                          properties:
+                              title:
+                                  type: string
+                              isLive:
+                                  type: boolean
+                              scheduledAt:
+                                  type: string
+                                  format: date-time
+                        - type: "null"
+
+        TalentCard:
+            description: |
+                タレントのホバーカード用。`status` と `url` は worker が決める。
+                - 担当番組が配信中 → `status = 2`、`url` はその番組
+                - コラボ出演番組が配信中 → `status = 1`、`url` はそのコラボ番組
+                - それ以外 → `status = 0`、`url` はメインの YouTube チャンネル（なければ空文字）
+
+                表示名（ロケールに応じた `name`）は web が `nameJp` / `nameEn` から作る。
+            type: object
+            required: [id, nameJp, nameEn, icon, banner, status, url, latestProgram]
+            properties:
+                id:
+                    type: integer
+                nameJp:
+                    type: string
+                nameEn:
+                    type: string
+                icon:
+                    type: string
+                banner:
+                    type: [string, "null"]
+                status:
+                    type: integer
+                    enum: [0, 1, 2]
+                    description: 0 = オフライン、1 = 出演中、2 = 配信中
+                url:
+                    type: string
+                latestProgram:
+                    description: 配信予定または配信中の、担当番組（なければコラボ出演番組）のうち開始予定が最も早いもの。
+                    oneOf:
+                        - type: object
+                          required:
+                              [
+                                  title,
+                                  thumbnail,
+                                  scheduledStartTime,
+                                  actualStartTime,
+                                  actualEndTime,
+                                  url,
+                                  topicId,
+                                  status,
+                              ]
+                          properties:
+                              title:
+                                  type: string
+                              thumbnail:
+                                  type: string
+                              scheduledStartTime:
+                                  type: string
+                                  format: date-time
+                              actualStartTime:
+                                  type: [string, "null"]
+                                  format: date-time
+                              actualEndTime:
+                                  type: [string, "null"]
+                                  format: date-time
+                              url:
+                                  type: string
+                              topicId:
+                                  type: [string, "null"]
+                              status:
+                                  $ref: "#/components/schemas/ProgramStatus"
+                        - type: "null"
+
+        NotificationGeriraMode:
+            type: string
+            enum: [all, myoshi]
+            description: ゲリラ配信の通知対象。all = 全タレント、myoshi = お気に入りのみ。
+
+        User:
+            type: object
+            required:
+                - id
+                - email
+                - name
+                - icon
+                - locale
+                - theme
+                - notificationGerira
+                - notificationGeriraMode
+                - notificationMyoshiStartProgram
+                - notificationMyoshiCreateProgram
+                - createdAt
+                - updatedAt
+            properties:
+                id:
+                    type: string
+                email:
+                    type: string
+                    format: email
+                name:
+                    type: [string, "null"]
+                icon:
+                    type: [string, "null"]
+                locale:
+                    type: [string, "null"]
+                    examples: [ja, en]
+                theme:
+                    type: [string, "null"]
+                    examples: [light, dark]
+                notificationGerira:
+                    type: boolean
+                notificationGeriraMode:
+                    $ref: "#/components/schemas/NotificationGeriraMode"
+                notificationMyoshiStartProgram:
+                    type: boolean
+                notificationMyoshiCreateProgram:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+
+        UserUpdate:
+            type: object
+            minProperties: 1
+            additionalProperties: false
+            properties:
+                locale:
+                    type: string
+                    examples: [ja, en]
+                theme:
+                    type: string
+                    enum: [light, dark]
+                notificationGerira:
+                    type: boolean
+                notificationGeriraMode:
+                    $ref: "#/components/schemas/NotificationGeriraMode"
+                notificationMyoshiStartProgram:
+                    type: boolean
+                notificationMyoshiCreateProgram:
+                    type: boolean

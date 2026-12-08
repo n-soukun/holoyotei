@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
-import type { Program, Talent } from "@holoyotei/db";
+import type { ProgramWithTalent } from "~/types/internalApi";
 import React from "react";
 import { TabList, TabListSkeleton } from "~/components/TabList";
 import { ChatWidget } from "./ChatWidget";
@@ -10,7 +10,7 @@ import { useAtom } from "jotai";
 import { activeTabAtom } from "~/atoms/layout.atom";
 
 export interface HotProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
-    programs: (Program & { talent: Talent | null })[];
+    programs: ProgramWithTalent[];
     userId?: string | null;
     maxHeight?: string;
 }

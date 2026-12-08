@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popove
 import { ScrollArea } from "../components/ui/scroll-area";
 import { Input } from "../components/ui/input";
 import { useMemo, useState } from "react";
-import { Talent } from "@holoyotei/db";
+import type { TalentSummary } from "~/types/internalApi";
 import { useTranslation } from "react-i18next";
 
 import { LoaderData as TalentListLoaderData } from "../routes/api.talents";
@@ -16,7 +16,7 @@ export interface AddTalentPopoverProps {
 }
 
 interface TalentList {
-    talents: Talent[];
+    talents: TalentSummary[];
     size: number;
 }
 

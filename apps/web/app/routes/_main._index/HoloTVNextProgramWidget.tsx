@@ -92,7 +92,7 @@ export const HoloTVNextProgramWidget = ({ className, program, ...props }: HoloTV
         const interval = setInterval(() => {
             setNow(new Date());
             //開始予定時刻になったら更新
-            if (program.scheduledStartTime <= now) {
+            if (new Date(program.scheduledStartTime) <= now) {
                 revalidator.revalidate();
             }
         }, 1000);

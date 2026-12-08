@@ -22,15 +22,13 @@ import { Toaster } from "./components/ui/sonner";
 import styles from "./styles/tailwind.css?url";
 import sonnerStyles from "sonner/dist/styles.css?url";
 
-import { prisma } from "./lib/prisma";
+import { internalApi } from "./lib/internalApi.server";
 import LogoBlack from "./assets/holoyotei_alpha_black.png";
 import { useServiceWorker } from "./hooks/useServiceWorker";
 import { userAtom } from "./atoms/user.atom";
 import { themeSessionResolver } from "./modules/theme.server";
 
-import { getMyoshiTalents } from "./services/getMyoshiTalents";
-import { getRecommendedTalents } from "./services/getRecomendedTalents";
-import { getTotalLiveViewers } from "./services/getTotalLiveViewers";
+import type { User } from "./types/internalApi";
 import { getLocale, i18nextMiddleware, localeCookie } from "./middlewares/i18next";
 import { restoreSession } from "./modules/refreshToken.server";
 import { HoloTVProvider } from "./hooks/useHoloTV";
@@ -66,20 +64,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     const { session, headers } = await restoreSession(request);
 
     // ユーザー情報を取得して読み込み
-    let user = null;
+    let user: User | null = null;
     if (session?.has("user")) {
-        user = await prisma.user.findUnique({
-            where: { id: session.get("user")!.id },
-        });
+        const res = await internalApi.users[":userId"].$get({ param: { userId: session.get("user")!.id } });
+        user = res.ok ? await res.json() : null;
 
         if (user) {
-            // ユーザーの言語設定を同期
-            prisma.user.update({
-                where: { id: user.id },
-                data: {
-                    locale,
-                },
-            });
+            if (user.locale === null) {
+                // 言語設定が未保存なら、いま使っている言語を保存する
+                await internalApi.users[":userId"].$patch({ param: { userId: user.id }, json: { locale } });
+            }
             locale = user.locale ?? locale;
             theme = user.theme === Theme.DARK ? Theme.DARK : user.theme === Theme.LIGHT ? Theme.LIGHT : theme;
         }
@@ -88,19 +82,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // 言語設定をCookieに保存
     headers.append("Set-Cookie", await localeCookie.serialize(locale));
 
-    // サイドバー用データ取得
-    const myoshiTalentsAsync = user?.id ? getMyoshiTalents(user.id) : undefined;
-    const recommendedTalentsAsync = user?.id
-        ? getRecommendedTalents(
-              15 - ((await myoshiTalentsAsync)?.length ?? 0),
-              (await myoshiTalentsAsync)?.map((t) => t.id)
-          )
-        : getRecommendedTalents();
-
-    const totalLiveViewersAsync = getTotalLiveViewers();
-
     return data(
-        { nonce, locale, theme, user, myoshiTalentsAsync, recommendedTalentsAsync, totalLiveViewersAsync },
+        { nonce, locale, theme, user },
         { headers }
     );
 }

@@ -1,7 +1,7 @@
 import { createCookie } from "react-router";
 import { env } from "~/config/env";
 import { sessionStorage } from "./sessions.server";
-import { prisma } from "~/lib/prisma";
+import { internalApi } from "~/lib/internalApi.server";
 
 export const refreshTokenCookie = createCookie("__refresh", {
     httpOnly: true,
@@ -45,8 +45,9 @@ export async function restoreSession(request: Request) {
             if (!email) throw new Error("Email not found in ID token");
 
             //---- ユーザー情報をDBから取得 ----//
-            const user = await prisma.user.findUnique({ where: { email } });
-            if (!user) throw new Error("User not found");
+            const res = await internalApi.users.lookup.$post({ json: { email } });
+            if (!res.ok) throw new Error(`User not found: ${res.status}`);
+            const user = await res.json();
 
             // 新しいセッション発行
             session.set("accessToken", tokens.access_token);

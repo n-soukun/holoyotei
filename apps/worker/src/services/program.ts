@@ -1,6 +1,8 @@
+import type { Program } from "@holoyotei/db";
 import { Prisma } from "@holoyotei/db";
 import { prisma } from "../lib/prisma.js";
 import { NoticeEventName, sendNoticeService } from "./sendNotice.js";
+import { mainYouTubeChannelArgs, ProgramStatus } from "./shared.js";
 
 export async function createProgram(
     createData: Prisma.ProgramCreateInput,
@@ -96,4 +98,129 @@ export async function updateProgram(
         throw new Error("タレント情報が見つかりませんでした。");
     }
     log(`[INFO] 番組情報を更新しました: ${updatedProgram.title}`);
+}
+
+//==================== 参照系（内部APIから呼ばれる） ====================//
+
+/** 番組に担当タレントとそのメインの YouTube チャンネルを含めるための include */
+const programWithTalentInclude = {
+    talent: { include: { ytChannels: mainYouTubeChannelArgs } },
+} satisfies Prisma.ProgramInclude;
+export type ProgramWithTalent = Prisma.ProgramGetPayload<{ include: typeof programWithTalentInclude }>;
+
+export type ProgramSort = "scheduledStartTime" | "-scheduledStartTime" | "actualEndTime" | "-actualEndTime";
+
+/**
+ * 番組一覧を取得する。同順位は id 昇順。
+ */
+export async function listPrograms(params: {
+    status: ProgramStatus;
+    scheduledBefore?: Date | undefined;
+    sort: ProgramSort;
+    limit?: number | undefined;
+}): Promise<ProgramWithTalent[]> {
+    const descending = params.sort.startsWith("-");
+    const field = (descending ? params.sort.slice(1) : params.sort) as "scheduledStartTime" | "actualEndTime";
+
+    return prisma.program.findMany({
+        where: {
+            status: params.status,
+            ...(params.scheduledBefore ? { scheduledStartTime: { lt: params.scheduledBefore } } : {}),
+        },
+        orderBy: [{ [field]: descending ? "desc" : "asc" }, { id: "asc" }],
+        include: programWithTalentInclude,
+        ...(params.limit ? { take: params.limit } : {}),
+    });
+}
+
+const programForPlayerSelect = {
+    id: true,
+    videoId: true,
+    title: true,
+    status: true,
+    url: true,
+    scheduledStartTime: true,
+    topicId: true,
+    platform: true,
+    isEmbeddable: true,
+    talent: {
+        select: { id: true, nameJp: true, nameEn: true, icon: true, youtubeChannelUrl: true },
+    },
+} satisfies Prisma.ProgramSelect;
+export type ProgramForPlayer = Prisma.ProgramGetPayload<{ select: typeof programForPlayerSelect }>;
+
+/** HoloTV プレイヤー用に番組を1件取得する */
+export async function getProgramForPlayer(programId: number): Promise<ProgramForPlayer | null> {
+    return prisma.program.findUnique({ where: { id: programId }, select: programForPlayerSelect });
+}
+
+/** 番組の状態だけを取得する */
+export async function getProgramStatus(programId: number): Promise<Pick<Program, "status"> | null> {
+    return prisma.program.findUnique({ where: { id: programId }, select: { status: true } });
+}
+
+/**
+ * HoloTV で再生するおすすめ番組を1件選ぶ。埋め込み可能で omitProgramIds に含まれないものが対象。
+ * 1. お気に入りタレントを順に見て、担当番組 → コラボ出演番組の順で配信中のもの
+ * 2. 配信中で同接数が最も多いもの
+ * 3. 配信予定・配信中のうち開始予定が最も早いもの
+ */
+export async function getRecommendedProgram(params: {
+    userId?: string | undefined;
+    omitProgramIds: number[];
+}): Promise<{ program: Pick<Program, "id" | "status"> | null; isFavorite: boolean }> {
+    const select = { id: true, status: true } satisfies Prisma.ProgramSelect;
+    const playable = {
+        isEmbeddable: true,
+        id: { notIn: params.omitProgramIds },
+    } satisfies Prisma.ProgramWhereInput;
+
+    if (params.userId) {
+        const liveProgramArgs = {
+            where: { ...playable, status: ProgramStatus.Live },
+            select,
+            orderBy: { scheduledStartTime: "asc" },
+            take: 1,
+        } satisfies Prisma.ProgramFindManyArgs;
+
+        const favorites = await prisma.favoriteTalentsOnUsers.findMany({
+            where: { userId: params.userId },
+            select: {
+                talent: { select: { programs: liveProgramArgs, colaboPrograms: liveProgramArgs } },
+            },
+            orderBy: { order: "asc" },
+        });
+
+        for (const { talent } of favorites) {
+            const program = talent.programs[0] ?? talent.colaboPrograms[0];
+            if (program) {
+                return { program, isFavorite: true };
+            }
+        }
+    }
+
+    const mostWatched = await prisma.program.findFirst({
+        where: { ...playable, status: ProgramStatus.Live, concurrentViewers: { not: null } },
+        select,
+        orderBy: [{ concurrentViewers: "desc" }],
+    });
+    if (mostWatched) {
+        return { program: mostWatched, isFavorite: false };
+    }
+
+    const earliest = await prisma.program.findFirst({
+        where: { ...playable, status: { in: [ProgramStatus.Scheduled, ProgramStatus.Live] } },
+        select,
+        orderBy: [{ scheduledStartTime: "asc" }, { id: "asc" }],
+    });
+    return { program: earliest, isFavorite: false };
+}
+
+/** 配信中の番組の同接数の合計（不明な番組は 0 として数える） */
+export async function getTotalLiveViewers(): Promise<number> {
+    const result = await prisma.program.aggregate({
+        where: { status: ProgramStatus.Live },
+        _sum: { concurrentViewers: true },
+    });
+    return result._sum.concurrentViewers ?? 0;
 }

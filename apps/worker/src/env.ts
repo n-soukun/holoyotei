@@ -29,6 +29,14 @@ const TWITCH_CLIENT_ID = process.env.TWITCH_CLIENT_ID;
 const TWITCH_CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
 const TWITCH_EVENTSUB_SECRET = process.env.TWITCH_EVENTSUB_SECRET;
 
+// 内部API（apps/web などから呼ばれる）
+const INTERNAL_API_TOKEN = process.env.INTERNAL_API_TOKEN;
+
+// Auth0 Management API（ユーザー削除に使う）
+const AUTH0_CLIENT_ID = process.env.AUTH0_CLIENT_ID;
+const AUTH0_CLIENT_SECRET = process.env.AUTH0_CLIENT_SECRET;
+const AUTH0_MANAGEMENT_API = process.env.AUTH0_MANAGEMENT_API;
+
 // TwitCasting API
 const TWICAS_CLIENT_ID = process.env.TWICAS_CLIENT_ID;
 const TWICAS_CLIENT_SECRET = process.env.TWICAS_CLIENT_SECRET;
@@ -77,6 +85,18 @@ if (!TWICAS_CLIENT_SECRET) {
 if (!TWICAS_WEBHOOK_SIGNAITURE) {
     throw new Error("TWICAS_WEBHOOK_SIGNAITURE is not set");
 }
+if (!INTERNAL_API_TOKEN) {
+    throw new Error("INTERNAL_API_TOKEN is not set");
+}
+if (!AUTH0_CLIENT_ID) {
+    throw new Error("AUTH0_CLIENT_ID is not set");
+}
+if (!AUTH0_CLIENT_SECRET) {
+    throw new Error("AUTH0_CLIENT_SECRET is not set");
+}
+if (!AUTH0_MANAGEMENT_API) {
+    throw new Error("AUTH0_MANAGEMENT_API is not set");
+}
 export default {
     ADMIN_PASSWORD,
     API_PORT,
@@ -96,4 +116,8 @@ export default {
     TWICAS_CLIENT_ID,
     TWICAS_CLIENT_SECRET,
     TWICAS_WEBHOOK_SIGNAITURE,
+    INTERNAL_API_TOKEN,
+    AUTH0_CLIENT_ID,
+    AUTH0_CLIENT_SECRET,
+    AUTH0_MANAGEMENT_API,
 };

@@ -1,4 +1,4 @@
-import { prisma } from "~/lib/prisma";
+import { internalApi, toErrorResponse } from "~/lib/internalApi.server";
 import type { Route } from "./+types/api.programs.$id.status";
 import { getErrorResponse } from "~/utils/errorResponses";
 
@@ -9,18 +9,12 @@ export async function loader({ params }: Route.LoaderArgs) {
         throw getErrorResponse(400);
     }
 
-    const program = await prisma.program.findUnique({
-        where: { id: programId },
-        select: {
-            status: true,
-        },
-    });
-
-    if (!program) {
-        throw getErrorResponse(404);
+    const res = await internalApi.programs[":programId"].status.$get({ param: { programId: String(programId) } });
+    if (!res.ok) {
+        throw toErrorResponse(res);
     }
 
-    return program;
+    return await res.json();
 }
 
 export type LoaderData = Awaited<ReturnType<typeof loader>>;

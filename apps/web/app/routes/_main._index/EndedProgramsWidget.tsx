@@ -4,11 +4,11 @@ import { MdVideoLibrary } from "react-icons/md";
 
 import { SectionTitle } from "../../components/SectionTitle";
 import { VideoItem, WideVideoItemSkeleton } from "../../components/VideoItem";
-import { Program, Talent } from "@holoyotei/db";
+import type { ProgramWithTalent } from "~/types/internalApi";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 
 export interface EndedProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
-    programs: (Program & { talent: Talent | null })[];
+    programs: ProgramWithTalent[];
     userId?: string | null;
 }
 

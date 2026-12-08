@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { sessionStorage } from "../modules/sessions.server";
 import { getErrorResponse } from "../utils/errorResponses";
-import { prisma } from "../lib/prisma";
+import { internalApi, toErrorResponse } from "../lib/internalApi.server";
 
 import type { Route } from "./+types/api.users.@me.web-push-subscription";
 
@@ -36,22 +36,18 @@ export async function action({ request }: Route.ActionArgs) {
                 throw getErrorResponse(400);
             }
 
-            await prisma.webPushSubscription.upsert({
-                where: { endpoint: result.data.endpoint },
-                create: {
-                    ...result.data,
-                    userId: userId,
-                },
-                update: {
-                    ...result.data,
-                    userId: userId,
-                },
+            const res = await internalApi.users[":userId"]["web-push-subscriptions"].$put({
+                param: { userId },
+                json: result.data,
             });
+            if (!res.ok) {
+                throw toErrorResponse(res);
+            }
 
             return {
                 message: "OK",
                 status: "success",
-            };
+            } satisfies ActionData;
         }
         default:
             throw getErrorResponse(405);

@@ -2,7 +2,7 @@ import { createThemeAction } from "remix-themes";
 
 import { sessionStorage } from "../modules/sessions.server";
 import { themeSessionResolver } from "../modules/theme.server";
-import { prisma } from "../lib/prisma";
+import { internalApi } from "../lib/internalApi.server";
 
 import type { Route } from "./+types/api_.themes";
 
@@ -19,10 +19,10 @@ export const action = async ({ context, request, params }: Route.ActionArgs) => 
             const json = JSON.parse(text) as { theme: string };
             const theme = json.theme;
             if (theme === "light" || theme === "dark") {
-                await prisma.user.update({
-                    where: { id: userId },
-                    data: { theme },
-                });
+                const res = await internalApi.users[":userId"].$patch({ param: { userId }, json: { theme } });
+                if (!res.ok) {
+                    throw new Error(`Internal API responded ${res.status}`);
+                }
             }
         } catch (error) {
             console.error("Failed to update user theme:", error);

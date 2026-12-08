@@ -3,11 +3,11 @@ import { IoPlay } from "react-icons/io5";
 
 import { SectionTitle } from "../../components/SectionTitle";
 import { TallVideoItemSkeleton, VideoItem } from "../../components/VideoItem";
-import type { Program, Talent } from "@holoyotei/db";
+import type { ProgramWithTalent } from "~/types/internalApi";
 import { cn } from "~/lib/utils";
 
 export interface LiveProgramsWidgetProps extends React.HTMLAttributes<HTMLDivElement> {
-    programs: (Program & { talent: Talent | null })[];
+    programs: ProgramWithTalent[];
     userId?: string | null;
 }
 

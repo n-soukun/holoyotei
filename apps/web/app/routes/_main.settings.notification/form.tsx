@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFetcher } from "react-router";
 import { IoAlertCircle } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import type { User } from "@holoyotei/db";
+import type { User } from "~/types/internalApi";
 
 import { Button } from "../../components/ui/button";
 import {
