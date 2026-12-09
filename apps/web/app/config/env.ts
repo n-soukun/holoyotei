@@ -1,6 +1,5 @@
 interface Env {
     NODE_ENV: "development" | "production" | "test";
-    API_TOKEN: string;
     INTERNAL_API_URL: string;
     INTERNAL_API_TOKEN: string;
     AUTH0_CLIENT_ID: string;
@@ -14,7 +13,6 @@ interface Env {
 }
 
 const NODE_ENV = process.env.NODE_ENV || "development";
-const API_TOKEN = process.env.API_TOKEN || "";
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || "http://localhost:3000/internal/v1";
 const INTERNAL_API_TOKEN = process.env.INTERNAL_API_TOKEN || "";
 const AUTH0_CLIENT_ID = process.env.AUTH0_CLIENT_ID || "";
@@ -28,7 +26,6 @@ const COOKIE_SECRET = process.env.COOKIE_SECRET || "please-change-me";
 
 // バリデーション
 if (
-    !API_TOKEN ||
     !INTERNAL_API_TOKEN ||
     !AUTH0_CLIENT_ID ||
     !AUTH0_CLIENT_SECRET ||
@@ -43,7 +40,6 @@ if (
 
 export const env: Env = {
     NODE_ENV: NODE_ENV as "development" | "production" | "test",
-    API_TOKEN,
     INTERNAL_API_URL,
     INTERNAL_API_TOKEN,
     AUTH0_CLIENT_ID,
