@@ -1,6 +1,6 @@
 "use client";
 
-import type { User } from "@holoyotei/db";
+import type { AdminUserResponse } from "@holoyotei/worker/internal-api";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
@@ -16,7 +16,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
 
-export const columns: ColumnDef<User>[] = [
+export const columns: ColumnDef<AdminUserResponse>[] = [
   {
     accessorKey: "name",
     header: "名前",
@@ -38,7 +38,7 @@ export const columns: ColumnDef<User>[] = [
         </Button>
       );
     },
-    sortingFn: "datetime",
+    sortingFn: "text",
     cell: ({ row }) => {
       const user = row.original;
       return new Date(user.createdAt).toLocaleDateString("ja-JP", {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Program } from "@holoyotei/db";
+import type { AdminProgramResponse } from "@holoyotei/worker/internal-api";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
@@ -17,7 +17,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
 
-export const columns: ColumnDef<Program>[] = [
+export const columns: ColumnDef<AdminProgramResponse>[] = [
   {
     accessorKey: "title",
     header: "タイトル",
@@ -35,9 +35,9 @@ export const columns: ColumnDef<Program>[] = [
         </Button>
       );
     },
-    sortingFn: "datetime",
+    sortingFn: "text",
     cell: ({ row }) => {
-      const scheduledStartTime = row.getValue<Date>("scheduledStartTime");
+      const scheduledStartTime = row.getValue<string>("scheduledStartTime");
       return new Date(scheduledStartTime).toLocaleString();
     },
   },

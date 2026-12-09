@@ -1,5 +1,5 @@
 /**
- * 内部APIのクライアント。apps/web などから import して使う。
+ * 内部APIのクライアント。apps/web・apps/admin から import して使う。
  * レスポンスの型は worker の services が返す Prisma の型から自動で導かれる
  * （JSON になるため Date は string になる）。
  *
@@ -46,3 +46,18 @@ export type SidebarTalentResponse = InferResponseType<
 >["talents"][number];
 
 export type UserResponse = InferResponseType<Client["me"]["$get"], 200>;
+
+//==================== 管理用（/admin）のレスポンスの型 ====================//
+
+type Admin = Client["admin"];
+
+export type AdminSessionResponse = InferResponseType<Admin["session"]["$get"], 200>;
+export type AdminProgramResponse = InferResponseType<Admin["programs"]["$get"], 200>["programs"][number];
+export type AdminProgramDetailResponse = InferResponseType<Admin["programs"][":programId"]["$get"], 200>;
+export type AdminTalentResponse = InferResponseType<Admin["talents"][":talentId"]["$get"], 200>;
+export type AdminHoloRelationMapTalentResponse = InferResponseType<
+    Admin["talents"]["export"]["$get"],
+    200
+>["talents"][number];
+export type AdminChannelResponse = InferResponseType<Admin["channels"][":channelId"]["$get"], 200>;
+export type AdminUserResponse = InferResponseType<Admin["users"][":userId"]["$get"], 200>;

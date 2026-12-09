@@ -1,4 +1,5 @@
-import { createExportDataForHoloRelationMap } from "~/services/talents.server";
+import { data } from "react-router";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import type { Route } from "./+types/export";
 import { Button } from "~/components/ui/button";
 import { Check, Copy } from "lucide-react";
@@ -8,9 +9,11 @@ export const handle = {
   breadcrumb: "エクスポート",
 };
 
-export async function loader() {
-  const data = await createExportDataForHoloRelationMap();
-  return data;
+export async function loader({ request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.talents.export.$get();
+  if (!res.ok) throw await apiError(res, session);
+  return data((await res.json()).talents, { headers });
 }
 
 export default function TalentExportRoute({

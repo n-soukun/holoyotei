@@ -1,6 +1,16 @@
 import type { Prisma, Program, Talent } from "@holoyotei/db";
+import { isKnownError } from "@holoyotei/db";
 import { prisma } from "../lib/prisma.js";
-import { mainYouTubeChannelArgs, ProgramStatus, SidebarTalent, toSidebarTalent } from "./shared.js";
+import { fetchYouTubeChannel, toYouTubeChannelData } from "./channel.js";
+import {
+    mainYouTubeChannelArgs,
+    type PageParams,
+    ProgramStatus,
+    type SidebarTalent,
+    talentTopicName,
+    toSidebarTalent,
+    toSkipTake,
+} from "./shared.js";
 
 /** 一覧表示用のタレントの列 */
 export const talentSummarySelect = {
@@ -139,4 +149,153 @@ export async function listRecommendedTalents(size: number, omitTalentIds: number
     }
 
     return result;
+}
+
+//==================== 管理画面 ====================//
+
+export type AdminTalentListParams = PageParams & {
+    /** 日本語名の部分一致（大文字小文字を区別しない） */
+    nameJp?: string | undefined;
+    /** この番組にコラボ出演したタレントに絞る */
+    colaboProgramId?: number | undefined;
+};
+
+/** 管理画面のタレント一覧を取得する（id 昇順） */
+export async function listTalentsForAdmin(params: AdminTalentListParams): Promise<{ talents: Talent[]; count: number }> {
+    const where: Prisma.TalentWhereInput = {
+        ...(params.nameJp ? { nameJp: { contains: params.nameJp, mode: "insensitive" } } : {}),
+        ...(params.colaboProgramId !== undefined ? { colaboPrograms: { some: { id: params.colaboProgramId } } } : {}),
+    };
+    const [talents, count] = await prisma.$transaction([
+        prisma.talent.findMany({ where, orderBy: { id: "asc" }, ...toSkipTake(params) }),
+        prisma.talent.count({ where }),
+    ]);
+    return { talents, count };
+}
+
+/** タレントを取得する */
+export async function getTalent(talentId: number): Promise<Talent | null> {
+    return prisma.talent.findUnique({ where: { id: talentId } });
+}
+
+/** 管理画面から登録・編集するタレントの情報 */
+export type TalentInput = Pick<Talent, "nameJp" | "nameEn" | "birthday" | "debut" | "isGraduated" | "isGroup"> & {
+    /** メインの YouTube チャンネルの URL。アイコン・バナー・登録者数はこのチャンネルから取る */
+    youtubeChannelUrl: string;
+};
+
+export type SaveTalentResult =
+    | { ok: true; talent: Talent }
+    | { ok: false; reason: "not_found" | "channel_not_found" | "duplicate_name" };
+
+/**
+ * タレントを保存する共通処理。メインの YouTube チャンネルの情報を取得して、
+ * タレントの情報とチャンネル（タレントに紐付け）を1つのトランザクションで保存する。
+ */
+async function saveTalent(
+    input: TalentInput,
+    write: (tx: Prisma.TransactionClient, data: Prisma.TalentUncheckedCreateInput) => Promise<Talent | null>
+): Promise<SaveTalentResult> {
+    const channel = await fetchYouTubeChannel(input.youtubeChannelUrl);
+    if (!channel) return { ok: false, reason: "channel_not_found" };
+    const channelData = toYouTubeChannelData(channel);
+
+    const data: Prisma.TalentUncheckedCreateInput = {
+        nameJp: input.nameJp,
+        nameEn: input.nameEn,
+        birthday: input.birthday,
+        debut: input.debut,
+        isGraduated: input.isGraduated,
+        isGroup: input.isGroup,
+        youtubeChannelUrl: input.youtubeChannelUrl,
+        icon: channelData.icon,
+        banner: channelData.bannerExternalUrl ?? "",
+        youtubeSubscribers: channelData.subscriberCount,
+    };
+
+    try {
+        const talent = await prisma.$transaction(async (tx) => {
+            const talent = await write(tx, data);
+            if (!talent) return null;
+            await tx.youTubeChannel.upsert({
+                where: { platform_channelId: { platform: "YouTube", channelId: channelData.channelId } },
+                create: { ...channelData, talentId: talent.id },
+                update: { ...channelData, talentId: talent.id },
+            });
+            return talent;
+        });
+        return talent ? { ok: true, talent } : { ok: false, reason: "not_found" };
+    } catch (error) {
+        // 日本語名・英語名（またはチャンネルの customUrl）が重複している
+        if (isKnownError(error) === "P2002") return { ok: false, reason: "duplicate_name" };
+        throw error;
+    }
+}
+
+/** タレントを作成し、通知トピックも作る */
+export async function createTalent(input: TalentInput): Promise<SaveTalentResult> {
+    return saveTalent(input, async (tx, data) => {
+        const talent = await tx.talent.create({ data });
+        const topic = talentTopicName(talent.id);
+        await tx.webPushTopic.upsert({
+            where: { topic },
+            create: { topic, talent: { connect: { id: talent.id } } },
+            update: { talent: { connect: { id: talent.id } } },
+        });
+        return talent;
+    });
+}
+
+/** タレントを更新する */
+export async function updateTalent(talentId: number, input: TalentInput): Promise<SaveTalentResult> {
+    return saveTalent(input, async (tx, data) => {
+        const exists = await tx.talent.findUnique({ where: { id: talentId }, select: { id: true } });
+        if (!exists) return null;
+        return tx.talent.update({ where: { id: talentId }, data });
+    });
+}
+
+/** タレントとその通知トピックを削除する。存在しなければ false */
+export async function deleteTalent(talentId: number): Promise<boolean> {
+    return prisma.$transaction(async (tx) => {
+        const { count } = await tx.talent.deleteMany({ where: { id: talentId } });
+        if (count === 0) return false;
+        await tx.webPushTopic.deleteMany({ where: { topic: talentTopicName(talentId) } });
+        return true;
+    });
+}
+
+/** holo-relation-map 用のエクスポートデータ1件分 */
+export type HoloRelationMapTalent = {
+    channelId: string;
+    customUrl: string;
+    uploadPlaylistId: string;
+    icon: string;
+    name: string;
+    groups: string[];
+};
+
+/** holo-relation-map 用に、グループを除くタレントとメインの YouTube チャンネルを書き出す */
+export async function exportTalentsForHoloRelationMap(): Promise<HoloRelationMapTalent[]> {
+    const talents = await prisma.talent.findMany({
+        where: { isGroup: false },
+        orderBy: { id: "asc" },
+        include: {
+            ytChannels: { where: { platform: "YouTube" }, ...mainYouTubeChannelArgs },
+            talentGroups: { select: { name: true } },
+        },
+    });
+
+    return talents.map((talent) => {
+        const channel = talent.ytChannels[0];
+        return {
+            channelId: channel?.channelId ?? "",
+            customUrl: channel?.customUrl ?? "",
+            // アップロード動画の再生リスト ID はチャンネル ID の先頭 UC を UU にしたもの
+            uploadPlaylistId: channel?.channelId ? channel.channelId.replace(/^UC/, "UU") : "",
+            icon: talent.icon,
+            name: talent.nameJp,
+            groups: talent.talentGroups.map((group) => group.name),
+        };
+    });
 }

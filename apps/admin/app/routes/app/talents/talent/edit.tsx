@@ -1,36 +1,42 @@
-import { redirect, useSubmit } from "react-router";
-import type { Prisma } from "@holoyotei/db";
+import { data, redirect, useActionData, useSubmit } from "react-router";
+import type z from "zod";
 
 import type { Route } from "./+types/edit";
 
 import { TalentForm, formSchema } from "../form";
-import type z from "zod";
+import { ActionError } from "~/components/action-error";
+import { toDateInputValue } from "~/lib/utils";
+import { readErrorMessage } from "~/lib/internalApi.server";
+import {
+  apiError,
+  requireAdmin,
+  withAuthHeaders,
+} from "~/services/accessToken.server";
 
 export const handle = {
-  breadcrumb: "タレント新規作成",
+  breadcrumb: "タレント編集",
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findTalentById } = await import("~/services/talents.server");
-  const talentId = Number(params.talentId);
-  const talent = await findTalentById(talentId);
-  if (!talent) {
-    throw new Response("Not Found", { status: 404 });
-  }
-  return { talent };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.talents[":talentId"].$get({
+    param: { talentId: params.talentId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ talent: await res.json() }, { headers });
 }
 
-export default async function TalentEditPage({
-  loaderData,
-}: Route.ComponentProps) {
+export default function TalentEditPage({ loaderData }: Route.ComponentProps) {
+  const actionData = useActionData<typeof action>();
+  const { talent } = loaderData;
   const defaultValues = {
-    nameJp: loaderData.talent.nameJp,
-    nameEn: loaderData.talent.nameEn,
-    birthday: loaderData.talent.birthday.toISOString().split("T")[0],
-    debut: loaderData.talent.debut.toISOString().split("T")[0],
-    youtubeChannelUrl: loaderData.talent.youtubeChannelUrl ?? undefined,
-    isGraduated: loaderData.talent.isGraduated,
-    isGroup: loaderData.talent.isGroup,
+    nameJp: talent.nameJp,
+    nameEn: talent.nameEn,
+    birthday: toDateInputValue(talent.birthday),
+    debut: toDateInputValue(talent.debut),
+    youtubeChannelUrl: talent.youtubeChannelUrl ?? undefined,
+    isGraduated: talent.isGraduated,
+    isGroup: talent.isGroup,
   };
 
   const submit = useSubmit();
@@ -40,7 +46,7 @@ export default async function TalentEditPage({
       { data: JSON.stringify(data) },
       {
         method: "post",
-        action: `/app/talents/${loaderData.talent.id}/edit`,
+        action: `/app/talents/${talent.id}/edit`,
       }
     );
   };
@@ -50,6 +56,7 @@ export default async function TalentEditPage({
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
           <h3 className=" font-medium mb-4">基本情報の編集</h3>
+          <ActionError message={actionData?.error} />
           <TalentForm defaultValues={defaultValues} onSubmit={handleEdit} />
         </div>
       </div>
@@ -58,110 +65,31 @@ export default async function TalentEditPage({
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-  const { fetchYTChannelFromURL } = await import("~/services/youtube.server");
-  const { updateTalent } = await import("~/services/talents.server");
-
-  const talentId = Number(params.talentId);
+  const { api, session, headers } = await requireAdmin(request);
 
   const formData = await request.formData();
-  const json = JSON.parse(formData.get("data") as string);
-  const result = formSchema.safeParse(json);
+  const result = formSchema.safeParse(
+    JSON.parse(String(formData.get("data") ?? "null"))
+  );
   if (!result.success) {
-    return new Response(JSON.stringify({ errors: result.error.format() }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-  }
-  const talentData = result.data;
-
-  let youtubeChannelInfo;
-  try {
-    youtubeChannelInfo = await fetchYTChannelFromURL(
-      talentData.youtubeChannelUrl
-    );
-    if (!youtubeChannelInfo) {
-      return new Response(
-        JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
-        {
-          status: 400,
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-    }
-  } catch (error) {
-    console.error("Error fetching YouTube channel info:", error);
-    return new Response(
-      JSON.stringify({
-        error: "Error fetching YouTube channel information.",
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+    return data(
+      { error: "入力内容を確認してください。" },
+      { status: 400, headers }
     );
   }
 
-  const updateTalentData: Prisma.TalentUpdateInput = {
-    nameJp: talentData.nameJp,
-    nameEn: talentData.nameEn,
-    birthday: new Date(talentData.birthday),
-    debut: new Date(talentData.debut),
-    icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url ?? "",
-    banner: youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl ?? "",
-    youtubeChannelUrl: talentData.youtubeChannelUrl,
-    youtubeSubscribers: parseInt(
-      youtubeChannelInfo.statistics?.subscriberCount ?? "0",
-      10
-    ),
-    isGraduated: talentData.isGraduated,
-    isGroup: talentData.isGroup,
-    ytChannels: {
-      upsert: {
-        where: {
-          platform_channelId: {
-            platform: "YouTube",
-            channelId: youtubeChannelInfo.id!,
-          },
-        },
-        create: {
-          channelId: youtubeChannelInfo.id!,
-          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
-          title: youtubeChannelInfo.snippet?.title || "",
-          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
-          bannerExternalUrl:
-            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
-          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
-          subscriberCount: parseInt(
-            youtubeChannelInfo.statistics?.subscriberCount || "0",
-            10
-          ),
-          callbackUrl: "",
-        },
-        update: {
-          channelId: youtubeChannelInfo.id!,
-          customUrl: youtubeChannelInfo.snippet?.customUrl || "",
-          title: youtubeChannelInfo.snippet?.title || "",
-          icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
-          bannerExternalUrl:
-            youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
-          url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
-          subscriberCount: parseInt(
-            youtubeChannelInfo.statistics?.subscriberCount || "0",
-            10
-          ),
-          callbackUrl: "",
-        },
-      },
-    },
-  };
+  // YouTube チャンネルの情報の取得と保存は worker が行う
+  const res = await api.talents[":talentId"].$put({
+    param: { talentId: params.talentId },
+    json: result.data,
+  });
+  if (res.status === 400 || res.status === 409) {
+    return data(
+      { error: await readErrorMessage(res) },
+      { status: res.status, headers }
+    );
+  }
+  if (!res.ok) throw await apiError(res, session);
 
-  const createdTalent = await updateTalent(talentId, updateTalentData);
-
-  return redirect(`/app/talents/${createdTalent.id}`);
+  return withAuthHeaders(redirect(`/app/talents/${params.talentId}`), headers);
 }

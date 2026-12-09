@@ -1,5 +1,5 @@
 /**
- * 内部API（/internal/v1）。apps/web などから DB へのアクセスを肩代わりする。
+ * 内部API（/internal/v1）。apps/web・apps/admin から DB や外部APIへのアクセスを肩代わりする。
  * 仕様は openapi/internal-api.yaml を参照。認証は ./auth.ts を参照。
  *
  * Hono RPC で型を共有するため、ルートは必ずメソッドチェーンで定義すること。
@@ -7,9 +7,8 @@
  */
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { Logger, ILogObj } from "tslog";
+import { Logger, type ILogObj } from "tslog";
 
 import {
     getProgramForPlayer,
@@ -31,31 +30,19 @@ import {
     updateUserSettings,
     upsertWebPushSubscription,
 } from "../services/user.js";
-import { ProgramStatus } from "../services/shared.js";
+import { adminApi } from "./admin.js";
 import { error, internalTokenAuth, optionalUser, requireToken, requireUser } from "./auth.js";
+import {
+    booleanQuerySchema,
+    idListSchema,
+    positiveIntSchema,
+    programIdParam,
+    programStatusSchema,
+    talentIdParam,
+    validate,
+} from "./validation.js";
 
 const log: Logger<ILogObj> = new Logger({ name: "internal-api" });
-
-/** zod で検証し、失敗したら共通のエラー形式で 400 を返す */
-const validate = <T extends "query" | "param" | "json", S extends z.ZodType>(target: T, schema: S) =>
-    zValidator(target, schema, (result, c) => {
-        if (!result.success) return error(c, 400);
-    });
-
-//==================== 入力スキーマ ====================//
-
-const idListSchema = z
-    .string()
-    .regex(/^\d+(,\d+)*$/)
-    .transform((value) => value.split(",").map(Number));
-const booleanQuerySchema = z.enum(["true", "false"]).transform((value) => value === "true");
-const programStatusSchema = z.coerce
-    .number()
-    .pipe(z.union([z.literal(ProgramStatus.Scheduled), z.literal(ProgramStatus.Live), z.literal(ProgramStatus.Ended)]));
-const positiveIntSchema = z.coerce.number().int().positive();
-
-const programIdParam = z.object({ programId: positiveIntSchema });
-const talentIdParam = z.object({ talentId: positiveIntSchema });
 
 //==================== ルート ====================//
 
@@ -262,6 +249,9 @@ export const internalApi = new Hono()
             return c.body(null, 204);
         }
     )
+
+    //---------- admin（管理画面。権限 admin が必要） ----------//
+    .route("/admin", adminApi)
 
     //---------- 想定外のエラー ----------//
     .onError((err, c) => {

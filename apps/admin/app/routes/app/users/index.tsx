@@ -3,11 +3,14 @@ import type { Route } from "./+types/index";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { PageHeader } from "~/components/page-header";
-import { findAllUsers } from "~/services/user.server";
+import { data } from "react-router";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 
-export async function loader() {
-  const users = await findAllUsers();
-  return { users };
+export async function loader({ request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.users.$get();
+  if (!res.ok) throw await apiError(res, session);
+  return data(await res.json(), { headers });
 }
 
 export default function TalentsIndexRoute({

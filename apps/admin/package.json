@@ -9,9 +9,7 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
-    "@googleapis/youtube": "^29.0.0",
-    "@holoyotei/db": "workspace:*",
-    "@holoyotei/twitch": "workspace:*",
+    "@holoyotei/worker": "workspace:*",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -32,6 +30,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "hono": "^4.12.14",
     "isbot": "^5.1.31",
     "lucide-react": "^0.475.0",
     "radix-ui": "^1.4.3",
@@ -42,7 +41,6 @@
     "remix-auth-auth0": "^2.2.0",
     "remix-themes": "^2.0.4",
     "tailwind-merge": "^3.3.1",
-    "twicas-api": "^0.0.9",
     "zod": "^4.1.12"
   },
   "devDependencies": {

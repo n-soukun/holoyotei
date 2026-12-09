@@ -1,6 +1,6 @@
 "use client";
 
-import type { YouTubeChannel } from "@holoyotei/db";
+import type { AdminChannelResponse } from "@holoyotei/worker/internal-api";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -16,7 +16,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
 
-export const channelColumns: ColumnDef<YouTubeChannel>[] = [
+export const channelColumns: ColumnDef<AdminChannelResponse>[] = [
   {
     accessorKey: "icon",
     header: () => <div className="text-center w-10">アイコン</div>,

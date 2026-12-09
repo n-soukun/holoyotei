@@ -1,17 +1,15 @@
 import { PageHeader } from "~/components/page-header";
 import type { Route } from "./+types/user";
+import { data } from "react-router";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import { Card, CardContent } from "~/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 
-export async function loader({ params }: Route.ComponentProps) {
-  const { findUserById } = await import("~/services/user.server");
-  const user = await findUserById(params.userId);
-
-  if (!user) {
-    throw new Response("Not Found", { status: 404 });
-  }
-
-  return { user };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.users[":userId"].$get({ param: { userId: params.userId } });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ user: await res.json() }, { headers });
 }
 
 export const handle = {

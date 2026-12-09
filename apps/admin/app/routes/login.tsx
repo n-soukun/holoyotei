@@ -12,6 +12,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   let error: string = "不明なエラーが発生しました。";
   if (errorType === "auth0") {
     error = "Auth0での認証に失敗しました。";
+  } else if (errorType === "forbidden") {
+    error = "このアカウントには管理者の権限がありません。";
   }
 
   return { error };

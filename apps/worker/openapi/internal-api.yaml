@@ -1,12 +1,14 @@
 openapi: "3.1.0"
 info:
     title: holoyotei worker 内部API
-    version: 0.2.0
+    version: 0.3.0
     description: |
-        apps/worker が提供する内部API。apps/web などのアプリが DB（@holoyotei/db / Prisma）に
-        直接アクセスする代わりに、このAPIを経由してデータを読み書きする。
+        apps/worker が提供する内部API。apps/web・apps/admin が DB（@holoyotei/db / Prisma）や
+        外部API（YouTube・Twitch・TwitCasting）に直接アクセスする代わりに、このAPIを経由してデータを読み書きする。
 
-        第一段階では apps/web が現在行っている DB アクセスをすべて置き換えられる範囲を定義する。
+        - 第一段階：apps/web の DB アクセスを置き換える（`/programs`・`/talents`・`/me`）
+        - 第二段階：apps/admin の DB アクセスと外部APIの呼び出しを置き換える（`/admin`）。
+          admin はビジネスロジックと API キーを持たない
 
         ## 方針
         - 外部公開しない。worker の既存 Hono サーバーに `/internal/v1` 配下として追加する。
@@ -22,6 +24,7 @@ info:
         |---|---|---|
         | 呼び出し元アプリ | web などの正規アプリからの呼び出しか | `X-Internal-Token` ヘッダーの共有シークレット（`INTERNAL_API_TOKEN`）。すべてのエンドポイントで必須 |
         | ユーザー | どのユーザーからの操作か | `Authorization: Bearer <Auth0 のアクセストークン>`。ユーザーに関わるエンドポイントで使う |
+        | 管理者 | 管理者からの操作か | 同じアクセストークンの `permissions` に `admin` が含まれること。`/admin` 以下で必須 |
 
         `INTERNAL_API_TOKEN` だけでは公開データしか読めない。ユーザーのデータを読み書きするには、
         Auth0 が発行したそのユーザーのアクセストークンが必要になる。
@@ -38,6 +41,10 @@ info:
         | `exp` | 期限切れでない |
         | `https://holoyotei/email` | ユーザーの email。Auth0 の post-login Action で追加する |
         | `https://holoyotei/email_verified` | `true` であること。`false` なら 403 を返す |
+        | `permissions` | `/admin` 以下では `admin` を含むこと。含まなければ 403 を返す |
+
+        `permissions` は Auth0 の RBAC で付与する。内部APIの設定で「Enable RBAC」と
+        「Add Permissions in the Access Token」を有効にし、権限 `admin` を管理者のロールにだけ割り当てる。
 
         worker はトークンの email でユーザーを特定する（将来は Auth0 の `sub` で特定する方式に移行する予定）。
         アクセストークンはログアウト後も期限まで使えるため、Auth0 側で有効期限を短く（1時間程度）し、
@@ -49,6 +56,7 @@ info:
         | 公開 | `/programs`、`/programs/{programId}`、`/programs/{programId}/status`、`/programs/live/viewers`、`/talents`、`/talents/recommended`、`/talents/{talentId}` | 不要（送られても使わない） |
         | ログインしていれば内容が変わる | `/programs/recommended` | 任意。送られたトークンが不正なら 401 を返し、未ログイン扱いには切り替えない |
         | 本人のみ | `/me` 以下すべて | 必須 |
+        | 管理者のみ | `/admin` 以下すべて | 必須（権限 `admin`）。DB のユーザーは見ない |
 
         パスにユーザーIDを含むエンドポイントはない。ユーザーは常にトークンから決まるため、
         他人のリソースを指定してアクセスすることはできない。
@@ -83,6 +91,25 @@ info:
         | `api.users.@me.topics.ts` | `PUT` / `DELETE /me/topics/{topicId}` |
         | `api.users.@me.web-push-subscription.ts` | `PUT /me/web-push-subscriptions` |
 
+        ## admin の現行コードとの対応
+        | admin の現行箇所 | 置き換え先 |
+        |---|---|
+        | `services/auth.server.ts`（ログイン時のユーザー作成） | 廃止。`GET /admin/session` で管理者の権限を確認する |
+        | `routes/app/dashboard.tsx`（DB のユーザー取得） | 廃止。Auth0 のプロフィールを表示する |
+        | `services/program.server.ts` findManyPrograms / findProgramsByTalentId / findColaboProgramsByTalentId | `GET /admin/programs` |
+        | `services/program.server.ts` findProgramById | `GET /admin/programs/{programId}` |
+        | `services/program.server.ts` deleteProgram | `DELETE /admin/programs/{programId}` |
+        | `services/talents.server.ts` findManyTalents / findColaboTalentsByProgramId | `GET /admin/talents` |
+        | `services/talents.server.ts` createTalent（+ youtube.server.ts） | `POST /admin/talents` |
+        | `services/talents.server.ts` findTalentById | `GET /admin/talents/{talentId}` |
+        | `services/talents.server.ts` updateTalent（+ youtube.server.ts） | `PUT /admin/talents/{talentId}` |
+        | `services/talents.server.ts` deleteTalent | `DELETE /admin/talents/{talentId}` |
+        | `services/talents.server.ts` createExportDataForHoloRelationMap | `GET /admin/talents/export` |
+        | `services/channel.server.ts` findChannelByTalentId | `GET /admin/talents/{talentId}/channels` |
+        | `services/channel.server.ts` createChannelFromURL（YouTube・Twitch・TwitCasting の API） | `POST /admin/talents/{talentId}/channels` |
+        | `services/channel.server.ts` findChannelById / deleteChannel | `GET` / `DELETE /admin/channels/{channelId}` |
+        | `services/user.server.ts` findAllUsers / findUserById | `GET /admin/users`、`GET /admin/users/{userId}` |
+
 servers:
     - url: http://localhost:3000/internal/v1
       description: ローカルの worker（API_PORT の既定値 3000）
@@ -97,6 +124,8 @@ tags:
       description: タレント
     - name: me
       description: ログイン中のユーザー自身と、そのお気に入り・通知設定
+    - name: admin
+      description: 管理画面（apps/admin）。Auth0 の権限 admin が必要
 
 paths:
     /programs:
@@ -721,6 +750,460 @@ paths:
                 "404":
                     $ref: "#/components/responses/UserNotFound"
 
+    /admin/session:
+        get:
+            tags: [admin]
+            operationId: getAdminSession
+            summary: ログイン中の管理者を取得する
+            description: admin がログイン時とトークンの更新時に、管理者の権限があるかを確かめるのに使う。
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: 管理者
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminSession"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+
+    /admin/programs:
+        get:
+            tags: [admin]
+            operationId: adminListPrograms
+            summary: 番組一覧を取得する（管理画面）
+            description: ページ単位で返す。並べ替えの指定がない場合と同順位は `id` 昇順。
+            security:
+                - internalToken: []
+                  adminToken: []
+            parameters:
+                - $ref: "#/components/parameters/Page"
+                - $ref: "#/components/parameters/PageSize"
+                - name: title
+                  in: query
+                  description: タイトルの部分一致（大文字小文字を区別しない）
+                  schema:
+                      type: string
+                - name: status
+                  in: query
+                  schema:
+                      $ref: "#/components/schemas/ProgramStatus"
+                - name: talentId
+                  in: query
+                  description: 担当タレントで絞り込む
+                  schema:
+                      type: integer
+                      minimum: 1
+                - name: colaboTalentId
+                  in: query
+                  description: コラボ出演したタレントで絞り込む
+                  schema:
+                      type: integer
+                      minimum: 1
+                - name: sort
+                  in: query
+                  description: カンマ区切り。先頭に `-` を付けると降順。使える列は `scheduledStartTime` と `status`
+                  schema:
+                      type: string
+                      pattern: "^-?(scheduledStartTime|status)(,-?(scheduledStartTime|status))*$"
+                  example: "-status,scheduledStartTime"
+            responses:
+                "200":
+                    description: 番組一覧と、条件に合う件数
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminProgramPage"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+
+    /admin/programs/{programId}:
+        parameters:
+            - $ref: "#/components/parameters/ProgramId"
+        get:
+            tags: [admin]
+            operationId: adminGetProgram
+            summary: 番組を担当タレント・コラボタレント付きで取得する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: 番組
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminProgramDetail"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        delete:
+            tags: [admin]
+            operationId: adminDeleteProgram
+            summary: 番組と、その通知トピック（program-{platform}_{id}）を削除する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "204":
+                    description: 削除した
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /admin/talents:
+        get:
+            tags: [admin]
+            operationId: adminListTalents
+            summary: タレント一覧を取得する（管理画面）
+            description: ページ単位で、`id` 昇順で返す。
+            security:
+                - internalToken: []
+                  adminToken: []
+            parameters:
+                - $ref: "#/components/parameters/Page"
+                - $ref: "#/components/parameters/PageSize"
+                - name: nameJp
+                  in: query
+                  description: 日本語名の部分一致（大文字小文字を区別しない）
+                  schema:
+                      type: string
+                - name: colaboProgramId
+                  in: query
+                  description: この番組にコラボ出演したタレントに絞り込む
+                  schema:
+                      type: integer
+                      minimum: 1
+            responses:
+                "200":
+                    description: タレント一覧と、条件に合う件数
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminTalentPage"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+        post:
+            tags: [admin]
+            operationId: adminCreateTalent
+            summary: タレントを作成する
+            description: |
+                worker が YouTube Data API で `youtubeChannelUrl` のチャンネルを取得し、
+                アイコン・バナー・登録者数をタレントに保存する。チャンネルはタレントに紐付けて保存し（登録済みなら更新）、
+                通知トピック `talent-{id}` も作る。
+            security:
+                - internalToken: []
+                  adminToken: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/TalentInput"
+            responses:
+                "201":
+                    description: 作成したタレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminTalent"
+                "400":
+                    $ref: "#/components/responses/BadRequestWithMessage"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "409":
+                    $ref: "#/components/responses/Conflict"
+
+    /admin/talents/export:
+        get:
+            tags: [admin]
+            operationId: adminExportTalents
+            summary: holo-relation-map 用にタレントを書き出す
+            description: グループを除くタレントと、登録者数最多の YouTube チャンネルを `id` 昇順で返す。
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: 書き出したタレント
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [talents]
+                                properties:
+                                    talents:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/HoloRelationMapTalent"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+
+    /admin/talents/{talentId}:
+        parameters:
+            - $ref: "#/components/parameters/TalentId"
+        get:
+            tags: [admin]
+            operationId: adminGetTalent
+            summary: タレントを取得する（管理画面）
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: タレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminTalent"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        put:
+            tags: [admin]
+            operationId: adminUpdateTalent
+            summary: タレントを更新する
+            description: 作成と同じく、worker が `youtubeChannelUrl` のチャンネルを取得して保存する。
+            security:
+                - internalToken: []
+                  adminToken: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/TalentInput"
+            responses:
+                "200":
+                    description: 更新後のタレント
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AdminTalent"
+                "400":
+                    $ref: "#/components/responses/BadRequestWithMessage"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "409":
+                    $ref: "#/components/responses/Conflict"
+        delete:
+            tags: [admin]
+            operationId: adminDeleteTalent
+            summary: タレントと、その通知トピック（talent-{id}）を削除する
+            description: 担当番組とチャンネルは削除せず、タレントとの紐付けだけを外す。
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "204":
+                    description: 削除した
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /admin/talents/{talentId}/channels:
+        parameters:
+            - $ref: "#/components/parameters/TalentId"
+        get:
+            tags: [admin]
+            operationId: adminListTalentChannels
+            summary: タレントのチャンネル一覧を取得する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: チャンネル一覧（`id` 昇順）
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [channels]
+                                properties:
+                                    channels:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/YouTubeChannel"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+        post:
+            tags: [admin]
+            operationId: adminCreateTalentChannel
+            summary: URL からチャンネルを取得して、タレントのチャンネルとして登録する
+            description: |
+                URL のホストで配信プラットフォームを判定し、worker が各プラットフォームの API でチャンネルを取得する。
+
+                | URL | 使う API |
+                |---|---|
+                | `youtube.com/channel/{id}`、`youtube.com/@{handle}` | YouTube Data API |
+                | `twitch.tv/{login}` | Twitch API |
+                | `twitcasting.tv/{screen_id}` | TwitCasting API |
+
+                タレント未設定のチャンネルとして登録済みなら、情報を更新してタレントに紐付ける。
+                別のタレントのチャンネルとして登録済みなら 409 を返す。
+            security:
+                - internalToken: []
+                  adminToken: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [url]
+                            properties:
+                                url:
+                                    type: string
+                                    format: uri
+            responses:
+                "201":
+                    description: 登録したチャンネル
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/YouTubeChannel"
+                "400":
+                    $ref: "#/components/responses/BadRequestWithMessage"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "409":
+                    $ref: "#/components/responses/Conflict"
+
+    /admin/channels/{channelId}:
+        parameters:
+            - $ref: "#/components/parameters/ChannelId"
+        get:
+            tags: [admin]
+            operationId: adminGetChannel
+            summary: チャンネルを取得する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: チャンネル
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/YouTubeChannel"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        delete:
+            tags: [admin]
+            operationId: adminDeleteChannel
+            summary: チャンネルを削除する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "204":
+                    description: 削除した
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /admin/users:
+        get:
+            tags: [admin]
+            operationId: adminListUsers
+            summary: ユーザー一覧を取得する（登録順）
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: ユーザー一覧
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [users]
+                                properties:
+                                    users:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/User"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+
+    /admin/users/{userId}:
+        parameters:
+            - name: userId
+              in: path
+              required: true
+              schema:
+                  type: string
+        get:
+            tags: [admin]
+            operationId: adminGetUser
+            summary: ユーザーを取得する
+            security:
+                - internalToken: []
+                  adminToken: []
+            responses:
+                "200":
+                    description: ユーザー
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/AdminForbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
 components:
     securitySchemes:
         internalToken:
@@ -735,6 +1218,12 @@ components:
             description: |
                 ユーザーの認証。Auth0 が発行したアクセストークン（`aud` = 内部APIの Identifier）。
                 検証内容は冒頭の「アクセストークンの検証」を参照。
+        adminToken:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: |
+                管理者の認証。userToken と同じ Auth0 のアクセストークンで、`permissions` に `admin` を含むもの。
 
     parameters:
         ProgramId:
@@ -751,6 +1240,30 @@ components:
             schema:
                 type: integer
                 minimum: 1
+        ChannelId:
+            name: channelId
+            in: path
+            required: true
+            schema:
+                type: integer
+                minimum: 1
+        Page:
+            name: page
+            in: query
+            description: ページ番号（1 始まり）
+            schema:
+                type: integer
+                minimum: 1
+                default: 1
+        PageSize:
+            name: pageSize
+            in: query
+            description: 1ページの件数
+            schema:
+                type: integer
+                minimum: 1
+                maximum: 100
+                default: 10
 
     responses:
         BadRequest:
@@ -784,6 +1297,35 @@ components:
                     example:
                         status: error
                         message: Forbidden
+        BadRequestWithMessage:
+            description: |
+                リクエストが不正。worker の判断による理由（チャンネルが見つからない、対応していない URL など）は
+                `message` に日本語で入れ、admin はそのまま画面に表示する。
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: YouTubeチャンネルが見つかりませんでした。URLを確認してください。
+        AdminForbidden:
+            description: トークンは正しいが、権限 `admin` がない（または email が確認済みでない）
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: Forbidden
+        Conflict:
+            description: 登録済みのデータと重複する（同じ名前のタレント、別のタレントに登録済みのチャンネルなど）。理由は `message` に入れる
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        status: error
+                        message: このチャンネルは別のタレントに登録されています。
         NotFound:
             description: 対象が存在しない
             content:
@@ -1244,3 +1786,162 @@ components:
                     type: boolean
                 notificationMyoshiCreateProgram:
                     type: boolean
+
+        AdminSession:
+            type: object
+            required: [sub, email]
+            properties:
+                sub:
+                    type: string
+                    description: Auth0 のユーザー ID
+                email:
+                    type: string
+
+        YouTubeChannel:
+            description: YouTubeChannel テーブルの列。Twitch・ツイキャスのチャンネルも `platform` を変えて保存する。
+            type: object
+            required:
+                - id
+                - channelId
+                - customUrl
+                - talentId
+                - title
+                - icon
+                - bannerExternalUrl
+                - url
+                - subscriberCount
+                - callbackUrl
+                - platform
+                - createdAt
+                - updatedAt
+            properties:
+                id:
+                    type: integer
+                channelId:
+                    type: string
+                customUrl:
+                    type: string
+                talentId:
+                    type: [integer, "null"]
+                title:
+                    type: string
+                icon:
+                    type: string
+                bannerExternalUrl:
+                    type: [string, "null"]
+                url:
+                    type: string
+                subscriberCount:
+                    type: integer
+                callbackUrl:
+                    type: string
+                platform:
+                    $ref: "#/components/schemas/Platform"
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+
+        AdminTalent:
+            description: Talent テーブルのすべての列。
+            allOf:
+                - $ref: "#/components/schemas/Talent"
+                - type: object
+                  required: [createdAt, updatedAt]
+                  properties:
+                      createdAt:
+                          type: string
+                          format: date-time
+                      updatedAt:
+                          type: string
+                          format: date-time
+
+        AdminProgramDetail:
+            allOf:
+                - $ref: "#/components/schemas/Program"
+                - type: object
+                  required: [talent, colaboTalents]
+                  properties:
+                      talent:
+                          oneOf:
+                              - $ref: "#/components/schemas/AdminTalent"
+                              - type: "null"
+                      colaboTalents:
+                          type: array
+                          items:
+                              $ref: "#/components/schemas/AdminTalent"
+
+        AdminProgramPage:
+            type: object
+            required: [programs, count]
+            properties:
+                programs:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Program"
+                count:
+                    type: integer
+                    description: 条件に合う番組の総数（ページ分割の前）
+
+        AdminTalentPage:
+            type: object
+            required: [talents, count]
+            properties:
+                talents:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/AdminTalent"
+                count:
+                    type: integer
+                    description: 条件に合うタレントの総数（ページ分割の前）
+
+        TalentInput:
+            description: 管理画面から登録・編集するタレントの情報。アイコン・バナー・登録者数は worker が YouTube から取る。
+            type: object
+            additionalProperties: false
+            required: [nameJp, nameEn, birthday, debut, youtubeChannelUrl, isGraduated, isGroup]
+            properties:
+                nameJp:
+                    type: string
+                    minLength: 1
+                nameEn:
+                    type: string
+                    minLength: 1
+                birthday:
+                    type: string
+                    format: date
+                    description: 日本時間の 0 時として保存する（年は 2016 年に固定する運用）
+                debut:
+                    type: string
+                    format: date
+                    description: 日本時間の 0 時として保存する
+                youtubeChannelUrl:
+                    type: string
+                    format: uri
+                    description: メインの YouTube チャンネル（`/channel/{id}` または `/@{handle}`）
+                isGraduated:
+                    type: boolean
+                isGroup:
+                    type: boolean
+
+        HoloRelationMapTalent:
+            type: object
+            required: [channelId, customUrl, uploadPlaylistId, icon, name, groups]
+            properties:
+                channelId:
+                    type: string
+                customUrl:
+                    type: string
+                uploadPlaylistId:
+                    type: string
+                    description: アップロード動画の再生リスト ID（チャンネル ID の先頭 `UC` を `UU` にしたもの）
+                icon:
+                    type: string
+                name:
+                    type: string
+                groups:
+                    type: array
+                    items:
+                        type: string

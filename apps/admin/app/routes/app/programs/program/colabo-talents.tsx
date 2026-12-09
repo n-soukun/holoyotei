@@ -1,27 +1,20 @@
 import type { Route } from "./+types/colabo-talents";
 import { DataTable } from "../../talents/data-table";
 import { columns } from "../../talents/columns";
-import {
-  getDataTableParams,
-  useDataTableProps,
-} from "~/hooks/use-data-table-props";
+import { data } from "react-router";
+import { useDataTableProps } from "~/hooks/use-data-table-props";
+import { getListQuery } from "~/lib/listQuery.server";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { findColaboTalentsByProgramId } =
-    await import("~/services/talents.server");
-  const programId = Number(params.programId);
-  const { pagination, columnFilters } = getDataTableParams(request);
-
-  const { talents, count } = await findColaboTalentsByProgramId(programId, {
-    pagination,
-    columnFilters,
+  const { api, session, headers } = await requireAdmin(request);
+  const { filters, page, pageSize } = getListQuery(request);
+  const res = await api.talents.$get({
+    query: { page, pageSize, nameJp: filters.nameJp, colaboProgramId: params.programId },
   });
-
-  if (!talents) {
-    throw new Response("Not Found", { status: 404 });
-  }
-
-  return { colaboTalents: talents, count };
+  if (!res.ok) throw await apiError(res, session);
+  const { talents, count } = await res.json();
+  return data({ colaboTalents: talents, count }, { headers });
 }
 
 export const handle = {

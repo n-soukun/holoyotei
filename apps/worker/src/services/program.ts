@@ -2,7 +2,7 @@ import type { Program } from "@holoyotei/db";
 import { Prisma } from "@holoyotei/db";
 import { prisma } from "../lib/prisma.js";
 import { NoticeEventName, sendNoticeService } from "./sendNotice.js";
-import { mainYouTubeChannelArgs, ProgramStatus } from "./shared.js";
+import { mainYouTubeChannelArgs, type PageParams, ProgramStatus, programTopicName, toSkipTake } from "./shared.js";
 
 export async function createProgram(
     createData: Prisma.ProgramCreateInput,
@@ -43,7 +43,7 @@ export async function createProgram(
 
     //-- トピックの作成 --//
     if (!oldProgram) {
-        const topicName = `program-${newProgram.platform}_${newProgram.id}`;
+        const topicName = programTopicName(newProgram);
         await prisma.webPushTopic.create({
             data: {
                 topic: topicName,
@@ -223,4 +223,63 @@ export async function getTotalLiveViewers(): Promise<number> {
         _sum: { concurrentViewers: true },
     });
     return result._sum.concurrentViewers ?? 0;
+}
+
+//==================== 管理画面 ====================//
+
+/** 管理画面の番組一覧で並べ替えに使える列 */
+export type AdminProgramSortField = "scheduledStartTime" | "status";
+
+export type AdminProgramListParams = PageParams & {
+    /** タイトルの部分一致（大文字小文字を区別しない） */
+    title?: string | undefined;
+    status?: ProgramStatus | undefined;
+    /** 担当タレント */
+    talentId?: number | undefined;
+    /** コラボ出演したタレント */
+    colaboTalentId?: number | undefined;
+    sort: { field: AdminProgramSortField; desc: boolean }[];
+};
+
+/** 管理画面の番組一覧を取得する。並べ替えの指定がなければ id 昇順 */
+export async function listProgramsForAdmin(params: AdminProgramListParams): Promise<{ programs: Program[]; count: number }> {
+    const where: Prisma.ProgramWhereInput = {
+        ...(params.title ? { title: { contains: params.title, mode: "insensitive" } } : {}),
+        ...(params.status !== undefined ? { status: params.status } : {}),
+        ...(params.talentId !== undefined ? { talentId: params.talentId } : {}),
+        ...(params.colaboTalentId !== undefined ? { colaboTalents: { some: { id: params.colaboTalentId } } } : {}),
+    };
+    const orderBy: Prisma.ProgramOrderByWithRelationInput[] = [
+        ...params.sort.map(({ field, desc }) => ({ [field]: desc ? "desc" : "asc" })),
+        { id: "asc" },
+    ];
+
+    const [programs, count] = await prisma.$transaction([
+        prisma.program.findMany({ where, orderBy, ...toSkipTake(params) }),
+        prisma.program.count({ where }),
+    ]);
+    return { programs, count };
+}
+
+const programDetailInclude = {
+    talent: true,
+    colaboTalents: true,
+} satisfies Prisma.ProgramInclude;
+export type ProgramDetail = Prisma.ProgramGetPayload<{ include: typeof programDetailInclude }>;
+
+/** 番組を担当タレントとコラボタレント付きで取得する */
+export async function getProgramDetail(programId: number): Promise<ProgramDetail | null> {
+    return prisma.program.findUnique({ where: { id: programId }, include: programDetailInclude });
+}
+
+/** 番組とその通知トピックを削除する。存在しなければ false */
+export async function deleteProgram(programId: number): Promise<boolean> {
+    return prisma.$transaction(async (tx) => {
+        const program = await tx.program.findUnique({ where: { id: programId }, select: { id: true, platform: true } });
+        if (!program) return false;
+
+        await tx.program.delete({ where: { id: programId } });
+        await tx.webPushTopic.deleteMany({ where: { topic: programTopicName(program) } });
+        return true;
+    });
 }

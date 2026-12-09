@@ -1,23 +1,20 @@
 import type { Route } from "./+types/colabo-programs";
 import { DataTable as ProgramDataTable } from "../../programs/data-table";
 import { columns as programColumns } from "../../programs/columns";
-import {
-  getDataTableParams,
-  useDataTableProps,
-} from "~/hooks/use-data-table-props";
+import { data } from "react-router";
+import { useDataTableProps } from "~/hooks/use-data-table-props";
+import { getListQuery } from "~/lib/listQuery.server";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { findColaboProgramsByTalentId } =
-    await import("~/services/program.server");
-  const talentId = Number(params.talentId);
-  const dataTableParams = getDataTableParams(request);
-
-  const { programs, count } = await findColaboProgramsByTalentId(
-    talentId,
-    dataTableParams
-  );
-
-  return { colabooPrograms: programs, count };
+  const { api, session, headers } = await requireAdmin(request);
+  const { filters, ...query } = getListQuery(request);
+  const res = await api.programs.$get({
+    query: { ...query, title: filters.title, status: filters.status, colaboTalentId: params.talentId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  const { programs, count } = await res.json();
+  return data({ colabooPrograms: programs, count }, { headers });
 }
 
 export const handle = {

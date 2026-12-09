@@ -1,6 +1,6 @@
 "use client";
 
-import type { Talent } from "@holoyotei/db";
+import type { AdminTalentResponse } from "@holoyotei/worker/internal-api";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -17,7 +17,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
 
-export const columns: ColumnDef<Talent>[] = [
+export const columns: ColumnDef<AdminTalentResponse>[] = [
   {
     accessorKey: "icon",
     header: () => <div className="text-center w-10">アイコン</div>,

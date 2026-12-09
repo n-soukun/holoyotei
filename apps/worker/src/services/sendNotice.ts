@@ -1,6 +1,6 @@
 import Mustache from "mustache";
 import { sendNotificationsQueue } from "../queues/sendNotifications.js";
-import { Program, Talent } from "@holoyotei/db";
+import type { Program, Talent } from "@holoyotei/db";
 
 export enum NoticeEventName {
     ProgramStart = "start",

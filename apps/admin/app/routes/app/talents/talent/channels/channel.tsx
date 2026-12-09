@@ -7,23 +7,25 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import { Link, redirect } from "react-router";
+import { data, Link, redirect } from "react-router";
+import {
+  apiError,
+  requireAdmin,
+  withAuthHeaders,
+} from "~/services/accessToken.server";
 import { Button } from "~/components/ui/button";
 
 export const handle = {
   breadcrumb: "チャンネル詳細",
 };
 
-export async function loader({ params }: Route.ComponentProps) {
-  const { findChannelById } = await import("~/services/channel.server");
-  const channelId = Number(params.channelId);
-  const channel = await findChannelById(channelId);
-
-  if (!channel) {
-    throw new Response("Not Found", { status: 404 });
-  }
-
-  return { channel };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.channels[":channelId"].$get({
+    param: { channelId: params.channelId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ channel: await res.json() }, { headers });
 }
 
 export default function TalentChannelPage({
@@ -93,13 +95,18 @@ export default function TalentChannelPage({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const { deleteChannel } = await import("~/services/channel.server");
-  const channelId = Number(params.channelId);
+  const { api, session, headers } = await requireAdmin(request);
   const formData = await request.formData();
-  const actionType = formData.get("_action");
-  if (actionType === "deleteChannel") {
-    await deleteChannel(channelId);
-    return redirect(`/app/talents/${params.talentId}/channels`);
+  if (formData.get("_action") !== "deleteChannel") {
+    return data(null, { headers });
   }
-  return null;
+
+  const res = await api.channels[":channelId"].$delete({
+    param: { channelId: params.channelId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  return withAuthHeaders(
+    redirect(`/app/talents/${params.talentId}/channels`),
+    headers
+  );
 }

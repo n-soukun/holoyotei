@@ -8,7 +8,4 @@ export default defineConfig({
   server: {
     port: 8788, // 変更したいポート番号
   },
-  ssr: {
-    external: ["@holoyotei/twitch"],
-  },
 });

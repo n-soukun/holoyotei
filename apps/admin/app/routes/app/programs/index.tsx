@@ -1,22 +1,21 @@
-import {
-  getDataTableParams,
-  useDataTableProps,
-} from "~/hooks/use-data-table-props";
+import { data } from "react-router";
+import { useDataTableProps } from "~/hooks/use-data-table-props";
 import type { Route } from "./+types/index";
 
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { PageHeader } from "~/components/page-header";
-import { findManyPrograms } from "~/services/program.server";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
+import { getListQuery } from "~/lib/listQuery.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { pagination, columnFilters, sorting } = getDataTableParams(request);
-  const { programs, count } = await findManyPrograms({
-    pagination,
-    columnFilters,
-    sorting,
+  const { api, session, headers } = await requireAdmin(request);
+  const { filters, ...query } = getListQuery(request);
+  const res = await api.programs.$get({
+    query: { ...query, title: filters.title, status: filters.status },
   });
-  return { programs, count };
+  if (!res.ok) throw await apiError(res, session);
+  return data(await res.json(), { headers });
 }
 
 export default function TalentsIndexRoute({

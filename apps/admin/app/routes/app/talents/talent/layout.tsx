@@ -1,25 +1,22 @@
 import { PageHeader } from "~/components/page-header";
 import type { Route } from "./+types/layout";
-import { Outlet } from "react-router";
+import { data, Outlet } from "react-router";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import type { TabListData } from "~/components/tab-list";
 import { TabList } from "~/components/tab-list";
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findTalentById } = await import("~/services/talents.server");
-  const talentId = Number(params.talentId);
-  const talent = await findTalentById(talentId);
-  if (!talent) {
-    throw new Response("Not Found", { status: 404 });
-  }
-
-  return { talent };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.talents[":talentId"].$get({ param: { talentId: params.talentId } });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ talent: await res.json() }, { headers });
 }
 
 export const handle = {
   breadcrumb: "タレント詳細",
 };
 
-const data: TabListData = [
+const tabs: TabListData = [
   { id: "home", title: "詳細", link: "/app/talents/:talentId" },
   {
     id: "programs",
@@ -48,7 +45,7 @@ export default function TalentPageLayout({ loaderData }: Route.ComponentProps) {
         bgUrl={loaderData.talent.banner ?? undefined}
       />
       <TabList
-        data={data.map((tab) => ({
+        data={tabs.map((tab) => ({
           ...tab,
           link: tab.link.replace(":talentId", String(loaderData.talent.id)),
         }))}

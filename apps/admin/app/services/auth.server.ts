@@ -2,15 +2,14 @@ import { Authenticator } from "remix-auth";
 import { Auth0Strategy } from "remix-auth-auth0";
 import type { OAuth2Tokens } from "arctic";
 import z from "zod";
-import type { User } from "@holoyotei/db";
 
 import { env } from "~/config/env";
-import { upsertUserForAuth } from "./user.server";
+import type { SessionUserData } from "./sessions.server";
 
 interface Auth0ReturnData {
   accessToken: string;
   refreshToken: string | null;
-  profile: Pick<User, "id" | "email">;
+  profile: SessionUserData;
   provider: string;
 }
 
@@ -24,53 +23,35 @@ authenticator.use(
       clientSecret: env.AUTH0_CLIENT_SECRET,
       redirectURI: env.AUTH0_CALLBACK_URL,
       scopes: ["openid", "profile", "email", "offline_access"],
+      // 内部APIで検証できるアクセストークン（JWT）を受け取る
+      audience: env.AUTH0_AUDIENCE,
     },
-    async ({ tokens, request }) => {
-      // here you can use the params above to get the user and return it
-      // what you do inside this and how you find the user is up to you
+    async ({ tokens }) => {
+      // 管理者の権限は worker が確認する（callback で /admin/session を呼ぶ）。
+      // 管理画面へのログインでは DB にユーザーを作らない。
       const userInfo = await fetchAuth0UserInfo(tokens);
-      const dbUser = await upsertUserForAuth({
-        email: userInfo.email || "",
-        name: userInfo.name || "No Name",
-        icon: userInfo.picture || undefined,
-      });
       return {
         accessToken: tokens.accessToken(),
         refreshToken: tokens.hasRefreshToken() ? tokens.refreshToken() : null,
-        profile: dbUser,
-        provider: userInfo.sub?.split("|")[0] ?? "unknown",
+        profile: {
+          sub: userInfo.sub,
+          email: userInfo.email ?? "",
+          name: userInfo.name ?? null,
+          picture: userInfo.picture ?? null,
+        },
+        provider: userInfo.sub.split("|")[0] ?? "unknown",
       };
     }
   ),
   "auth0"
 );
 
-const userInfoResponseDataScheme = z
-  .object({
-    sub: z.string(),
-    name: z.string(),
-    given_name: z.string(),
-    family_name: z.string(),
-    middle_name: z.string(),
-    nickname: z.string(),
-    preferred_username: z.string(),
-    profile: z.string(),
-    picture: z.string(),
-    website: z.string(),
-    email: z.string(),
-    email_verified: z.boolean(),
-    gender: z.string(),
-    birthdate: z.string(),
-    zoneinfo: z.string(),
-    locale: z.string(),
-    phone_number: z.string(),
-    phone_number_verified: z.boolean(),
-    address: z.object({
-      country: z.string(),
-    }),
-    updated_at: z.string(),
-  })
-  .partial();
+const userInfoResponseDataScheme = z.object({
+  sub: z.string(),
+  name: z.string().optional(),
+  picture: z.string().optional(),
+  email: z.string().optional(),
+});
 type UserInfoResponseData = z.infer<typeof userInfoResponseDataScheme>;
 
 async function fetchAuth0UserInfo(

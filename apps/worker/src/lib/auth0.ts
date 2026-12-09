@@ -16,6 +16,8 @@ export type AccessTokenUser = {
     sub: string;
     email: string;
     emailVerified: boolean;
+    /** Auth0 の RBAC で付与された権限（内部APIの「Add Permissions in the Access Token」で入る） */
+    permissions: string[];
 };
 
 /**
@@ -35,7 +37,10 @@ export async function verifyAccessToken(token: string): Promise<AccessTokenUser 
         if (typeof payload.sub !== "string" || typeof email !== "string" || email === "") {
             return null;
         }
-        return { sub: payload.sub, email, emailVerified: emailVerified === true };
+        const permissions = Array.isArray(payload.permissions)
+            ? payload.permissions.filter((p): p is string => typeof p === "string")
+            : [];
+        return { sub: payload.sub, email, emailVerified: emailVerified === true, permissions };
     } catch (error) {
         // 公開鍵の取得がタイムアウトしたのはトークンのせいではない
         if (error instanceof errors.JWKSTimeout) throw error;

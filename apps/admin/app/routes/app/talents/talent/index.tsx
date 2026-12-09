@@ -7,17 +7,16 @@ import {
 } from "~/components/ui/card";
 import type { Route } from "./+types/index";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import { Link } from "react-router";
+import { data, Link } from "react-router";
+import { formatDate } from "~/lib/utils";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import { Button } from "~/components/ui/button";
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findTalentById } = await import("~/services/talents.server");
-  const talentId = Number(params.talentId);
-  const talent = await findTalentById(talentId);
-  if (!talent) {
-    throw new Response("Not Found", { status: 404 });
-  }
-  return { talent };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.talents[":talentId"].$get({ param: { talentId: params.talentId } });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ talent: await res.json() }, { headers });
 }
 
 export default function TalentPage({
@@ -34,12 +33,14 @@ export default function TalentPage({
               <FieldGroup>
                 <Field>
                   <FieldLabel>誕生日</FieldLabel>
-                  {loaderData.talent.birthday.getMonth() + 1}/
-                  {loaderData.talent.birthday.getDate()}
+                  {formatDate(loaderData.talent.birthday, {
+                    month: "numeric",
+                    day: "numeric",
+                  })}
                 </Field>
                 <Field>
                   <FieldLabel>デビュー日</FieldLabel>
-                  {loaderData.talent.debut.toLocaleDateString()}
+                  {formatDate(loaderData.talent.debut)}
                 </Field>
                 <Field>
                   <FieldLabel>メインチャンネルURL</FieldLabel>

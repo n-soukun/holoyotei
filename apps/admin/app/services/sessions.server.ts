@@ -1,12 +1,18 @@
-// app/sessions.ts
 import { createCookieSessionStorage, type SessionData } from "react-router";
-import type { User } from "@holoyotei/db";
 
-export type SessionUserData = Pick<User, "id" | "email">;
+/** セッションに保存する管理者の情報（Auth0 のプロフィール） */
+export type SessionUserData = {
+    /** Auth0 のユーザー ID */
+    sub: string;
+    email: string;
+    name: string | null;
+    picture: string | null;
+};
 
 type CookieSessionData = SessionData & {
     user: SessionUserData;
     accessToken: string;
+    provider: string;
     strategy: string;
     error: string;
 };
@@ -14,7 +20,6 @@ type CookieSessionData = SessionData & {
 const isProduction = process.env.NODE_ENV === "production";
 
 export const sessionStorage = createCookieSessionStorage<CookieSessionData>({
-    // a Cookie from `createCookie` or the CookieOptions to create one
     cookie: {
         name: "__session",
         httpOnly: true,

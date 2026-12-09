@@ -1,4 +1,5 @@
-import { redirect } from "react-router";
+import { data } from "react-router";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import type { Route } from "./+types/edit";
 import { PageHeader } from "~/components/page-header";
 
@@ -6,17 +7,16 @@ export const handle = {
   breadcrumb: "プログラム編集",
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findProgramById } = await import("~/services/program.server");
-  const programId = Number(params.programId);
-  const program = await findProgramById(programId);
-  if (!program) {
-    throw new Response("Not Found", { status: 404 });
-  }
-  return { program };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.programs[":programId"].$get({
+    param: { programId: params.programId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  return data({ program: await res.json() }, { headers });
 }
 
-export default async function ProgramEditPage({
+export default function ProgramEditPage({
   loaderData,
 }: Route.ComponentProps) {
   return (
@@ -31,7 +31,8 @@ export default async function ProgramEditPage({
   );
 }
 
-export async function action({ params, request }: Route.ActionArgs) {
-  // 実装予定
-  return null;
+export async function action({ request }: Route.ActionArgs) {
+  // 実装予定（管理者以外は呼べないようにだけしておく）
+  const { headers } = await requireAdmin(request);
+  return data(null, { headers });
 }

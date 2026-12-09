@@ -1,7 +1,7 @@
-import { Outlet, redirect, useMatches } from "react-router";
+import { data, Outlet, useMatches } from "react-router";
 import type { Route } from "./+types/dashboard";
 
-import { sessionStorage } from "~/services/sessions.server";
+import { requireAdmin } from "~/services/accessToken.server";
 import { AppSidebar } from "~/components/app-sidebar";
 import {
     Breadcrumb,
@@ -17,27 +17,12 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from "~/components/ui/sidebar";
-import { findUserById } from "~/services/user.server";
 import { Fragment } from "react/jsx-runtime";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const cookie = request.headers.get("Cookie");
-    const session = await sessionStorage.getSession(cookie);
-
-    if (!session.has("user")) {
-        throw redirect("/login");
-    }
-
-    const sessionUser = session.get("user");
-    if (!sessionUser || !sessionUser.id) {
-        throw redirect("/login");
-    }
-    const dbUser = await findUserById(sessionUser.id);
-    if (!dbUser) {
-        throw redirect("/login");
-    }
-
-    return { user: dbUser };
+    // 管理者のプロフィールは Auth0 のものを表示する（DB のユーザーは見ない）
+    const { user, headers } = await requireAdmin(request);
+    return data({ user }, { headers });
 }
 
 export default function Page({ loaderData }: Route.ComponentProps) {
@@ -60,7 +45,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                 user={{
                     name: loaderData.user.name ?? "Unknown",
                     email: loaderData.user.email,
-                    avatar: loaderData.user.icon ?? "/avatars/default.png",
+                    avatar: loaderData.user.picture ?? "/avatars/default.png",
                 }}
             />
             <SidebarInset>

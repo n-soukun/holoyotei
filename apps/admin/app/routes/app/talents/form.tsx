@@ -13,6 +13,7 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Switch } from "~/components/ui/switch";
+import { toDateInputValue } from "~/lib/utils";
 
 export const formSchema = z.object({
   nameJp: z.string().min(1, "Name (JP) is required"),
@@ -35,8 +36,8 @@ export function TalentForm({
     defaultValues: {
       nameJp: "",
       nameEn: "",
-      birthday: new Date().toISOString().split("T")[0],
-      debut: new Date().toISOString().split("T")[0],
+      birthday: toDateInputValue(new Date().toISOString()),
+      debut: toDateInputValue(new Date().toISOString()),
       youtubeChannelUrl: "",
       isGraduated: false,
       isGroup: false,

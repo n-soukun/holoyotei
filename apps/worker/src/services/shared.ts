@@ -1,5 +1,16 @@
 import type { Prisma, Program, Talent, YouTubeChannel } from "@holoyotei/db";
 
+/** タレントの通知トピック名 */
+export const TALENT_TOPIC_PREFIX = "talent-";
+export const talentTopicName = (talentId: number) => `${TALENT_TOPIC_PREFIX}${talentId}`;
+
+/** 番組の通知トピック名 */
+export const programTopicName = (program: Pick<Program, "id" | "platform">) => `program-${program.platform}_${program.id}`;
+
+/** 管理画面の一覧のページ指定（page は 1 始まり） */
+export type PageParams = { page: number; pageSize: number };
+export const toSkipTake = ({ page, pageSize }: PageParams) => ({ skip: (page - 1) * pageSize, take: pageSize });
+
 /** Program.status の値 */
 export const ProgramStatus = {
     Scheduled: 0,

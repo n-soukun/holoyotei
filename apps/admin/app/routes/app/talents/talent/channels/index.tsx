@@ -1,4 +1,7 @@
-import { useSubmit } from "react-router";
+import { data, useActionData, useSubmit } from "react-router";
+import { ActionError } from "~/components/action-error";
+import { readErrorMessage } from "~/lib/internalApi.server";
+import { apiError, requireAdmin } from "~/services/accessToken.server";
 import type z from "zod";
 
 import type { Route } from "./+types/index";
@@ -9,13 +12,13 @@ import {
   formSchema as AddChannelFormScheme,
 } from "./add-channel-dialog";
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const { findChannelByTalentId } = await import("~/services/channel.server");
-  const talentId = Number(params.talentId);
-
-  const channels = await findChannelByTalentId(talentId);
-
-  return { channels };
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { api, session, headers } = await requireAdmin(request);
+  const res = await api.talents[":talentId"].channels.$get({
+    param: { talentId: params.talentId },
+  });
+  if (!res.ok) throw await apiError(res, session);
+  return data(await res.json(), { headers });
 }
 
 export default function TalentPage({
@@ -23,6 +26,7 @@ export default function TalentPage({
   loaderData,
 }: Route.ComponentProps) {
   const submit = useSubmit();
+  const actionData = useActionData<typeof action>();
 
   const handleAddChannel = async (
     data: z.infer<typeof AddChannelFormScheme>
@@ -44,6 +48,7 @@ export default function TalentPage({
             <h3 className=" font-medium">チャンネル一覧</h3>
             <AddChannelDialog onSubmit={handleAddChannel} />
           </div>
+          <ActionError message={actionData?.error} />
           <DataTable data={loaderData.channels} columns={channelColumns} />
         </div>
       </div>
@@ -52,24 +57,31 @@ export default function TalentPage({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const { createChannelFromURL } = await import("~/services/channel.server");
-  const talentId = Number(params.talentId);
+  const { api, session, headers } = await requireAdmin(request);
 
   const formData = await request.formData();
-  const data = Object.fromEntries(formData);
-  const parseResult = AddChannelFormScheme.safeParse(data);
+  const parseResult = AddChannelFormScheme.safeParse(
+    Object.fromEntries(formData)
+  );
   if (!parseResult.success) {
-    return new Response(
-      JSON.stringify({ errors: parseResult.error.format() }),
-      {
-        status: 400,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+    return data(
+      { error: "有効なURLを入力してください。" },
+      { status: 400, headers }
     );
   }
-  await createChannelFromURL(talentId, parseResult.data.url);
 
-  return new Response(null, { status: 204 });
+  // チャンネル情報の取得（YouTube・Twitch・ツイキャスのAPI）は worker が行う
+  const res = await api.talents[":talentId"].channels.$post({
+    param: { talentId: params.talentId },
+    json: { url: parseResult.data.url },
+  });
+  if (res.status === 400 || res.status === 409) {
+    return data(
+      { error: await readErrorMessage(res) },
+      { status: res.status, headers }
+    );
+  }
+  if (!res.ok) throw await apiError(res, session);
+
+  return data({ error: null }, { headers });
 }

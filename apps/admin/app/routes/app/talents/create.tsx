@@ -1,12 +1,17 @@
-import { redirect, useSubmit } from "react-router";
+import { data, redirect, useActionData, useSubmit } from "react-router";
 import type z from "zod";
-
-import type { Prisma } from "@holoyotei/db";
 
 import type { Route } from "./+types/create";
 
 import { TalentForm, formSchema } from "./form";
 import { PageHeader } from "~/components/page-header";
+import { ActionError } from "~/components/action-error";
+import { readErrorMessage } from "~/lib/internalApi.server";
+import {
+  apiError,
+  requireAdmin,
+  withAuthHeaders,
+} from "~/services/accessToken.server";
 
 export const handle = {
   breadcrumb: "タレント新規作成",
@@ -14,6 +19,7 @@ export const handle = {
 
 export default function TalentCreatePage() {
   const submit = useSubmit();
+  const actionData = useActionData<typeof action>();
 
   const handleCreate = async (data: z.infer<typeof formSchema>) => {
     await submit(
@@ -33,6 +39,7 @@ export default function TalentCreatePage() {
       />
       <div className="py-8 px-4 ">
         <div className="container mx-auto">
+          <ActionError message={actionData?.error} />
           <TalentForm onSubmit={handleCreate} />
         </div>
       </div>
@@ -41,71 +48,29 @@ export default function TalentCreatePage() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const { fetchYTChannelFromURL } = await import("~/services/youtube.server");
-  const { createTalent } = await import("~/services/talents.server");
+  const { api, session, headers } = await requireAdmin(request);
 
   const formData = await request.formData();
-  const json = JSON.parse(formData.get("data") as string);
-  console.log("Received form data:", json);
-  const result = formSchema.safeParse(json);
-  if (!result.success) {
-    return new Response(JSON.stringify({ errors: result.error.format() }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-  }
-  const talentData = result.data;
-
-  const youtubeChannelInfo = await fetchYTChannelFromURL(
-    talentData.youtubeChannelUrl
+  const result = formSchema.safeParse(
+    JSON.parse(String(formData.get("data") ?? "null"))
   );
-  if (!youtubeChannelInfo) {
-    return new Response(
-      JSON.stringify({ error: "YouTubeチャンネルが見つかりませんでした。" }),
-      {
-        status: 400,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+  if (!result.success) {
+    return data(
+      { error: "入力内容を確認してください。" },
+      { status: 400, headers }
     );
   }
 
-  const createTalentData: Prisma.TalentCreateInput = {
-    nameJp: talentData.nameJp,
-    nameEn: talentData.nameEn,
-    birthday: new Date(talentData.birthday),
-    debut: new Date(talentData.debut),
-    icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url ?? "",
-    banner: youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl ?? "",
-    youtubeChannelUrl: talentData.youtubeChannelUrl,
-    youtubeSubscribers: parseInt(
-      youtubeChannelInfo.statistics?.subscriberCount ?? "0",
-      10
-    ),
-    isGraduated: talentData.isGraduated,
-    isGroup: talentData.isGroup,
-    ytChannels: {
-      create: {
-        channelId: youtubeChannelInfo.id!,
-        customUrl: youtubeChannelInfo.snippet?.customUrl || "",
-        title: youtubeChannelInfo.snippet?.title || "",
-        icon: youtubeChannelInfo.snippet?.thumbnails?.default?.url || "",
-        bannerExternalUrl:
-          youtubeChannelInfo.brandingSettings?.image?.bannerExternalUrl || "",
-        url: `https://www.youtube.com/channel/${youtubeChannelInfo.id}`,
-        subscriberCount: parseInt(
-          youtubeChannelInfo.statistics?.subscriberCount || "0",
-          10
-        ),
-        callbackUrl: "",
-      },
-    },
-  };
+  // YouTube チャンネルの情報の取得と保存は worker が行う
+  const res = await api.talents.$post({ json: result.data });
+  if (res.status === 400 || res.status === 409) {
+    return data(
+      { error: await readErrorMessage(res) },
+      { status: res.status, headers }
+    );
+  }
+  if (!res.ok) throw await apiError(res, session);
 
-  const createdTalent = await createTalent(createTalentData);
-
-  return redirect(`/app/talents/${createdTalent.id}`);
+  const talent = await res.json();
+  return withAuthHeaders(redirect(`/app/talents/${talent.id}`), headers);
 }

@@ -2,12 +2,14 @@ import type { Prisma, User } from "@holoyotei/db";
 import { isKnownError, isNotFound } from "@holoyotei/db";
 import { prisma } from "../lib/prisma.js";
 import { deleteAuth0UsersByEmail } from "../lib/auth0.js";
-import { mainYouTubeChannelArgs, SidebarTalent, toSidebarTalent } from "./shared.js";
-import { talentSummarySelect, TalentSummary } from "./talent.js";
-
-/** ユーザーのタレント用通知トピック名 */
-const talentTopicName = (talentId: number) => `talent-${talentId}`;
-const TALENT_TOPIC_PREFIX = "talent-";
+import {
+    mainYouTubeChannelArgs,
+    type SidebarTalent,
+    TALENT_TOPIC_PREFIX,
+    talentTopicName,
+    toSidebarTalent,
+} from "./shared.js";
+import { talentSummarySelect, type TalentSummary } from "./talent.js";
 
 /** ログイン時に Auth0 のプロフィールでユーザーを作成または更新する */
 export async function syncUser(profile: Pick<User, "email" | "name" | "icon">): Promise<User> {
@@ -199,4 +201,16 @@ export async function upsertWebPushSubscription(
         if (isKnownError(error) === "P2003") return false;
         throw error;
     }
+}
+
+//==================== 管理画面 ====================//
+
+/** ユーザー一覧を取得する（登録順） */
+export async function listUsers(): Promise<User[]> {
+    return prisma.user.findMany({ orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+}
+
+/** ユーザーを取得する */
+export async function getUserById(userId: string): Promise<User | null> {
+    return prisma.user.findUnique({ where: { id: userId } });
 }
