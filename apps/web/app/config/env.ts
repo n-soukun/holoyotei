@@ -8,7 +8,8 @@ interface Env {
     AUTH0_AUDIENCE: string;
     AUTH0_CALLBACK_URL: string;
     AUTH0_RETURN_TO_URL: string;
-    COOKIE_DOMAIN: string;
+    /** 本番で Cookie を送るドメイン（任意） */
+    COOKIE_DOMAIN: string | undefined;
     COOKIE_SECRET: string;
 }
 
@@ -21,8 +22,9 @@ const AUTH0_DOMAIN = process.env.AUTH0_DOMAIN || "";
 const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE || "";
 const AUTH0_CALLBACK_URL = process.env.AUTH0_CALLBACK_URL || "";
 const AUTH0_RETURN_TO_URL = process.env.AUTH0_RETURN_TO_URL || "";
-const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || "localhost";
-const COOKIE_SECRET = process.env.COOKIE_SECRET || "please-change-me";
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
+// セッション Cookie の署名に使う。既定値を置くと未設定でも起動してしまうため必須にする
+const COOKIE_SECRET = process.env.COOKIE_SECRET || "";
 
 // バリデーション
 if (
@@ -36,6 +38,9 @@ if (
     !COOKIE_SECRET
 ) {
     throw new Error("Missing environment variables");
+}
+if (COOKIE_SECRET.length < 16) {
+    throw new Error("COOKIE_SECRET must be at least 16 characters");
 }
 
 export const env: Env = {

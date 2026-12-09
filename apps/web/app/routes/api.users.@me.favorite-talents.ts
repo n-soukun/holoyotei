@@ -26,7 +26,12 @@ export async function action({ request }: Route.ActionArgs) {
 
     const { accessToken, headers } = await requireAuth(request);
 
-    const body = await request.json();
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        throw getErrorResponse(400);
+    }
     const result = z.object({ talentId: z.string() }).safeParse(body);
     if (!result.success) {
         console.error(result.error);

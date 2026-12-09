@@ -41,12 +41,6 @@ export const meta = ({ loaderData }: Route.MetaArgs) => {
     ];
 };
 
-export const header = () => {
-    return {
-        "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=30",
-    };
-};
-
 async function fetchPrograms(query: InferRequestType<typeof internalApi.programs.$get>["query"]) {
     const res = await internalApi.programs.$get({ query });
     if (!res.ok) {

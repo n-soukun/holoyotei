@@ -24,6 +24,8 @@ import { Switch } from "../../components/ui/switch";
 import { useBeforeUnload } from "../../hooks/useBeforeUnload";
 import { useNavigationBlocker } from "../../hooks/useNavigationBlocker";
 import { clsx } from "clsx";
+import { toast } from "sonner";
+import type { NotificationActionData } from "./route";
 
 const formSchema = z.object({
     notification_gerira: z.boolean(),
@@ -38,7 +40,14 @@ export interface NotificationSettingFormProps {
 
 export const NotificationSettingForm = ({ user }: NotificationSettingFormProps) => {
     const { t } = useTranslation();
-    const fetcher = useFetcher();
+    const fetcher = useFetcher<NotificationActionData>();
+
+    // 保存に失敗したら知らせる（変更内容はフォームに残る）
+    useEffect(() => {
+        if (fetcher.state === "idle" && fetcher.data?.status === "error") {
+            toast.error(t("settings.save_error"));
+        }
+    }, [fetcher.state, fetcher.data, t]);
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema) as unknown as Resolver<z.infer<typeof formSchema>>,
         values: {

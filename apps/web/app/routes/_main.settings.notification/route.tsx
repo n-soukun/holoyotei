@@ -55,6 +55,8 @@ export type LoaderData = {
     description: string;
 };
 
+export type NotificationActionData = { message: string; status: "success" | "error" };
+
 export async function action({ request }: Route.ActionArgs) {
     const { accessToken, headers } = await requireAuth(request);
 
@@ -69,16 +71,15 @@ export async function action({ request }: Route.ActionArgs) {
         },
     });
     if (!res.ok) {
-        throw getErrorResponse(500);
+        // エラー画面にせず、フォームで失敗を知らせる
+        console.error("Failed to update notification settings:", res.status);
+        return data({ message: "Failed to save", status: "error" } satisfies NotificationActionData, {
+            status: 500,
+            headers,
+        });
     }
 
-    return data(
-        {
-            message: "OK",
-            status: "success",
-        },
-        { headers }
-    );
+    return data({ message: "OK", status: "success" } satisfies NotificationActionData, { headers });
 }
 
 export default function Settings({ loaderData }: Route.ComponentProps) {

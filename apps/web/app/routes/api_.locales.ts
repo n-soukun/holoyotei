@@ -3,7 +3,7 @@ import { cacheHeader } from "pretty-cache-header";
 import { z } from "zod";
 
 import { getAuth, withAuthHeaders } from "../modules/accessToken.server";
-import { resources } from "../config/i18n";
+import { resources, supportedLngs } from "../config/i18n";
 import { internalApiAs } from "../lib/internalApi.server";
 
 import type { Route } from "./+types/api_.locales";
@@ -51,12 +51,24 @@ export async function loader({ request }: Route.LoaderArgs) {
     return Response.json(namespaces[ns], { headers });
 }
 
+/**
+ * 言語を切り替えたあとの戻り先。同じサイトのパスだけを許す
+ * （`//evil.com` や `/\evil.com` のような、外部サイトへのリダイレクトになる値は null）。
+ */
+function toSameOriginPath(callback: FormDataEntryValue | null, requestUrl: string): string | null {
+    if (typeof callback !== "string" || !callback.startsWith("/")) return null;
+    const base = new URL(requestUrl);
+    const url = new URL(callback, base);
+    if (url.origin !== base.origin) return null;
+    return url.pathname + url.search + url.hash;
+}
+
 export const action = async ({ request }: Route.ActionArgs) => {
     const body = await request.formData();
-    const lng = body.get("lng") as string;
-    const callback = body.get("callback") as string;
+    const lng = body.get("lng");
+    const callback = toSameOriginPath(body.get("callback"), request.url);
 
-    if (!callback.startsWith("/")) {
+    if (callback === null || typeof lng !== "string" || !supportedLngs.includes(lng)) {
         return new Response(null, {
             status: 400,
             statusText: "Bad Request",

@@ -1,7 +1,7 @@
 import { env } from "../config/env";
 import { sessionStorage } from "~/modules/sessions.server";
 
-import type { Route } from "./+types/auth.logout";
+import type { Route } from "./+types/auth.change-password";
 import { getErrorResponse } from "~/utils/errorResponses";
 
 export const action = async ({ request }: Route.ActionArgs) => {
@@ -27,8 +27,6 @@ export const action = async ({ request }: Route.ActionArgs) => {
             connection: "Username-Password-Authentication",
         }),
     });
-
-    console.log("Change password response:", res);
 
     if (!res.ok) {
         if (res.status === 404) {

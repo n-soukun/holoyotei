@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Dexie, Table } from "dexie";
 
 const DB_NAME = "Holoyotei";
 const DB_VERSION = 2;
+const REFRESH_INTERVAL_MS = 5_000;
 
 export interface NotificationData {
   id: string;
@@ -26,53 +27,42 @@ class HoloyoteiDB extends Dexie {
   }
 }
 
+// IndexedDB の接続はブラウザで 1 つだけ作って使い回す（描画のたびに作ると接続が増え続ける）
+let db: HoloyoteiDB | undefined;
+function getDB(): HoloyoteiDB {
+  db ??= new HoloyoteiDB();
+  return db;
+}
+
 export const useNotificationHistory = () => {
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
-  const db = new HoloyoteiDB();
 
-  const fetchNotifications = async () => {
-    if (!db) return;
-    const notifications: NotificationData[] = await db.notifications
-      .orderBy("timestamp")
-      .reverse()
-      .limit(10)
-      .toArray();
-    setNotifications(notifications);
-  };
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const latest = await getDB().notifications.orderBy("timestamp").reverse().limit(10).toArray();
+      setNotifications(latest);
+    } catch (error) {
+      console.error("通知の履歴を読み込めませんでした:", error);
+    }
+  }, []);
 
+  // Service Worker が保存した通知を、一定間隔で読み込み直す
   useEffect(() => {
-    db.on("ready", fetchNotifications);
-
-    const timerId = setInterval(() => {
-      fetchNotifications();
-    }, 5_000);
-
-    return () => {
-      clearInterval(timerId);
-    };
-  });
+    fetchNotifications();
+    const timerId = setInterval(fetchNotifications, REFRESH_INTERVAL_MS);
+    return () => clearInterval(timerId);
+  }, [fetchNotifications]);
 
   const setReadAll = async () => {
-    if (!db) return;
     // すべての通知を既読にする
-    const notifications = await db.notifications.toArray();
-    const updatedNotifications = notifications.map((n) => {
-      n.read = true;
-      return n;
-    });
-    await db.notifications.bulkPut(updatedNotifications);
-    fetchNotifications();
+    await getDB().notifications.toCollection().modify({ read: true });
+    await fetchNotifications();
   };
 
   const setClick = async (id: string) => {
-    if (!db) return;
     // クリックした通知を更新
-    const notification = await db.notifications.get(id);
-    if (notification) {
-      notification.click = true;
-      await db.notifications.put(notification);
-      fetchNotifications();
-    }
+    await getDB().notifications.update(id, { click: true });
+    await fetchNotifications();
   };
 
   return { notifications, setReadAll, setClick };

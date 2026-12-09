@@ -165,7 +165,11 @@ self.addEventListener("activate", (event) => {
     });
 });
 
+// ページの移動だけ、ナビゲーションプリロードの応答を使う。
+// それ以外（事前キャッシュしたファイルなど）は workbox の処理に任せる
+// （同じリクエストに respondWith を 2 回呼ぶとエラーになる）
 self.addEventListener("fetch", (event) => {
+    if (event.request.mode !== "navigate") return;
     event.respondWith(
         (async () => {
             const preloadResponse = await event.preloadResponse;
@@ -184,8 +188,8 @@ self.addEventListener("push", async (event) => {
             try {
                 const data = parseNotificationData(event.data.json());
 
-                // 通知の表示
-                self.registration.showNotification(decodeHTML(data.title), {
+                // 通知の表示（表示し終える前に処理を終えると、ブラウザが代わりの通知を出すことがある）
+                await self.registration.showNotification(decodeHTML(data.title), {
                     body: decodeHTML(data.body),
                     icon: data.icon,
                     timestamp: data.timestamp,
@@ -209,9 +213,7 @@ self.addEventListener("notificationclick", (event) => {
                 event.notification.close();
 
                 const data = parseNotificationData(event.notification.data);
-                NotificationModel.setRead(data.id);
-
-                event.waitUntil(self.clients.openWindow(data.url));
+                await Promise.all([NotificationModel.setRead(data.id), self.clients.openWindow(data.url)]);
             } catch (error) {
                 console.error("Notification click handling failed:", error);
             }

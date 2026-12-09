@@ -1,6 +1,7 @@
 // app/sessions.ts
 import { createCookieSessionStorage, SessionData } from "react-router";
 import type { User } from "~/types/internalApi";
+import { env } from "~/config/env";
 
 export type SessionUserData = Pick<User, "id" | "email">;
 
@@ -11,7 +12,7 @@ type CookieSessionData = SessionData & {
     error: string;
 };
 
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = env.NODE_ENV === "production";
 
 export const sessionStorage = createCookieSessionStorage<CookieSessionData>({
     // a Cookie from `createCookie` or the CookieOptions to create one
@@ -21,8 +22,8 @@ export const sessionStorage = createCookieSessionStorage<CookieSessionData>({
         maxAge: 60 * 60 * 24,
         path: "/",
         sameSite: "lax",
-        secrets: [process.env.COOKIE_SECRET ?? "default"],
-        secure: false,
-        ...(isProduction ? { domain: process.env.COOKIE_DOMAIN, secure: true } : {}),
+        secrets: [env.COOKIE_SECRET],
+        secure: isProduction,
+        ...(isProduction ? { domain: env.COOKIE_DOMAIN } : {}),
     },
 });

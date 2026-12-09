@@ -11,13 +11,21 @@ export default {
     notification_empty: "No notifications",
     no_live: "There are no programs currently being streamed",
     login_or_signup: "Login / Sign Up",
+    not_found: {
+        title: "Page not found",
+        description: "The page you are looking for may have been moved or deleted, or the URL may be incorrect.",
+        back_to_top: "Back to top",
+    },
     error: {
         word: "Error",
+        topic_subscribe: "Failed to change the notification setting. Please try again later.",
     },
     talent_list: {
         myoshi: "My OSHI",
         myoshi_description: "You can receive notifications such as when your favorite starts streaming.",
         myoshi_empty: "Add your favorite!",
+        myoshi_load_error: "Failed to load your favorites. Please try again later.",
+        myoshi_save_error: "Failed to save your favorites. Please try again later.",
         register_count: "Registered",
         myoshi_login: "<login>Login</login><space> </space>to register your favorite!",
         recommend: "Recommendation",
@@ -136,6 +144,7 @@ export default {
             delete_account_description:
                 "If you delete your account, all registration information will be deleted. This action cannot be undone.",
             delete_account_confirm: "Are you sure you want to delete your account? This action cannot be undone.",
+            delete_account_error: "Failed to delete your account. Please try again later.",
             delete_account_button: "Delete Account",
         },
         notification: {
@@ -157,6 +166,7 @@ export default {
             myoshi_stream_create_description: "We will notify you when a stream frame of your favorite is created.",
         },
         save_alert: "There are unsaved changes.",
+        save_error: "Failed to save your settings. Please try again later.",
     },
     screen_reader: {
         talent_icon: "{{name}}'s icon",

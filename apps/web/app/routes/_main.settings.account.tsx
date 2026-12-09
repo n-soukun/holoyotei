@@ -3,7 +3,7 @@ import { requireAuthOrRedirect } from "~/modules/accessToken.server";
 import type { Route } from "./+types/_main.settings.account";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
-import { data, Form, redirect, useFetcher, useNavigate } from "react-router";
+import { data, useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { SettingHeader } from "~/components/SettingHeader";
 import { internalApiAs } from "~/lib/internalApi.server";
@@ -55,7 +55,6 @@ export default function AcountSetting({ loaderData }: Route.ComponentProps) {
     const { t } = useTranslation();
     const { user, provider } = loaderData;
     const fetcher = useFetcher();
-    const navigate = useNavigate();
 
     const [changeMailSentCount, setChangeMailSentCount] = useState(0);
 
@@ -63,17 +62,23 @@ export default function AcountSetting({ loaderData }: Route.ComponentProps) {
         fetcher.submit(new FormData(), { method: "post", action: "/auth/logout" });
     };
 
-    const handleDeleteAccount = () => {
-        if (confirm(t("settings.account.delete_account_confirm")!)) {
-            fetcher
-                .submit(new FormData(), { method: "delete", action: "/api/users/@me" })
-                .then(() => {
-                    navigate("/goodbye");
-                })
-                .catch(() => {
-                    toast.error("アカウント削除に失敗しました。");
-                });
+    const [deleting, setDeleting] = useState(false);
+
+    const handleDeleteAccount = async () => {
+        if (!confirm(t("settings.account.delete_account_confirm")!)) return;
+        setDeleting(true);
+        try {
+            // fetcher.submit は失敗しても例外にならないため、応答を見て確かめる
+            const res = await fetch("/api/users/@me", { method: "DELETE" });
+            if (!res.ok) throw new Error(`Failed to delete account: ${res.status}`);
+        } catch (error) {
+            console.error(error);
+            toast.error(t("settings.account.delete_account_error"));
+            setDeleting(false);
+            return;
         }
+        // ページを読み込み直して、画面に残っているユーザー情報も消す
+        window.location.assign("/goodbye");
     };
 
     const handleChangePassword = async () => {
@@ -154,7 +159,7 @@ export default function AcountSetting({ loaderData }: Route.ComponentProps) {
                     )}
                 </div>
                 <div className=" font-bold text-lg mt-8 mb-4">{t("settings.account.manage")}</div>
-                <button className=" w-full text-left flex items-center gap-4 bg-card border border-border rounded-lg p-4">
+                <div className=" w-full text-left flex items-center gap-4 bg-card border border-border rounded-lg p-4">
                     <div className="grow">
                         <div className=" font-medium text-sm">{t("account_menu.logout")}</div>
                         <div className=" mt-1 text-[0.8rem] text-muted-foreground">
@@ -164,18 +169,18 @@ export default function AcountSetting({ loaderData }: Route.ComponentProps) {
                     <Button variant="secondary" onClick={handleLogout}>
                         {t("account_menu.logout")}
                     </Button>
-                </button>
-                <button className="w-full mt-4 text-left flex items-center gap-4 bg-card border border-border rounded-lg p-4">
+                </div>
+                <div className="w-full mt-4 text-left flex items-center gap-4 bg-card border border-border rounded-lg p-4">
                     <div className="grow">
                         <div className=" font-medium text-sm">{t("settings.account.delete_account")}</div>
                         <div className=" mt-1 text-[0.8rem] text-sm text-muted-foreground">
                             {t("settings.account.delete_account_description")}
                         </div>
                     </div>
-                    <Button variant="destructive" onClick={handleDeleteAccount}>
+                    <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleting}>
                         {t("settings.account.delete_account_button")}
                     </Button>
-                </button>
+                </div>
             </div>
         </div>
     );

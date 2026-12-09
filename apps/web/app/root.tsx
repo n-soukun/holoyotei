@@ -10,6 +10,7 @@ import {
     useRouteError,
     data,
     useRevalidator,
+    isRouteErrorResponse,
 } from "react-router";
 import { useChangeLanguage } from "remix-i18next/react";
 import { useSetAtom } from "jotai";
@@ -23,6 +24,7 @@ import styles from "./styles/tailwind.css?url";
 import sonnerStyles from "sonner/dist/styles.css?url";
 
 import { internalApiAs } from "./lib/internalApi.server";
+import { NotFound } from "./components/NotFound";
 import LogoBlack from "./assets/holoyotei_alpha_black.png";
 import { useServiceWorker } from "./hooks/useServiceWorker";
 import { userAtom } from "./atoms/user.atom";
@@ -80,8 +82,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         }
     }
 
-    // 言語設定をCookieに保存
-    headers.append("Set-Cookie", await localeCookie.serialize(locale));
+    // 言語設定をCookieに保存（変わるときだけ。毎回 Set-Cookie を付けると、未ログインのページも共有キャッシュできなくなる）
+    const currentLocaleCookie = await localeCookie.parse(request.headers.get("Cookie"));
+    if (currentLocaleCookie !== locale) {
+        headers.append("Set-Cookie", await localeCookie.serialize(locale));
+    }
 
     return data(
         { nonce, locale, theme, user },
@@ -100,13 +105,16 @@ export default function AppWithProviders() {
     const previousUserIdRef = useRef<string | null>(user?.id ?? null);
 
     useEffect(() => {
-        if (user) {
-            setUser({
-                name: user.name ?? t("user.default_name"),
-                icon: user.icon,
-                email: user.email,
-            });
-        }
+        // ログアウトしたら画面のユーザー情報も消す
+        setUser(
+            user
+                ? {
+                      name: user.name ?? t("user.default_name"),
+                      icon: user.icon,
+                      email: user.email,
+                  }
+                : null
+        );
 
         // ユーザーIDが変わった場合のみ再取得（ログイン/ログアウト/ユーザー切り替え時）
         const currentUserId = user?.id ?? null;
@@ -162,7 +170,35 @@ export function ErrorBoundary() {
     }
 
     const error = useRouteError();
-    console.error(error);
+    const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+    if (!isNotFound) console.error(error);
+
+    // 利用者には状態に応じた説明だけを見せる。内部のエラーメッセージは開発時だけ表示する
+    let detail: string | null = null;
+    if (isRouteErrorResponse(error)) {
+        detail = `${error.status} ${error.statusText}`;
+    } else if (import.meta.env.DEV && error instanceof Error) {
+        detail = error.message;
+    }
+
+    // loader などが 404 を投げたときも、404 のページを出す（存在しない URL は routes/$.tsx が受ける）
+    if (isNotFound) {
+        return (
+            <html lang="ja">
+                <head>
+                    <meta charSet="utf-8" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1" />
+                    <title>Not Found</title>
+                    <Meta />
+                    <Links nonce={nonce} />
+                </head>
+                <body>
+                    <NotFound />
+                    <Scripts nonce={nonce} />
+                </body>
+            </html>
+        );
+    }
 
     return (
         <html lang="en">
@@ -181,7 +217,7 @@ export function ErrorBoundary() {
                             <br />
                             An unexpected error has occurred. Please try again later.
                             <hr className="my-4" />
-                            <div className=" text-sm text-gray-600">{(error as Error).message}</div>
+                            {detail && <div className=" text-sm text-gray-600">{detail}</div>}
                         </div>
                     </div>
                 </div>

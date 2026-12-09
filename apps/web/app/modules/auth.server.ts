@@ -37,8 +37,6 @@ const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
 
         const provider = profile.sub.split("|")[0] ?? "unknown";
 
-        console.log("Auth0 profile:", profile);
-
         if (!profile.email) {
             throw new Error("Email not found in Auth0 profile");
         }
@@ -51,7 +49,13 @@ const auth0Strategy = new Auth0Strategy<Auth0ReturnData>(
             throw new Error(`Failed to sync user: ${res.status}`);
         }
         const user = await res.json();
-        return { accessToken: tokens.accessToken(), refreshToken: tokens.refreshToken(), provider, profile: user };
+        return {
+            accessToken: tokens.accessToken(),
+            // Auth0 がリフレッシュトークンを返さない設定でもログインできるようにする
+            refreshToken: tokens.hasRefreshToken() ? tokens.refreshToken() : null,
+            provider,
+            profile: user,
+        };
     }
 );
 

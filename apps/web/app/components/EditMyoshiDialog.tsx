@@ -10,7 +10,6 @@ import {
 } from "./ui/dialog";
 
 import { useEffect, useState } from "react";
-import { useFetcher } from "react-router";
 import { RxDragHandleDots2 } from "react-icons/rx";
 import { FaTrash } from "react-icons/fa";
 
@@ -62,45 +61,46 @@ const TalentItem: React.FC<TalentItemProps> = ({ talent, onDelete }) => {
 export interface EditMyoshiDialogProps {
     children?: React.ReactNode;
     open?: boolean;
-    onSave?: (idList: number[]) => void;
+    /** 保存する。成功したら true（ダイアログを閉じる）、失敗したら false（開いたまま） */
+    onSave?: (idList: number[]) => Promise<boolean>;
     onOpenChange?: (isOpen: boolean) => void;
 }
+
+type LoadState = "loading" | "loaded" | "error";
 
 export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditMyoshiDialogProps) => {
     const { t } = useTranslation();
     const [_open, setOpen] = useState(false);
-    const [defaultTalentsFetched, setdefaultTalentsFetched] = useState<boolean>(false);
+    const [loadState, setLoadState] = useState<LoadState>("loading");
+    const [saving, setSaving] = useState(false);
     const [favoriteTalents, setFavoriteTalents] = useState<TalentItemData[]>([]);
 
-    const myFavoritFetcher = useFetcher<MyFavoriteLoaderData>();
-
-    const loadFavoriteTalents = () => {
-        myFavoritFetcher.load("/api/users/@me/favorite-talents");
-    };
-
     useEffect(() => {
-        if (myFavoritFetcher.data && !defaultTalentsFetched) {
-            console.log("Set default favorite talents");
-            setdefaultTalentsFetched(true);
-            setFavoriteTalents(myFavoritFetcher.data.talents);
-        }
-    }, [myFavoritFetcher.data, defaultTalentsFetched]);
-
-    useEffect(() => {
-        if (typeof open === "boolean") {
-            setOpen(open);
-            if (open) {
-                loadFavoriteTalents();
-            } else {
-                console.log("Reset favorite talents 1");
-                setdefaultTalentsFetched(false);
-            }
-        } else {
-            console.log("Reset favorite talents 2");
-            setdefaultTalentsFetched(false);
-            setOpen(false);
-        }
+        setOpen(open === true);
     }, [open]);
+
+    // 開くたびに、保存されている推しを読み込み直す（前回開いたときの一覧を使い回さない）
+    useEffect(() => {
+        if (!_open) return;
+        let cancelled = false;
+        setLoadState("loading");
+        (async () => {
+            try {
+                const res = await fetch("/api/users/@me/favorite-talents");
+                if (!res.ok) throw new Error(`Failed to load favorite talents: ${res.status}`);
+                const data = (await res.json()) as MyFavoriteLoaderData;
+                if (cancelled) return;
+                setFavoriteTalents(data.talents);
+                setLoadState("loaded");
+            } catch (error) {
+                console.error(error);
+                if (!cancelled) setLoadState("error");
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [_open]);
 
     const handleOpenChange = (isOpen: boolean) => {
         setOpen(isOpen);
@@ -136,11 +136,16 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
         setFavoriteTalents(favoriteTalents.filter((t) => t.id !== talentId));
     };
 
-    const handleSave = () => {
-        if (onSave) {
-            onSave(favoriteTalents.map((t) => t.id));
+    const handleSave = async () => {
+        if (!onSave) {
+            handleOpenChange(false);
+            return;
         }
-        setOpen(false);
+        setSaving(true);
+        const saved = await onSave(favoriteTalents.map((t) => t.id));
+        setSaving(false);
+        // 失敗したときは、編集内容を残したまま開いておく
+        if (saved) handleOpenChange(false);
     };
 
     return (
@@ -151,9 +156,9 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                     <DialogTitle>{t("talent_list.myoshi")}</DialogTitle>
                     <DialogDescription>{t("talent_list.myoshi_description")}</DialogDescription>
                 </DialogHeader>
-                {myFavoritFetcher.state === "loading" ? (
+                {loadState === "loading" ? (
                     <div className=" h-[218px] bg-gray-100 dark:bg-zinc-900 rounded-lg animate-pulse"></div>
-                ) : myFavoritFetcher.data ? (
+                ) : loadState === "loaded" ? (
                     <div className="border rounded-lg  mt-4">
                         <div className=" p-2 flex items-center justify-between border-b">
                             <div className="px-2">
@@ -179,7 +184,7 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                         </div>
                     </div>
                 ) : (
-                    <div>No data</div>
+                    <div className=" mt-4 text-sm text-red-500">{t("talent_list.myoshi_load_error")}</div>
                 )}
                 <DialogFooter className=" justify-end gap-2">
                     <DialogClose asChild>
@@ -187,11 +192,14 @@ export const EditMyoshiDialog = ({ children, open, onSave, onOpenChange }: EditM
                             {t("button_text.cancel")}
                         </Button>
                     </DialogClose>
-                    <DialogClose asChild>
-                        <Button type="button" variant="default" onClick={handleSave}>
-                            {t("button_text.save")}
-                        </Button>
-                    </DialogClose>
+                    <Button
+                        type="button"
+                        variant="default"
+                        onClick={handleSave}
+                        disabled={loadState !== "loaded" || saving}
+                    >
+                        {t("button_text.save")}
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

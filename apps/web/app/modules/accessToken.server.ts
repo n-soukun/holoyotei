@@ -5,7 +5,7 @@
 import { redirect, type Session } from "react-router";
 import { internalApiAs } from "~/lib/internalApi.server";
 import { getErrorResponse } from "~/utils/errorResponses";
-import { refreshAccessToken, refreshTokenCookie } from "./refreshToken.server";
+import { refreshAccessToken, RefreshTokenError, refreshTokenCookie, type RefreshedTokens } from "./refreshToken.server";
 import { sessionStorage } from "./sessions.server";
 
 /** 期限のこの時間前には更新する */
@@ -39,9 +39,39 @@ function isUsableAccessToken(token: string | undefined): token is string {
     return typeof exp === "number" && exp * 1000 - EXPIRY_MARGIN_MS > Date.now();
 }
 
-// 1つのリクエストで複数の loader が並列に呼んでも、更新は1回だけにする
-// （リフレッシュトークンのローテーションで同じトークンを2回使うと失効することがある）
+// 1つのリクエストで同じ loader が何度呼んでも、結果を使い回す
 const authCache = new WeakMap<Request, Promise<AuthResult>>();
+
+type RefreshResult = { tokens: RefreshedTokens; user: { id: string; email: string } };
+
+/** 同じリフレッシュトークンでの更新結果を使い回す時間 */
+const REFRESH_REUSE_MS = 10_000;
+const refreshes = new Map<string, Promise<RefreshResult>>();
+
+/**
+ * リフレッシュトークンでアクセストークンを更新する。同じトークンでの更新は 1 回にまとめる。
+ * 1 回のページ表示でも loader ごとに Request が別になるため、Request 単位では重複を防げない。
+ * 同じリフレッシュトークンを何度も使うと、ローテーションの再利用検知で失効することがある。
+ */
+function refreshOnce(refreshToken: string): Promise<RefreshResult> {
+    let pending = refreshes.get(refreshToken);
+    if (!pending) {
+        pending = (async () => {
+            const tokens = await refreshAccessToken(refreshToken);
+            if (!isUsableAccessToken(tokens.access_token)) {
+                throw new Error("Refreshed access token is not usable for the internal API");
+            }
+            const res = await internalApiAs(tokens.access_token).me.$get();
+            if (!res.ok) throw new Error(`Failed to get user: ${res.status}`);
+            const user = await res.json();
+            return { tokens, user: { id: user.id, email: user.email } };
+        })();
+        refreshes.set(refreshToken, pending);
+        const forget = () => setTimeout(() => refreshes.delete(refreshToken), REFRESH_REUSE_MS);
+        pending.then(forget, forget);
+    }
+    return pending;
+}
 
 /** リクエストのログイン状態とアクセストークンを取得する。必要ならトークンを更新する */
 export function getAuth(request: Request): Promise<AuthResult> {
@@ -66,16 +96,9 @@ async function resolveAuth(request: Request): Promise<AuthResult> {
     const refreshToken = await refreshTokenCookie.parse(cookieHeader);
     if (refreshToken) {
         try {
-            const tokens = await refreshAccessToken(refreshToken);
-            if (!isUsableAccessToken(tokens.access_token)) {
-                throw new Error("Refreshed access token is not usable for the internal API");
-            }
+            const { tokens, user } = await refreshOnce(refreshToken);
 
-            const res = await internalApiAs(tokens.access_token).me.$get();
-            if (!res.ok) throw new Error(`Failed to get user: ${res.status}`);
-            const user = await res.json();
-
-            session.set("user", { id: user.id, email: user.email });
+            session.set("user", user);
             session.set("accessToken", tokens.access_token);
             headers.append("Set-Cookie", await sessionStorage.commitSession(session));
             // リフレッシュトークンのローテーションに対応
@@ -85,6 +108,11 @@ async function resolveAuth(request: Request): Promise<AuthResult> {
             return { accessToken: tokens.access_token, session, headers };
         } catch (err) {
             console.warn("Refresh failed:", err);
+            // 失効・不正なリフレッシュトークンは消す。残すとページを開くたびに Auth0 へ更新を試みて失敗する。
+            // Auth0 の一時的な障害（5xx・通信エラー）では消さない（ログアウトさせない）
+            if (err instanceof RefreshTokenError && err.isInvalidToken) {
+                headers.append("Set-Cookie", await refreshTokenCookie.serialize("", { maxAge: 0 }));
+            }
         }
     }
 
@@ -100,7 +128,8 @@ async function resolveAuth(request: Request): Promise<AuthResult> {
 /** ログイン必須の API 用。未ログインなら 401 を投げる */
 export async function requireAuth(request: Request): Promise<AuthResult & { accessToken: string }> {
     const auth = await getAuth(request);
-    if (!auth.accessToken) throw getErrorResponse(401);
+    // セッションを消す Set-Cookie も付けて返す
+    if (!auth.accessToken) throw withAuthHeaders(getErrorResponse(401), auth.headers);
     return { ...auth, accessToken: auth.accessToken };
 }
 

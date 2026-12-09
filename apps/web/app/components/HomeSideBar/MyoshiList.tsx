@@ -12,6 +12,7 @@ import { TalentData, TalentItem, TalentItemSkeleton } from "./TalentItem";
 import { useHoloTV } from "~/hooks/useHoloTV";
 import { Edit } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { toast } from "sonner";
 
 function createMessage(talent: TalentData, t: TFunction): string | undefined {
     let message;
@@ -127,21 +128,27 @@ export const MyoshiList = ({ className, talents, onChange, open = true }: Myoshi
 
     const [isEditOpen, setIsEditOpen] = useState(false);
 
-    const handleSave = async (idList: number[]) => {
-        const res = await fetch("/api/users/@me/favorite-talents", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ talentId: idList.join(",") }),
-        });
-        if (res.ok) {
-            setIsEditOpen(false);
-            syncProgram();
-            if (onChange) {
-                onChange();
-            }
+    const handleSave = async (idList: number[]): Promise<boolean> => {
+        try {
+            const res = await fetch("/api/users/@me/favorite-talents", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ talentId: idList.join(",") }),
+            });
+            if (!res.ok) throw new Error(`Failed to save favorite talents: ${res.status}`);
+        } catch (error) {
+            console.error(error);
+            toast.error(t("talent_list.myoshi_save_error"));
+            return false;
         }
+        setIsEditOpen(false);
+        syncProgram();
+        if (onChange) {
+            onChange();
+        }
+        return true;
     };
 
     return (

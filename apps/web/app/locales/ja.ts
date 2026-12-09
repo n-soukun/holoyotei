@@ -10,13 +10,21 @@ export default {
     notification_empty: "通知はありません",
     no_live: "現在配信中の番組はありません",
     login_or_signup: "ログイン / 新規登録",
+    not_found: {
+        title: "ページが見つかりません",
+        description: "お探しのページは移動または削除されたか、URL が間違っている可能性があります。",
+        back_to_top: "トップへ戻る",
+    },
     error: {
         word: "エラー",
+        topic_subscribe: "通知の設定を変更できませんでした。しばらくしてからもう一度お試しください。",
     },
     talent_list: {
         myoshi: "My推し",
         myoshi_description: "My推しに登録すると、配信開始の通知などを受け取ることができます。",
         myoshi_empty: "あなたの推しを追加しましょう！",
+        myoshi_load_error: "My推しを読み込めませんでした。しばらくしてからもう一度お試しください。",
+        myoshi_save_error: "My推しを保存できませんでした。しばらくしてからもう一度お試しください。",
         register_count: "登録数",
         myoshi_login: "<login>ログイン</login>して推しを登録しよう！",
         recommend: "おすすめ",
@@ -135,6 +143,7 @@ export default {
             delete_account_description:
                 "アカウントを削除すると、登録情報がすべて削除されます。この操作は取り消せません。",
             delete_account_confirm: "本当にアカウントを削除しますか？この操作は取り消せません。",
+            delete_account_error: "アカウントを削除できませんでした。しばらくしてからもう一度お試しください。",
             delete_account_button: "退会する",
         },
         notification: {
@@ -155,6 +164,7 @@ export default {
             myoshi_stream_create_description: "配信がスケジュールされたら通知します",
         },
         save_alert: "保存していない変更があります。",
+        save_error: "設定を保存できませんでした。しばらくしてからもう一度お試しください。",
     },
     screen_reader: {
         talent_icon: "{{name}}のアイコン",

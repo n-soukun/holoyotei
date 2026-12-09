@@ -46,10 +46,9 @@ app.use(
                 // 開発時はHTTPでも動作させる
                 upgradeInsecureRequests: IS_PRODUCTION ? [] : null,
             },
-
-            // 開発時はHTTPでも動作させる
-            hsts: IS_PRODUCTION ? true : false,
         },
+        // 開発時はHTTPでも動作させる（HSTS は本番だけ送る）
+        strictTransportSecurity: IS_PRODUCTION,
         referrerPolicy: {
             policy: "strict-origin-when-cross-origin",
         },
@@ -75,10 +74,13 @@ app.use("/sw.js", (req, res, next) => {
     next();
 });
 
+const EMBED_PLAYERS = `self "https://www.youtube.com" "https://player.twitch.tv"`;
+
 app.use((req, res, next) => {
     res.setHeader(
         "Permissions-Policy",
-        "geolocation=(self), camera=(), microphone=(), fullscreen=(self), payment=(), autoplay=(), picture-in-picture=()"
+        // 全画面・自動再生・ピクチャーインピクチャーは HoloTV の埋め込みプレーヤー（YouTube・Twitch）で使う
+        `geolocation=(self), camera=(), microphone=(), fullscreen=(${EMBED_PLAYERS}), payment=(), autoplay=(${EMBED_PLAYERS}), picture-in-picture=(${EMBED_PLAYERS})`
     );
     next();
 });

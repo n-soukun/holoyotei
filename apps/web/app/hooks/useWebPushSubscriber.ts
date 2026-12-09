@@ -1,10 +1,10 @@
-import { useFetcher } from "react-router";
-import { useAtom, useAtomValue } from "jotai";
-import { useEffect, useState } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
+import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { topicAtom } from "../atoms/topic.atom";
 import { userAtom } from "../atoms/user.atom";
-import { ActionData } from "../routes/api.users.@me.topics";
+import { registerPushSubscription } from "../utils/webPush";
 
 type SubscriptionStatus = "unsubscribed" | "subscribed" | "invalid";
 
@@ -19,84 +19,64 @@ const requestNotificationPermission = async () => {
     if (!("Notification" in window)) {
         return false;
     }
-
-    const currentPermission = Notification.permission;
-
-    if (currentPermission === "default") {
-        const permission = await Notification.requestPermission();
-
-        if (permission !== "granted") {
-            return false;
-        }
-        return true;
+    if (Notification.permission === "default") {
+        return (await Notification.requestPermission()) === "granted";
     }
-
-    return currentPermission === "granted";
+    return Notification.permission === "granted";
 };
 
 export const useWebPushSubscriber = (topicId: string) => {
+    const { t } = useTranslation();
     const user = useAtomValue(userAtom);
-    const [topics, setTopics] = useAtom(topicAtom);
-    const [data, setData] = useState<ActionData | null>(null);
+    const topics = useAtomValue(topicAtom);
+    const setTopics = useSetAtom(topicAtom);
     const [reqStatus, setReqStatus] = useState<RequestStatus>("idle");
-    const [result, setResult] = useState<boolean | null>(null);
-    const fetcher = useFetcher<ActionData>();
-
-    useEffect(() => {
-        if (result === null) return;
-        if (result) {
-            setReqStatus("success");
-        } else {
-            setReqStatus("error");
-        }
-    }, [result]);
-
-    useEffect(() => {
-        if (fetcher.data) setData(fetcher.data);
-    }, [fetcher.data]);
-
-    useEffect(() => {
-        if (fetcher.state === "idle" && data) {
-            setResult(data.status === "success");
-        }
-    }, [data, fetcher.state, result]);
 
     const reset = () => {
-        setData(null);
-        setResult(null);
         setReqStatus("idle");
     };
 
     const setSubscription = async (mode: "subscribe" | "unsubscribe") => {
-        setResult(null);
-        setData(null);
         setReqStatus("pending");
-        fetcher.data = undefined;
+
         if (mode === "subscribe") {
-            const result = await requestNotificationPermission();
-            if (!result) {
+            const granted = await requestNotificationPermission();
+            if (!granted) {
                 toast.error("通知を登録できません", {
                     description: "通知が許可されていません。ブラウザの設定を確認してください。",
                 });
-                setResult(false);
+                setReqStatus("error");
                 return false;
             }
+            // 許可された直後は、このブラウザの購読がまだ登録されていないことがある
+            await registerPushSubscription();
         }
 
         const formData = new FormData();
         formData.append("topicId", topicId);
         formData.append("mode", mode);
 
-        fetcher.submit(formData, {
-            method: "POST",
-            action: "/api/users/@me/topics",
-        });
-
-        if (mode === "unsubscribe") {
-            setTopics(topics.filter((topic) => topic !== topicId));
-        } else {
-            setTopics([...topics, topicId]);
+        try {
+            const res = await fetch("/api/users/@me/topics", { method: "POST", body: formData });
+            if (!res.ok) throw new Error(`Failed to ${mode} topic: ${res.status}`);
+        } catch (error) {
+            // 失敗したら表示は変えない（登録済みの表示に切り替えない）
+            console.error(error);
+            toast.error(t("error.topic_subscribe"));
+            setReqStatus("error");
+            return false;
         }
+
+        // 成功したときだけ、表示中の購読状態を更新する
+        setTopics((current) =>
+            mode === "unsubscribe"
+                ? current.filter((topic) => topic !== topicId)
+                : current.includes(topicId)
+                  ? current
+                  : [...current, topicId]
+        );
+        setReqStatus("success");
+        return true;
     };
 
     const subscription: SubscriptionStatus =
