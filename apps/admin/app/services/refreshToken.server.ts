@@ -1,12 +1,15 @@
 import { createCookie } from "react-router";
 import { env } from "~/config/env";
 
+/** リフレッシュトークン（と、それに合わせたセッション）の Cookie の有効期間：30日 */
+export const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 30;
+
 export const refreshTokenCookie = createCookie("__refresh", {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30, // 30日間
+    maxAge: REFRESH_TOKEN_MAX_AGE,
 });
 
 export type RefreshedTokens = {
@@ -32,4 +35,18 @@ export async function refreshAccessToken(
 
     if (!response.ok) throw new Error("Failed to refresh access token");
     return await response.json();
+}
+
+/** リフレッシュトークンを Auth0 で失効させる（ログアウト時） */
+export async function revokeRefreshToken(refreshToken: string): Promise<void> {
+    const response = await fetch(`https://${env.AUTH0_DOMAIN}/oauth/revoke`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            client_id: env.AUTH0_CLIENT_ID,
+            client_secret: env.AUTH0_CLIENT_SECRET,
+            token: refreshToken,
+        }),
+    });
+    if (!response.ok) throw new Error(`Failed to revoke refresh token: ${response.status}`);
 }

@@ -3,7 +3,7 @@ import type z from "zod";
 
 import type { Route } from "./+types/create";
 
-import { TalentForm, formSchema } from "./form";
+import { TalentForm, formSchema, parseTalentFormData } from "./form";
 import { PageHeader } from "~/components/page-header";
 import { ActionError } from "~/components/action-error";
 import { readErrorMessage } from "~/lib/internalApi.server";
@@ -50,10 +50,7 @@ export default function TalentCreatePage() {
 export async function action({ request }: Route.ActionArgs) {
   const { api, session, headers } = await requireAdmin(request);
 
-  const formData = await request.formData();
-  const result = formSchema.safeParse(
-    JSON.parse(String(formData.get("data") ?? "null"))
-  );
+  const result = parseTalentFormData(await request.formData());
   if (!result.success) {
     return data(
       { error: "入力内容を確認してください。" },

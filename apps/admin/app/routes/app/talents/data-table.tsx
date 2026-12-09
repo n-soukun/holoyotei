@@ -49,7 +49,7 @@ export function DataTable<TData, TValue>({
       const newState = updator(pagination);
       onPaginationChange(newState);
     } else {
-      onPaginationChange(pagination);
+      onPaginationChange(updator);
     }
   };
 
@@ -81,9 +81,9 @@ export function DataTable<TData, TValue>({
     rowCount: rowCount,
   });
 
+  // 1 ページ目に戻すのは onColumnFiltersChange（URL の更新）で行う
   const handleNameJpFilterChange = (value: string) => {
     table.getColumn("nameJp")?.setFilterValue(value);
-    table.setPageIndex(0);
   };
 
   return (

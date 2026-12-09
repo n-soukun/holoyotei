@@ -25,6 +25,20 @@ export const formSchema = z.object({
   isGroup: z.boolean(),
 });
 
+/**
+ * action で受け取ったフォーム（data に JSON 文字列）を検証する。
+ * JSON として読めない場合も、入力が不正として扱う。
+ */
+export function parseTalentFormData(formData: FormData) {
+  let value: unknown = null;
+  try {
+    value = JSON.parse(String(formData.get("data") ?? "null"));
+  } catch {
+    // 不正な JSON は下の検証で失敗にする
+  }
+  return formSchema.safeParse(value);
+}
+
 export function TalentForm({
   defaultValues,
   onSubmit,

@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
+import { formatDateTime } from "~/lib/utils";
 
 export const columns: ColumnDef<AdminProgramResponse>[] = [
   {
@@ -38,7 +39,7 @@ export const columns: ColumnDef<AdminProgramResponse>[] = [
     sortingFn: "text",
     cell: ({ row }) => {
       const scheduledStartTime = row.getValue<string>("scheduledStartTime");
-      return new Date(scheduledStartTime).toLocaleString();
+      return formatDateTime(scheduledStartTime);
     },
   },
   {

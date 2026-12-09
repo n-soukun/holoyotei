@@ -107,7 +107,7 @@ info:
         | `services/talents.server.ts` createExportDataForHoloRelationMap | `GET /admin/talents/export` |
         | `services/channel.server.ts` findChannelByTalentId | `GET /admin/talents/{talentId}/channels` |
         | `services/channel.server.ts` createChannelFromURL（YouTube・Twitch・TwitCasting の API） | `POST /admin/talents/{talentId}/channels` |
-        | `services/channel.server.ts` findChannelById / deleteChannel | `GET` / `DELETE /admin/channels/{channelId}` |
+        | `services/channel.server.ts` findChannelById / deleteChannel | `GET` / `DELETE /admin/talents/{talentId}/channels/{channelId}` |
         | `services/user.server.ts` findAllUsers / findUserById | `GET /admin/users`、`GET /admin/users/{userId}` |
 
 servers:
@@ -1110,13 +1110,15 @@ paths:
                 "409":
                     $ref: "#/components/responses/Conflict"
 
-    /admin/channels/{channelId}:
+    /admin/talents/{talentId}/channels/{channelId}:
         parameters:
+            - $ref: "#/components/parameters/TalentId"
             - $ref: "#/components/parameters/ChannelId"
         get:
             tags: [admin]
             operationId: adminGetChannel
-            summary: チャンネルを取得する
+            summary: タレントのチャンネルを取得する
+            description: 別のタレントのチャンネルは 404 になる。
             security:
                 - internalToken: []
                   adminToken: []
@@ -1136,7 +1138,8 @@ paths:
         delete:
             tags: [admin]
             operationId: adminDeleteChannel
-            summary: チャンネルを削除する
+            summary: タレントのチャンネルを削除する
+            description: 別のタレントのチャンネルは 404 になる。
             security:
                 - internalToken: []
                   adminToken: []

@@ -7,22 +7,14 @@ import {
 } from "~/components/ui/card";
 import type { Route } from "./+types/index";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import { data, Link } from "react-router";
+import { Link } from "react-router";
 import { formatDate } from "~/lib/utils";
-import { apiError, requireAdmin } from "~/services/accessToken.server";
 import { Button } from "~/components/ui/button";
+import { ConfirmDeleteButton } from "~/components/confirm-delete-button";
+import { useTalent } from "./layout";
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-  const { api, session, headers } = await requireAdmin(request);
-  const res = await api.talents[":talentId"].$get({ param: { talentId: params.talentId } });
-  if (!res.ok) throw await apiError(res, session);
-  return data({ talent: await res.json() }, { headers });
-}
-
-export default function TalentPage({
-  params,
-  loaderData,
-}: Route.ComponentProps) {
+export default function TalentPage({ params }: Route.ComponentProps) {
+  const talent = useTalent();
   return (
     <>
       <div className="py-8 px-4 ">
@@ -33,25 +25,25 @@ export default function TalentPage({
               <FieldGroup>
                 <Field>
                   <FieldLabel>誕生日</FieldLabel>
-                  {formatDate(loaderData.talent.birthday, {
+                  {formatDate(talent.birthday, {
                     month: "numeric",
                     day: "numeric",
                   })}
                 </Field>
                 <Field>
                   <FieldLabel>デビュー日</FieldLabel>
-                  {formatDate(loaderData.talent.debut)}
+                  {formatDate(talent.debut)}
                 </Field>
                 <Field>
                   <FieldLabel>メインチャンネルURL</FieldLabel>
-                  {loaderData.talent.youtubeChannelUrl ? (
+                  {talent.youtubeChannelUrl ? (
                     <Link
-                      to={loaderData.talent.youtubeChannelUrl}
+                      to={talent.youtubeChannelUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-500 underline"
                     >
-                      {loaderData.talent.youtubeChannelUrl}
+                      {talent.youtubeChannelUrl}
                     </Link>
                   ) : (
                     "未設定"
@@ -59,15 +51,15 @@ export default function TalentPage({
                 </Field>
                 <Field>
                   <FieldLabel>メインチャンネル登録者数</FieldLabel>
-                  {loaderData.talent.youtubeSubscribers.toLocaleString()}人
+                  {talent.youtubeSubscribers.toLocaleString("ja-JP")}人
                 </Field>
                 <Field>
                   <FieldLabel>活動状況</FieldLabel>
-                  {loaderData.talent.isGraduated ? "卒業済み" : "活動中"}
+                  {talent.isGraduated ? "卒業済み" : "活動中"}
                 </Field>
                 <Field>
                   <FieldLabel>種別</FieldLabel>
-                  {loaderData.talent.isGroup
+                  {talent.isGroup
                     ? "グループタレント"
                     : "通常タレント"}
                 </Field>
@@ -96,12 +88,11 @@ export default function TalentPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form
-                method="post"
+              <ConfirmDeleteButton
                 action={`/app/talents/${params.talentId}/delete`}
-              >
-                <Button variant="destructive">削除</Button>
-              </form>
+                title="タレントを削除しますか？"
+                description={`「${talent.nameJp}」と、そのチャンネル・通知の設定を削除します。この操作は元に戻せません。`}
+              />
             </CardContent>
           </Card>
         </div>

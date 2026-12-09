@@ -56,7 +56,7 @@ const talentInputSchema = z.strictObject({
     isGroup: z.boolean(),
 });
 
-const channelIdParam = z.object({ channelId: positiveIntSchema });
+const talentChannelParam = z.object({ talentId: positiveIntSchema, channelId: positiveIntSchema });
 
 //==================== エラー ====================//
 
@@ -182,14 +182,15 @@ export const adminApi = new Hono()
         }
     )
 
-    //---------- channels ----------//
-    .get("/channels/:channelId", validate("param", channelIdParam), async (c) => {
-        const channel = await getChannel(c.req.valid("param").channelId);
+    .get("/talents/:talentId/channels/:channelId", validate("param", talentChannelParam), async (c) => {
+        const { talentId, channelId } = c.req.valid("param");
+        const channel = await getChannel(talentId, channelId);
         if (!channel) return error(c, 404);
         return c.json(channel, 200);
     })
-    .delete("/channels/:channelId", validate("param", channelIdParam), async (c) => {
-        const deleted = await deleteChannel(c.req.valid("param").channelId);
+    .delete("/talents/:talentId/channels/:channelId", validate("param", talentChannelParam), async (c) => {
+        const { talentId, channelId } = c.req.valid("param");
+        const deleted = await deleteChannel(talentId, channelId);
         if (!deleted) return error(c, 404);
         return c.body(null, 204);
     })

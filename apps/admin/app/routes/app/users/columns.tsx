@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Link } from "react-router";
+import { formatDate } from "~/lib/utils";
 
 export const columns: ColumnDef<AdminUserResponse>[] = [
   {
@@ -41,7 +42,7 @@ export const columns: ColumnDef<AdminUserResponse>[] = [
     sortingFn: "text",
     cell: ({ row }) => {
       const user = row.original;
-      return new Date(user.createdAt).toLocaleDateString("ja-JP", {
+      return formatDate(user.createdAt, {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",

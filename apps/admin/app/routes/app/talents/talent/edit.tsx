@@ -3,9 +3,10 @@ import type z from "zod";
 
 import type { Route } from "./+types/edit";
 
-import { TalentForm, formSchema } from "../form";
+import { TalentForm, formSchema, parseTalentFormData } from "../form";
 import { ActionError } from "~/components/action-error";
 import { toDateInputValue } from "~/lib/utils";
+import { useTalent } from "./layout";
 import { readErrorMessage } from "~/lib/internalApi.server";
 import {
   apiError,
@@ -17,24 +18,15 @@ export const handle = {
   breadcrumb: "タレント編集",
 };
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-  const { api, session, headers } = await requireAdmin(request);
-  const res = await api.talents[":talentId"].$get({
-    param: { talentId: params.talentId },
-  });
-  if (!res.ok) throw await apiError(res, session);
-  return data({ talent: await res.json() }, { headers });
-}
-
-export default function TalentEditPage({ loaderData }: Route.ComponentProps) {
+export default function TalentEditPage() {
   const actionData = useActionData<typeof action>();
-  const { talent } = loaderData;
+  const talent = useTalent();
   const defaultValues = {
     nameJp: talent.nameJp,
     nameEn: talent.nameEn,
     birthday: toDateInputValue(talent.birthday),
     debut: toDateInputValue(talent.debut),
-    youtubeChannelUrl: talent.youtubeChannelUrl ?? undefined,
+    youtubeChannelUrl: talent.youtubeChannelUrl ?? "",
     isGraduated: talent.isGraduated,
     isGroup: talent.isGroup,
   };
@@ -67,10 +59,7 @@ export default function TalentEditPage({ loaderData }: Route.ComponentProps) {
 export async function action({ params, request }: Route.ActionArgs) {
   const { api, session, headers } = await requireAdmin(request);
 
-  const formData = await request.formData();
-  const result = formSchema.safeParse(
-    JSON.parse(String(formData.get("data") ?? "null"))
-  );
+  const result = parseTalentFormData(await request.formData());
   if (!result.success) {
     return data(
       { error: "入力内容を確認してください。" },

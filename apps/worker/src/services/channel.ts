@@ -127,9 +127,9 @@ export async function listChannelsByTalent(talentId: number): Promise<YouTubeCha
     return prisma.youTubeChannel.findMany({ where: { talentId }, orderBy: { id: "asc" } });
 }
 
-/** チャンネルを取得する */
-export async function getChannel(channelId: number): Promise<YouTubeChannel | null> {
-    return prisma.youTubeChannel.findUnique({ where: { id: channelId } });
+/** タレントのチャンネルを取得する。別のタレントのチャンネルなら null */
+export async function getChannel(talentId: number, channelId: number): Promise<YouTubeChannel | null> {
+    return prisma.youTubeChannel.findFirst({ where: { id: channelId, talentId } });
 }
 
 export type CreateChannelResult =
@@ -183,8 +183,8 @@ export async function createChannelFromUrl(talentId: number, channelUrl: string)
     }
 }
 
-/** チャンネルを削除する。存在しなければ false */
-export async function deleteChannel(channelId: number): Promise<boolean> {
-    const { count } = await prisma.youTubeChannel.deleteMany({ where: { id: channelId } });
+/** タレントのチャンネルを削除する。存在しない（別のタレントのチャンネルを含む）なら false */
+export async function deleteChannel(talentId: number, channelId: number): Promise<boolean> {
+    const { count } = await prisma.youTubeChannel.deleteMany({ where: { id: channelId, talentId } });
     return count > 0;
 }

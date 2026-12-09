@@ -1,6 +1,6 @@
 import { PageHeader } from "~/components/page-header";
 import type { Route } from "./+types/layout";
-import { data, Outlet } from "react-router";
+import { data, Outlet, useRouteLoaderData } from "react-router";
 import { apiError, requireAdmin } from "~/services/accessToken.server";
 import { TabList, type TabListData } from "~/components/tab-list";
 
@@ -11,6 +11,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   });
   if (!res.ok) throw await apiError(res, session);
   return data({ program: await res.json() }, { headers });
+}
+
+/** 子ページで、このレイアウトが取得したプログラムを使う（同じプログラムを取得し直さない） */
+export function useProgram() {
+  const loaderData = useRouteLoaderData<typeof loader>("routes/app/programs/program/layout");
+  if (!loaderData) throw new Error("useProgram must be used inside the program layout");
+  return loaderData.program;
 }
 
 export const handle = {

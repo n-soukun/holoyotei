@@ -13,7 +13,7 @@ import {
   requireAdmin,
   withAuthHeaders,
 } from "~/services/accessToken.server";
-import { Button } from "~/components/ui/button";
+import { ConfirmDeleteButton } from "~/components/confirm-delete-button";
 
 export const handle = {
   breadcrumb: "チャンネル詳細",
@@ -21,8 +21,9 @@ export const handle = {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { api, session, headers } = await requireAdmin(request);
-  const res = await api.channels[":channelId"].$get({
-    param: { channelId: params.channelId },
+  // 別のタレントのチャンネルは 404 になる
+  const res = await api.talents[":talentId"].channels[":channelId"].$get({
+    param: { talentId: params.talentId, channelId: params.channelId },
   });
   if (!res.ok) throw await apiError(res, session);
   return data({ channel: await res.json() }, { headers });
@@ -61,7 +62,7 @@ export default function TalentChannelPage({
                 </Field>
                 <Field>
                   <FieldLabel>チャンネル登録者数</FieldLabel>
-                  {loaderData.channel.subscriberCount.toLocaleString()}人
+                  {loaderData.channel.subscriberCount.toLocaleString("ja-JP")}人
                 </Field>
                 <Field>
                   <FieldLabel>コールバックURL</FieldLabel>
@@ -82,10 +83,12 @@ export default function TalentChannelPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form method="post">
-                <input type="hidden" name="_action" value="deleteChannel" />
-                <Button variant="destructive">削除</Button>
-              </form>
+              <ConfirmDeleteButton
+                action={`/app/talents/${params.talentId}/channels/${params.channelId}`}
+                title="チャンネルを削除しますか？"
+                description={`「${loaderData.channel.title}」を削除します。この操作は元に戻せません。`}
+                fields={{ _action: "deleteChannel" }}
+              />
             </CardContent>
           </Card>
         </div>
@@ -101,8 +104,8 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data(null, { headers });
   }
 
-  const res = await api.channels[":channelId"].$delete({
-    param: { channelId: params.channelId },
+  const res = await api.talents[":talentId"].channels[":channelId"].$delete({
+    param: { talentId: params.talentId, channelId: params.channelId },
   });
   if (!res.ok) throw await apiError(res, session);
   return withAuthHeaders(

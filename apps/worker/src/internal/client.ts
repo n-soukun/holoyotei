@@ -59,5 +59,5 @@ export type AdminHoloRelationMapTalentResponse = InferResponseType<
     Admin["talents"]["export"]["$get"],
     200
 >["talents"][number];
-export type AdminChannelResponse = InferResponseType<Admin["channels"][":channelId"]["$get"], 200>;
+export type AdminChannelResponse = InferResponseType<Admin["talents"][":talentId"]["channels"][":channelId"]["$get"], 200>;
 export type AdminUserResponse = InferResponseType<Admin["users"][":userId"]["$get"], 200>;

@@ -1,4 +1,6 @@
 import { createCookieSessionStorage, type SessionData } from "react-router";
+import { env } from "~/config/env";
+import { REFRESH_TOKEN_MAX_AGE } from "./refreshToken.server";
 
 /** セッションに保存する管理者の情報（Auth0 のプロフィール） */
 export type SessionUserData = {
@@ -17,19 +19,19 @@ type CookieSessionData = SessionData & {
     error: string;
 };
 
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = env.NODE_ENV === "production";
 
 export const sessionStorage = createCookieSessionStorage<CookieSessionData>({
     cookie: {
         name: "__session",
         httpOnly: true,
-        maxAge: 60 * 60 * 24,
+        // リフレッシュトークンと同じ期間にする。セッション（管理者のプロフィール）が先に消えると、
+        // アクセストークンを更新できずにログインし直しになる。アクセストークンの期限は別に確認している
+        maxAge: REFRESH_TOKEN_MAX_AGE,
         path: "/",
         sameSite: "lax",
-        secrets: [process.env.COOKIE_SECRET ?? "default"],
-        secure: false,
-        ...(isProduction
-            ? { domain: process.env.COOKIE_DOMAIN, secure: true }
-            : {}),
+        secrets: [env.COOKIE_SECRET],
+        secure: isProduction,
+        ...(isProduction ? { domain: env.COOKIE_DOMAIN } : {}),
     },
 });

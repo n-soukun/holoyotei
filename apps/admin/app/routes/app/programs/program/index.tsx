@@ -12,25 +12,15 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { data, Link } from "react-router";
-import { apiError, requireAdmin } from "~/services/accessToken.server";
+import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { ConfirmDeleteButton } from "~/components/confirm-delete-button";
+import { useProgram } from "./layout";
+import { formatDateTime } from "~/lib/utils";
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-  const { api, session, headers } = await requireAdmin(request);
-  const res = await api.programs[":programId"].$get({
-    param: { programId: params.programId },
-  });
-  if (!res.ok) throw await apiError(res, session);
-  return data({ program: await res.json() }, { headers });
-}
-
-export default function ProgramPage({
-  params,
-  loaderData,
-}: Route.ComponentProps) {
-  const { program } = loaderData;
+export default function ProgramPage({ params }: Route.ComponentProps) {
+  const program = useProgram();
   return (
     <>
       <div className="py-8 px-4">
@@ -47,7 +37,7 @@ export default function ProgramPage({
                       <FieldLabel>視聴回数</FieldLabel>
                       <FieldContent>
                         <div className="text-base font-semibold">
-                          {program.viewCount?.toLocaleString() ?? "-"}
+                          {program.viewCount?.toLocaleString("ja-JP") ?? "-"}
                         </div>
                       </FieldContent>
                     </Field>
@@ -55,7 +45,7 @@ export default function ProgramPage({
                       <FieldLabel>同時接続数</FieldLabel>
                       <FieldContent>
                         <div className="text-base font-semibold">
-                          {program.concurrentViewers?.toLocaleString() ?? "-"}
+                          {program.concurrentViewers?.toLocaleString("ja-JP") ?? "-"}
                         </div>
                       </FieldContent>
                     </Field>
@@ -164,14 +154,14 @@ export default function ProgramPage({
                   <Field className="rounded-lg border p-4">
                     <FieldLabel>開始予定日時</FieldLabel>
                     <FieldContent>
-                      {new Date(program.scheduledStartTime).toLocaleString()}
+                      {formatDateTime(program.scheduledStartTime)}
                     </FieldContent>
                   </Field>
                   <Field className="rounded-lg border p-4">
                     <FieldLabel>終了予定日時</FieldLabel>
                     <FieldContent>
                       {program.scheduledEndTime
-                        ? new Date(program.scheduledEndTime).toLocaleString()
+                        ? formatDateTime(program.scheduledEndTime)
                         : "-"}
                     </FieldContent>
                   </Field>
@@ -179,7 +169,7 @@ export default function ProgramPage({
                     <FieldLabel>実際の開始日時</FieldLabel>
                     <FieldContent>
                       {program.actualStartTime
-                        ? new Date(program.actualStartTime).toLocaleString()
+                        ? formatDateTime(program.actualStartTime)
                         : "-"}
                     </FieldContent>
                   </Field>
@@ -187,20 +177,20 @@ export default function ProgramPage({
                     <FieldLabel>実際の終了日時</FieldLabel>
                     <FieldContent>
                       {program.actualEndTime
-                        ? new Date(program.actualEndTime).toLocaleString()
+                        ? formatDateTime(program.actualEndTime)
                         : "-"}
                     </FieldContent>
                   </Field>
                   <Field className="rounded-lg border p-4">
                     <FieldLabel>データ作成日時</FieldLabel>
                     <FieldContent>
-                      {new Date(program.createdAt).toLocaleString()}
+                      {formatDateTime(program.createdAt)}
                     </FieldContent>
                   </Field>
                   <Field className="rounded-lg border p-4">
                     <FieldLabel>最終更新日時</FieldLabel>
                     <FieldContent>
-                      {new Date(program.updatedAt).toLocaleString()}
+                      {formatDateTime(program.updatedAt)}
                     </FieldContent>
                   </Field>
                 </FieldGroup>
@@ -230,12 +220,11 @@ export default function ProgramPage({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form
-                  method="post"
+                <ConfirmDeleteButton
                   action={`/app/programs/${params.programId}/delete`}
-                >
-                  <Button variant="destructive">削除</Button>
-                </form>
+                  title="プログラムを削除しますか？"
+                  description={`「${program.title}」を削除します。この操作は元に戻せません。`}
+                />
               </CardContent>
             </Card>
           </div>

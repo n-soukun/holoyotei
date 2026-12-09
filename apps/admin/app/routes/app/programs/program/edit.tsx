@@ -1,5 +1,5 @@
 import { data } from "react-router";
-import { apiError, requireAdmin } from "~/services/accessToken.server";
+import { requireAdmin } from "~/services/accessToken.server";
 import type { Route } from "./+types/edit";
 import { PageHeader } from "~/components/page-header";
 
@@ -7,18 +7,8 @@ export const handle = {
   breadcrumb: "プログラム編集",
 };
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-  const { api, session, headers } = await requireAdmin(request);
-  const res = await api.programs[":programId"].$get({
-    param: { programId: params.programId },
-  });
-  if (!res.ok) throw await apiError(res, session);
-  return data({ program: await res.json() }, { headers });
-}
-
-export default function ProgramEditPage({
-  loaderData,
-}: Route.ComponentProps) {
+// プログラムは親のレイアウトが取得する
+export default function ProgramEditPage() {
   return (
     <div>
       <div className="py-8 px-4 ">

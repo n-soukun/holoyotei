@@ -18,7 +18,14 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     const { accessToken, refreshToken, profile, provider } = result;
 
     // 管理者の権限（Auth0 の権限 admin）があるかを worker で確認する
-    const check = await checkAdminToken(accessToken);
+    let check;
+    try {
+        check = await checkAdminToken(accessToken);
+    } catch (error) {
+        // worker に届かない・想定外の応答
+        console.error("Failed to check admin permission:", error);
+        return redirect("/login?error=unavailable");
+    }
     if (check === "forbidden") return redirect("/login?error=forbidden");
     if (check !== "ok") return redirect("/login?error=auth0");
 
