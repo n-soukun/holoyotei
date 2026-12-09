@@ -42,7 +42,7 @@ const additionalData: AdditionalData = {
             },
         },
         {
-            groups: ["ホロライブEnglish"],
+            groups: ["ホロライブ"],
             channelId: "UCotXwY6s8pWmuWd_snKYjhg",
             talent: {
                 nameJp: "hololive English",
@@ -56,7 +56,7 @@ const additionalData: AdditionalData = {
             },
         },
         {
-            groups: ["ホロライブインドネシア"],
+            groups: ["ホロライブ"],
             channelId: "UCfrWoRGlawPQDQxxeIDRP0Q",
             talent: {
                 nameJp: "hololive Indonesia",
@@ -279,6 +279,12 @@ async function fetchTalentsAndGroups(log: logger) {
         // グループ名とユニット名のみを取得
         const filteredGroups = _groups.filter((group) => !["ALL", "事務所スタッフ", "卒業生"].includes(group.name));
 
+        // ホロENとホロIDが統合されたため追加
+        filteredGroups.unshift({
+            url: "",
+            name: "ホロライブ",
+        });
+
         // ページ取得間隔をあける
         await wait(HOLOLIVE_PAGE_WAIT);
 
@@ -294,6 +300,17 @@ async function fetchTalentsAndGroups(log: logger) {
         for (let i = 0; i < groups.length; i++) {
             const group = groups[i];
             if (!group) continue;
+            if (group.name === "ホロライブ") {
+                // すべてのタレントをホロライブ所属にする
+                talents.forEach((talent) => {
+                    if (talent.groups) {
+                        talent.groups.push(group.name);
+                    } else {
+                        talent.groups = [group.name];
+                    }
+                });
+                continue;
+            }
 
             log(`[INFO] ${group.name} (${i + 1}/${groups.length})`);
 
@@ -478,22 +495,32 @@ export const fetchHololiveMembersWorker = new Worker(
             // 追加データ（グループチャンネル）
             if (additionalData?.talents) {
                 ytChannelEntities.push(
-                    ...additionalData.talents.map((t) => {
-                        const channel = channelsOfTalent.get(t.talent.nameJp);
-                        if (!channel || !channel.id || !channel.snippet?.customUrl) {
-                            throw new Error("追加データのチャンネル情報を取得できませんでした。");
-                        }
-                        return {
-                            channelId: channel.id,
-                            customUrl: channel.snippet.customUrl,
-                            talentId: null,
-                            title: t.talent.nameJp,
-                            icon: channel.snippet.thumbnails?.default?.url ?? "",
-                            url: `https://www.youtube.com/${channel.snippet.customUrl}`,
-                            subscriberCount: Number(channel.statistics?.subscriberCount ?? 0),
-                            callbackUrl: "",
-                        };
-                    })
+                    ...additionalData.talents
+                        .map((t) => {
+                            const channel = channelsOfTalent.get(t.talent.nameJp);
+                            if (!channel || !channel.id || !channel.snippet?.customUrl) {
+                                job.log(
+                                    "[WARNING] 追加データのチャンネル情報を取得できませんでした。除外して続行します。(" +
+                                        t.talent.nameJp +
+                                        ")"
+                                );
+                                additionalData.talents = additionalData.talents.filter(
+                                    (talent) => talent.talent.nameJp !== t.talent.nameJp
+                                );
+                                return null;
+                            }
+                            return {
+                                channelId: channel.id,
+                                customUrl: channel.snippet.customUrl,
+                                talentId: null,
+                                title: t.talent.nameJp,
+                                icon: channel.snippet.thumbnails?.default?.url ?? "",
+                                url: `https://www.youtube.com/${channel.snippet.customUrl}`,
+                                subscriberCount: Number(channel.statistics?.subscriberCount ?? 0),
+                                callbackUrl: "",
+                            };
+                        })
+                        .filter((channel) => channel !== null)
                 );
             }
 
