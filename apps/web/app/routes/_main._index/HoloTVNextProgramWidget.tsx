@@ -87,17 +87,20 @@ export const HoloTVNextProgramWidget = ({ className, program, ...props }: HoloTV
     const [now, setNow] = useState(new Date());
     const formatDate = useFormattedDate();
 
-    const revalidator = useRevalidator();
+    const { revalidate } = useRevalidator();
     useEffect(() => {
+        // 開始予定時刻になったら一度だけ更新する（予定時刻を過ぎても配信が始まらないとき、毎秒更新しないように）
+        let revalidated = false;
         const interval = setInterval(() => {
-            setNow(new Date());
-            //開始予定時刻になったら更新
-            if (new Date(program.scheduledStartTime) <= now) {
-                revalidator.revalidate();
+            const current = new Date();
+            setNow(current);
+            if (!revalidated && new Date(program.scheduledStartTime) <= current) {
+                revalidated = true;
+                revalidate();
             }
         }, 1000);
         return () => clearInterval(interval);
-    }, [now, program.scheduledStartTime, revalidator]);
+    }, [program.scheduledStartTime, revalidate]);
 
     const handleClickChannel: MouseEventHandler = (e) => {
         if (program.talent?.youtubeChannelUrl) {

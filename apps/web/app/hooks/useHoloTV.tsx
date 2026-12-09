@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useState } from "react";
+import { createContext, PropsWithChildren, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { ProgramForPlayer } from "~/types/internalApi";
 
@@ -75,6 +75,11 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const [isFavorite, setIsFavorite] = useState(false);
     const [omit, setOmit] = useState<number[]>([]);
 
+    // 定期同期の中から最新の状態を読むための参照。
+    // 同期処理を state に依存させると、state を更新するたびに同期がやり直されてループになる。
+    const stateRef = useRef({ program, isFavorite, omit });
+    stateRef.current = { program, isFavorite, omit };
+
     const setProgramById = async (id: number | null, isFavorite: boolean = true) => {
         if (!id) {
             setProgram(null);
@@ -94,16 +99,22 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const syncProgram = async () => {
         const data = await fetchRecomendedProgram();
         if (!data) {
-            // setState((prev) => ({ ...prev, program: null, isFavorite: false }));
             setProgram(null);
             setIsFavorite(false);
             return;
         }
 
+        const { program, isFavorite, omit } = stateRef.current;
+        // おすすめが今の番組と同じなら、切り替えもページの更新もしない
+        const isSameProgram = !!program && data.program?.id === program.id;
+
         if (!program) {
             // 初回取得時はそのままセット
             setProgramById(data.program?.id ?? null, data.isFavorite);
-        } else if (data.program && data?.isFavorite && !isFavorite && !omit.includes(data.program.id)) {
+        } else if (isSameProgram) {
+            // 今の番組がお気に入りになった場合は印だけ付ける
+            if (data.isFavorite && !isFavorite) setIsFavorite(true);
+        } else if (data.program && data.isFavorite && !isFavorite && !omit.includes(data.program.id)) {
             // お気に入り番組へ変わった場合は更新
             const beforeProgram = program;
             setProgramById(data.program.id, true);
@@ -120,8 +131,8 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
                     },
                 },
             });
-        } else if (program?.status === 0 && data.program) {
-            // 配信予定の場合は最新情報に更新
+        } else if (program.status === 0 && data.program) {
+            // 配信予定の番組を流していて、別の番組がおすすめになった場合は切り替える
             setProgramById(data.program.id, data.isFavorite);
             // ページ全体も更新
             revalidator.revalidate();
@@ -130,6 +141,7 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
 
     useEffect(() => {
         const sync = async () => {
+            const program = stateRef.current.program;
             if (program) {
                 const programId = program.id;
                 const status = await fetchProgramStatus(programId);
@@ -139,7 +151,7 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
                 }
 
                 // 状態データを更新
-                if (program.status !== status) {
+                if (stateRef.current.program?.status !== status) {
                     setProgram((prev) => {
                         if (!prev) return prev;
                         return { ...prev, status };
@@ -170,7 +182,9 @@ export const HoloTVProvider: React.FC<PropsWithChildren> = ({ children }) => {
         return () => {
             clearInterval(interval);
         };
-    }, [program]);
+        // 番組が切り替わったときだけ同期をやり直す（状態の更新では再実行しない）
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [program?.id]);
 
     const data = {
         program,
