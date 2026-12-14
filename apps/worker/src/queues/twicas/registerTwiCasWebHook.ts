@@ -1,7 +1,7 @@
-import { Queue, QueueEvents, Worker } from "bullmq";
+import { Queue, Worker } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
-import env from "../../env.js";
+import { IS_LOCAL_API_HOST } from "../../env.js";
 import { twicasClient } from "../../lib/twicas.js";
 import { WebHook as TwitCastingWebHook } from "twicas-api";
 
@@ -18,14 +18,10 @@ export const registerTwiCasWebHookQueue = new Queue("registerTwiCasWebHook", {
     },
 });
 
-export const registerTwiCasWebHookQueueEvents = new QueueEvents("registerTwiCasWebHook", {
-    connection,
-});
-
 export const registerTwiCasWebHookWorker = new Worker(
     "registerTwiCasWebHook",
     async (job) => {
-        if (env.API_HOST === "localhost") {
+        if (IS_LOCAL_API_HOST) {
             job.log("ローカルホスト環境のため、購読の更新をスキップします。");
             return;
         }
@@ -57,16 +53,15 @@ async function updateTwitCastingSubscriptions(log: (message: string) => Promise<
     }
 
     // 既存の購読を取得
-    let twicasSubscriptions: TwitCastingWebHook[] = [];
+    // 1ページ目から all_count 件に達するまで取得する（1ページで収まる場合もそのまま使う）
     let subscriptionsRes = await twicasClient.getWebHookList();
-    if (subscriptionsRes.data.all_count > subscriptionsRes.data.webhooks.length) {
-        twicasSubscriptions = [...subscriptionsRes.data.webhooks];
-        while (twicasSubscriptions.length < subscriptionsRes.data.all_count) {
-            subscriptionsRes = await twicasClient.getWebHookList({
-                offset: twicasSubscriptions.length,
-            });
-            twicasSubscriptions.push(...subscriptionsRes.data.webhooks);
-        }
+    const twicasSubscriptions: TwitCastingWebHook[] = [...subscriptionsRes.data.webhooks];
+    while (twicasSubscriptions.length < subscriptionsRes.data.all_count) {
+        subscriptionsRes = await twicasClient.getWebHookList({
+            offset: twicasSubscriptions.length,
+        });
+        if (subscriptionsRes.data.webhooks.length === 0) break; // 件数が途中で変わった場合に止まらなくなるのを防ぐ
+        twicasSubscriptions.push(...subscriptionsRes.data.webhooks);
     }
 
     log(`既存のツイキャス購読を${twicasSubscriptions.length}件取得しました。`);

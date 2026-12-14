@@ -1,9 +1,10 @@
 import { WebPushError } from "web-push";
-import { Queue, QueueEvents, Worker } from "bullmq";
+import { Queue, Worker } from "bullmq";
 import { v4 as uuidv4 } from "uuid";
 import webpush from "../lib/webpush.js";
 import { connection } from "../lib/ioredis.js";
 import { prisma } from "../lib/prisma.js";
+import { PROGRAM_TOPIC_PREFIX, TALENT_TOPIC_PREFIX } from "../services/shared.js";
 
 export interface SubscriptionData {
     endpoint: string;
@@ -50,10 +51,6 @@ export const sendNotificationsQueue = new Queue<sendNotificationsJobData>("sendN
     },
 });
 
-export const sendNotificationsQueueEvents = new QueueEvents("sendNotifications", {
-    connection,
-});
-
 export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
     "sendNotifications",
     async (job) => {
@@ -62,8 +59,8 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
         const isGuerrilla = job.data.isGuerrilla;
         const eventName = job.data.eventName;
         const topicList = job.data.topicIdList;
-        const programTopics = topicList.filter((t) => t.startsWith("program-"));
-        const talentTopics = topicList.filter((t) => t.startsWith("talent-"));
+        const programTopics = topicList.filter((t) => t.startsWith(PROGRAM_TOPIC_PREFIX));
+        const talentTopics = topicList.filter((t) => t.startsWith(TALENT_TOPIC_PREFIX));
 
         // 通知を送信する処理
         const subscriptions = await prisma.webPushSubscription.findMany({
@@ -145,8 +142,9 @@ export const sendNotificationsWorker = new Worker<sendNotificationsJobData>(
                     if (error instanceof WebPushError) {
                         if (error.statusCode === 410 || error.statusCode === 404) {
                             job.log(`Subscription is no longer valid: ${subscription.endpoint}`);
-                            // 410 (Gone) は購読が無効になった場合
-                            return prisma.webPushSubscription.delete({ where: { endpoint: subscription.endpoint } });
+                            // 410 (Gone) は購読が無効になった場合。別のジョブが先に消していてもよい
+                            await prisma.webPushSubscription.deleteMany({ where: { endpoint: subscription.endpoint } });
+                            return;
                         }
                         job.log(`Error: ${error.message}, Status Code: ${error.statusCode}`);
                     }

@@ -20,13 +20,13 @@ const log: Logger<ILogObj> = new Logger({
     name: "hono",
 });
 
-const app = new Hono();
+export const app = new Hono();
 
 app.use(
     "/admin/*",
     basicAuth({
         username: "admin-holoyotei",
-        password: env.ADMIN_PASSWORD || "password",
+        password: env.ADMIN_PASSWORD,
     })
 );
 
@@ -75,9 +75,8 @@ app.all("/callback/eventsub", async (c) => {
 });
 
 // TwitCasting WebHookのコールバックエンドポイント
-app.post("/callback/twitcasting", async (c) => {
-    return twicasWebHookReceiver.handleRequest(c);
-});
+// 署名の検証・不正な本文（400）・応答（204）は twicas-api が行う
+app.post("/callback/twitcasting", twicasWebHookReceiver.handleRequest);
 
 // 内部API（apps/web などから呼ばれる。外部に公開しないこと）
 app.route("/internal/v1", internalApi);

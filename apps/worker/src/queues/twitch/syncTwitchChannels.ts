@@ -1,6 +1,7 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
+import { CHILD_JOB_TIMEOUT_MS } from "../../services/shared.js";
 import { fetchTwitchUsersQueue, fetchTwitchUsersQueueEvents } from "./fetchTwitchUsers.js";
 
 export const syncTwitchChannelsQueue = new Queue("syncTwitchChannels", {
@@ -49,7 +50,9 @@ export const syncTwitchChannelsWorker = new Worker(
         job.log(`登録したジョブ数: ${jobList.length}件`);
         job.log("Twitchチャンネル情報の同期を開始します...");
 
-        await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchTwitchUsersQueueEvents)));
+        await Promise.all(
+            jobList.map((job) => job.waitUntilFinished(fetchTwitchUsersQueueEvents, CHILD_JOB_TIMEOUT_MS))
+        );
 
         job.log("Twitchチャンネル情報の同期が完了しました。");
     },

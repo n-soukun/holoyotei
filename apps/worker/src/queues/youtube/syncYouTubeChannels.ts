@@ -1,6 +1,7 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
+import { CHILD_JOB_TIMEOUT_MS } from "../../services/shared.js";
 import { fetchYouTubeChannelInfoQueue, fetchYouTubeChannelInfoQueueEvents } from "./fetchYouTubeChannelInfo.js";
 
 export const syncYouTubeChannelsQueue = new Queue("syncYouTubeChannels", {
@@ -51,7 +52,9 @@ export const syncYouTubeChannelsWorker = new Worker(
         job.log("[INFO] YouTubeチャンネル情報の同期を開始します...");
 
         // 全てのジョブの完了を待機
-        await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents)));
+        await Promise.all(
+            jobList.map((job) => job.waitUntilFinished(fetchYouTubeChannelInfoQueueEvents, CHILD_JOB_TIMEOUT_MS))
+        );
 
         job.log("[INFO] YouTubeチャンネル情報の同期が完了しました。");
     },

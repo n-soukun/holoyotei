@@ -4,7 +4,7 @@ import { Prisma } from "@holoyotei/db";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
 import { youtubeClient } from "../../lib/youtube.js";
-import { createProgram } from "../../services/program.js";
+import { createProgram, deletePrograms } from "../../services/program.js";
 
 // ヘルパー関数
 const strToDate = (date?: string | null) => (date ? new Date(date) : null);
@@ -59,14 +59,8 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         // DBからアクセスできない動画とライブ配信でない動画を削除
         const itemsToDelete = [...new Set([...canNotAccessItems, ...notLiveItems])];
         if (itemsToDelete.length > 0) {
-            await prisma.program.deleteMany({
-                where: {
-                    videoId: {
-                        in: itemsToDelete,
-                    },
-                    platform: "YouTube",
-                },
-            });
+            // 通知トピックも一緒に削除する
+            await deletePrograms({ videoId: { in: itemsToDelete }, platform: "YouTube" });
         }
 
         // ライブ配信のみ抽出
@@ -81,6 +75,7 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
         job.log(`[INFO] ライブ配信を抽出しました: ${liveStreams.length}件`);
 
         // ライブ配信情報をDBに保存または更新
+        const failedVideoIds: string[] = [];
         for (const item of liveStreams) {
             // タレントとコラボタレントの取得
             // タレントはYouTubeチャンネルと1:1で紐づいている前提
@@ -171,24 +166,34 @@ export const fetchYouTubeVideoInfoWorker = new Worker<fetchYouTubeVideoInfoJobDa
                 },
             };
 
-            // DBへ保存または更新
-            createProgram(
-                {
-                    ...createData,
-                    colaboTalents: {
-                        connect: [...colaboTalents],
+            // DBへ保存または更新。1件の失敗で残りを止めない
+            try {
+                await createProgram(
+                    {
+                        ...createData,
+                        colaboTalents: {
+                            connect: colaboTalents.map((t) => ({ id: t.id })),
+                        },
                     },
-                },
-                {
-                    ...createData,
-                    colaboTalents: {
-                        set: [...colaboTalents.map((t) => ({ id: t!.id }))],
+                    {
+                        ...createData,
+                        colaboTalents: {
+                            set: colaboTalents.map((t) => ({ id: t.id })),
+                        },
                     },
-                },
-                (message: string) => {
-                    job.log(message);
-                }
-            );
+                    (message: string) => {
+                        job.log(message);
+                    }
+                );
+            } catch (error) {
+                job.log(`[ERROR] 番組を保存できませんでした: ${item.id} - ${error}`);
+                failedVideoIds.push(item.id);
+            }
+        }
+
+        // 失敗があればジョブを失敗にして、管理画面で気付けるようにする
+        if (failedVideoIds.length > 0) {
+            throw new Error(`番組を保存できませんでした: ${failedVideoIds.join(", ")}`);
         }
     },
     {

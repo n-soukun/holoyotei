@@ -1,6 +1,7 @@
 import { Queue, QueueEvents, Worker } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
+import { CHILD_JOB_TIMEOUT_MS } from "../../services/shared.js";
 import { fetchTwiCasUserInfoQueue, fetchTwiCasUserInfoQueueEvents } from "./fetchTwiCasUserInfo.js";
 
 export const syncTwiCasChannelsQueue = new Queue("syncTwiCasChannels", {
@@ -53,7 +54,9 @@ export const syncTwiCasChannelsWorker = new Worker(
         job.log("TwiCasチャンネルの同期ジョブをキューに追加しました。");
         job.log("ジョブの完了を待機しています...");
 
-        await Promise.all(jobList.map((job) => job.waitUntilFinished(fetchTwiCasUserInfoQueueEvents)));
+        await Promise.all(
+            jobList.map((job) => job.waitUntilFinished(fetchTwiCasUserInfoQueueEvents, CHILD_JOB_TIMEOUT_MS))
+        );
 
         job.log("すべてのTwiCasチャンネルの同期が完了しました。");
     },

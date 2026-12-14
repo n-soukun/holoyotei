@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 dotenv.config();
-// express
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "password";
+// Bull Board（/admin/queues）の Basic 認証。公開されるサーバーのため既定値は置かず必須にする
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const API_PORT = Number(process.env.API_PORT) || 3000;
 
 // Redis
@@ -41,6 +41,9 @@ const TWICAS_CLIENT_SECRET = process.env.TWICAS_CLIENT_SECRET;
 const TWICAS_WEBHOOK_SIGNAITURE = process.env.TWICAS_WEBHOOK_SIGNAITURE;
 
 // Validation
+if (!ADMIN_PASSWORD) {
+    throw new Error("ADMIN_PASSWORD is not set");
+}
 if (!REDIS_URL) {
     throw new Error("REDIS_URL is not set");
 }
@@ -95,6 +98,9 @@ if (!AUTH0_CLIENT_SECRET) {
 if (!AUTH0_MANAGEMENT_API) {
     throw new Error("AUTH0_MANAGEMENT_API is not set");
 }
+/** API_HOST が手元の環境（外部からのコールバックを受けられない）か。ポート付きでもよい */
+export const IS_LOCAL_API_HOST = ["localhost", "127.0.0.1", "[::1]"].includes(API_HOST.replace(/:\d+$/, ""));
+
 export default {
     ADMIN_PASSWORD,
     API_PORT,

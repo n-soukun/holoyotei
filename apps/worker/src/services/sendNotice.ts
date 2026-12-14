@@ -1,6 +1,7 @@
 import Mustache from "mustache";
 import { sendNotificationsQueue } from "../queues/sendNotifications.js";
 import type { Program, Talent } from "@holoyotei/db";
+import { programTopicName, talentTopicName } from "./shared.js";
 
 export enum NoticeEventName {
     ProgramStart = "start",
@@ -33,7 +34,7 @@ const NoticeMessageTemplates: Record<
 };
 
 export async function sendNoticeService(event: NoticeEventName, program: Program, talent: Talent): Promise<void> {
-    const topicIdList: string[] = ["program-" + program.platform + "_" + program.id, "talent-" + talent.id];
+    const topicIdList: string[] = [programTopicName(program), talentTopicName(talent.id)];
 
     const templates = NoticeMessageTemplates[event];
     const jaTitle = Mustache.render(templates.jaTitle, { talentName: talent.nameJp, programTitle: program.title });

@@ -1,8 +1,8 @@
-import { Queue, QueueEvents, Worker } from "bullmq";
+import { Queue, Worker } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
 import { subscribeYouTubeChannelFeedQueue } from "./subscribeYouTubeChannelFeed.js";
-import env from "../../env.js";
+import { IS_LOCAL_API_HOST } from "../../env.js";
 
 export const registerYouTubePubSubQueue = new Queue("registerYouTubePubSub", {
     connection,
@@ -17,14 +17,10 @@ export const registerYouTubePubSubQueue = new Queue("registerYouTubePubSub", {
     },
 });
 
-export const registerYouTubePubSubQueueEvents = new QueueEvents("registerYouTubePubSub", {
-    connection,
-});
-
 export const registerYouTubePubSubWorker = new Worker(
     "registerYouTubePubSub",
     async (job) => {
-        if (env.API_HOST === "localhost") {
+        if (IS_LOCAL_API_HOST) {
             job.log("ローカルホスト環境のため、購読の更新をスキップします。");
             return;
         }

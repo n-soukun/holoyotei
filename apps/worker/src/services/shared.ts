@@ -5,7 +5,12 @@ export const TALENT_TOPIC_PREFIX = "talent-";
 export const talentTopicName = (talentId: number) => `${TALENT_TOPIC_PREFIX}${talentId}`;
 
 /** 番組の通知トピック名 */
-export const programTopicName = (program: Pick<Program, "id" | "platform">) => `program-${program.platform}_${program.id}`;
+export const PROGRAM_TOPIC_PREFIX = "program-";
+export const programTopicName = (program: Pick<Program, "id" | "platform">) =>
+    `${PROGRAM_TOPIC_PREFIX}${program.platform}_${program.id}`;
+
+/** 子ジョブの完了を待つ上限（ジョブが失われたときに待ち続けないようにする） */
+export const CHILD_JOB_TIMEOUT_MS = 30 * 60 * 1000;
 
 /** 管理画面の一覧のページ指定（page は 1 始まり） */
 export type PageParams = { page: number; pageSize: number };

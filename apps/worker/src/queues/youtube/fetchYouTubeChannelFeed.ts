@@ -1,4 +1,4 @@
-import { Queue, QueueEvents, Worker } from "bullmq";
+import { Queue, Worker } from "bullmq";
 import { XMLParser } from "fast-xml-parser";
 import { connection } from "../../lib/ioredis.js";
 
@@ -29,10 +29,6 @@ export const fetchYouTubeChannelFeedQueue = new Queue<fetchYouTubeChannelFeedJob
 
 fetchYouTubeChannelFeedQueue.setMaxListeners(100);
 
-export const fetchYouTubeChannelFeedQueueEvents = new QueueEvents("fetchYouTubeChannelFeed", {
-    connection,
-});
-
 export const fetchYouTubeChannelFeedWorker = new Worker<
     fetchYouTubeChannelFeedJobData,
     fetchYouTubeChannelFeedJobResult
@@ -59,23 +55,24 @@ export const fetchYouTubeChannelFeedWorker = new Worker<
                 ignoreAttributes: false,
             });
             const parsed = parser.parse(body);
-            if (parsed.feed.entry === undefined || Array.isArray(parsed.feed.entry) === false) {
-                // feeed.entry存在しないまたは配列ではない場合
-                return {
-                    channelId: targetChannelId,
-                    videoIds: [],
-                };
-            }
+            // 動画が1件だけのときは配列ではなく要素そのものになるため、常に配列にする
+            const rawEntries = parsed?.feed?.entry;
+            const entries: any[] =
+                rawEntries === undefined ? [] : Array.isArray(rawEntries) ? rawEntries : [rawEntries];
+
             // 最新の5件の動画IDを取得
-            const videoIds = parsed.feed.entry.slice(0, 5).map((entry: any) => entry["yt:videoId"]);
+            const latestEntries = entries.slice(0, 5);
 
             // 5件目以降に予約配信がある場合は取得
             // おそらく5件目以降に予約配信があることは稀だが、一応対応
-            // 予約配信はview数が0であることを利用
-            const scheduledLiveEntries = parsed.feed.entry.filter(
-                (entry: any) => entry["media:group"]["media:community"]["media:statistics"]["@_views"] === "0"
+            // 予約配信はview数が0であることを利用（統計情報のない動画は対象外）
+            const scheduledLiveEntries = entries.filter(
+                (entry) => entry?.["media:group"]?.["media:community"]?.["media:statistics"]?.["@_views"] === "0"
             );
-            videoIds.push(...scheduledLiveEntries.map((e: any) => e["yt:videoId"]));
+
+            const videoIds = [
+                ...new Set([...latestEntries, ...scheduledLiveEntries].map((entry) => entry?.["yt:videoId"])),
+            ].filter((videoId): videoId is string => typeof videoId === "string" && videoId !== "");
 
             return {
                 channelId: targetChannelId,

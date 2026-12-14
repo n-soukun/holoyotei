@@ -3,7 +3,7 @@ import { connection } from "../../lib/ioredis.js";
 
 import { prisma } from "../../lib/prisma.js";
 import { updateProgram } from "../../services/program.js";
-import { twicasClient } from "../../lib/twicas.js";
+import { fromUnixSeconds, twicasClient } from "../../lib/twicas.js";
 import { Prisma } from "@holoyotei/db";
 
 export const syncTwiCasProgramsQueue = new Queue("syncTwiCasPrograms", {
@@ -48,8 +48,8 @@ export const syncTwiCasProgramsWorker = new Worker(
                     thumbnail: movieInfo.data.movie.small_thumbnail,
                     status: movieInfo.data.movie.is_live ? 1 : 2,
                     platform: "TwitCasting",
-                    scheduledStartTime: new Date(movieInfo.data.movie.created),
-                    actualStartTime: new Date(movieInfo.data.movie.created),
+                    scheduledStartTime: fromUnixSeconds(movieInfo.data.movie.created),
+                    actualStartTime: fromUnixSeconds(movieInfo.data.movie.created),
                     actualEndTime: movieInfo.data.movie.is_live ? null : new Date(),
                     concurrentViewers: movieInfo.data.movie.current_view_count,
                 };

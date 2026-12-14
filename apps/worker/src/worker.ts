@@ -14,8 +14,12 @@ const log: Logger<ILogObj> = new Logger({
 
 export async function startWorkers() {
     log.info("Starting workers...");
-    workers.forEach((worker) => worker.run());
-    startEveryJob();
+    // run() は停止するまで終わらない。失敗は記録する
+    workers.forEach((worker) => {
+        worker.run().catch((error) => log.error(`Worker ${worker.name} stopped with an error:`, error));
+    });
+    // 定期実行の登録に失敗したら起動を失敗にする
+    await startEveryJob();
     log.info("Worker started");
 }
 

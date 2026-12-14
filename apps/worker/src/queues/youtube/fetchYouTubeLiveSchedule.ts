@@ -1,10 +1,11 @@
-import { Queue, QueueEvents, Worker, FlowProducer } from "bullmq";
+import { Queue, Worker, FlowProducer } from "bullmq";
 import { connection } from "../../lib/ioredis.js";
 import { prisma } from "../../lib/prisma.js";
 import { fetchYouTubeChannelFeedJobResult } from "./fetchYouTubeChannelFeed.js";
 import { fetchYouTubeVideoInfoQueue } from "./fetchYouTubeVideoInfo.js";
 
-const flowProducer = new FlowProducer();
+// 接続を指定しないと localhost:6379 の DB 0 に接続してしまう
+const flowProducer = new FlowProducer({ connection });
 
 export interface fetchYouTubeLiveScheduleJobData {
     step?: number;
@@ -21,10 +22,6 @@ export const fetchYouTubeLiveScheduleQueue = new Queue<fetchYouTubeLiveScheduleJ
             age: 60 * 60 * 24, // 24時間保持
         },
     },
-});
-
-export const fetchYouTubeLiveScheduleQueueEvents = new QueueEvents("fetchYouTubeLiveSchedule", {
-    connection,
 });
 
 export const fetchYouTubeLiveScheduleWorker = new Worker<fetchYouTubeLiveScheduleJobData>(

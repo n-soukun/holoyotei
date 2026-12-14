@@ -5,8 +5,15 @@ import { startWorkers, shutdownWorkers } from "./worker.js";
 
 export const log: Logger<ILogObj> = new Logger();
 
+// 想定外の例外のあとはプロセスの状態が保証できないため、片付けて終了する（pm2 が再起動する）
 process.on("uncaughtException", (err) => {
-    log.error("Uncaught Exception:", err);
+    log.fatal("Uncaught Exception:", err);
+    void shutdown(1);
+});
+
+// 待たれていない Promise の失敗。握りつぶさずに記録する
+process.on("unhandledRejection", (reason) => {
+    log.error("Unhandled Rejection:", reason);
 });
 
 console.log(
@@ -18,17 +25,37 @@ console.log(
         "                       /___/                                                            \n"
 );
 
+let shuttingDown = false;
+
+/** HTTP サーバーとワーカーを止めて終了する */
+async function shutdown(exitCode: number) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    try {
+        stopServer();
+        await shutdownWorkers();
+    } catch (error) {
+        log.error("Failed to shut down:", error);
+        exitCode = 1;
+    }
+    process.exit(exitCode);
+}
+
+// シャットダウンシグナル（pm2 は SIGINT、Docker や systemd は SIGTERM）を受け取ったときにワーカーを停止
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+        log.info(`Received ${signal}, shutting down workers...`);
+        void shutdown(0);
+    });
+}
+
 log.info("Starting worker...");
 
-startWorkers();
-startServer();
-
-log.info("Worker started.");
-
-// シャットダウンシグナルを受け取ったときにワーカーを停止
-process.on("SIGINT", async () => {
-    log.info("Received SIGINT, shutting down workers...");
-    stopServer();
-    await shutdownWorkers();
-    process.exit(0);
-});
+try {
+    await startWorkers();
+    startServer();
+    log.info("Worker started.");
+} catch (error) {
+    log.fatal("Failed to start worker:", error);
+    await shutdown(1);
+}

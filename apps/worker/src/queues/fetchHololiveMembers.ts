@@ -7,6 +7,7 @@ import { Prisma, TalentGroup, YouTubeChannel } from "@holoyotei/db";
 import { youtubeClient } from "../lib/youtube.js";
 import { youtube_v3 } from "@googleapis/youtube";
 import { syncTalentsInfoQueue } from "./syncTalentsInfo.js";
+import { talentTopicName } from "../services/shared.js";
 
 interface AdditionalData {
     talents: {
@@ -207,9 +208,6 @@ async function fetchTalentPage(path: string) {
         throw new Error(`タレント名の取得に失敗しました。path: ${path}`);
     }
 
-    const catchphrase = $().find(".catch").text();
-    const description = $().find("p.txt").text();
-
     const links = $(".t_sns li a")
         .map((_, el) => {
             return {
@@ -239,8 +237,6 @@ async function fetchTalentPage(path: string) {
     return {
         name_jp,
         name_en: name_en !== "" ? name_en : name_jp,
-        catchphrase,
-        description,
         data: {
             birthday,
             debut,
@@ -472,6 +468,19 @@ export const fetchHololiveMembersWorker = new Worker(
             throw error;
         }
 
+        // 追加データ（グループ）のうち、チャンネル情報を取得できたものだけ使う。
+        // モジュールの定数は書き換えない（書き換えると、次に実行したときもそのグループが除外されたままになる）
+        const additionalTalents = additionalData.talents.filter((t) => {
+            const channel = channelsOfTalent.get(t.talent.nameJp);
+            if (channel?.id && channel.snippet?.customUrl) return true;
+            job.log(
+                "[WARNING] 追加データのチャンネル情報を取得できませんでした。除外して続行します。(" +
+                    t.talent.nameJp +
+                    ")"
+            );
+            return false;
+        });
+
         // 6.YouTubeチャンネルデータを作成&保存
         let savedYTChannels: YouTubeChannel[] = [];
         try {
@@ -493,36 +502,24 @@ export const fetchHololiveMembersWorker = new Worker(
                 .filter((channel) => channel !== null);
 
             // 追加データ（グループチャンネル）
-            if (additionalData?.talents) {
-                ytChannelEntities.push(
-                    ...additionalData.talents
-                        .map((t) => {
-                            const channel = channelsOfTalent.get(t.talent.nameJp);
-                            if (!channel || !channel.id || !channel.snippet?.customUrl) {
-                                job.log(
-                                    "[WARNING] 追加データのチャンネル情報を取得できませんでした。除外して続行します。(" +
-                                        t.talent.nameJp +
-                                        ")"
-                                );
-                                additionalData.talents = additionalData.talents.filter(
-                                    (talent) => talent.talent.nameJp !== t.talent.nameJp
-                                );
-                                return null;
-                            }
-                            return {
-                                channelId: channel.id,
-                                customUrl: channel.snippet.customUrl,
-                                talentId: null,
-                                title: t.talent.nameJp,
-                                icon: channel.snippet.thumbnails?.default?.url ?? "",
-                                url: `https://www.youtube.com/${channel.snippet.customUrl}`,
-                                subscriberCount: Number(channel.statistics?.subscriberCount ?? 0),
-                                callbackUrl: "",
-                            };
-                        })
-                        .filter((channel) => channel !== null)
-                );
-            }
+            ytChannelEntities.push(
+                ...additionalTalents
+                    .map((t) => {
+                        const channel = channelsOfTalent.get(t.talent.nameJp);
+                        if (!channel?.id || !channel.snippet?.customUrl) return null;
+                        return {
+                            channelId: channel.id,
+                            customUrl: channel.snippet.customUrl,
+                            talentId: null,
+                            title: t.talent.nameJp,
+                            icon: channel.snippet.thumbnails?.default?.url ?? "",
+                            url: `https://www.youtube.com/${channel.snippet.customUrl}`,
+                            subscriberCount: Number(channel.statistics?.subscriberCount ?? 0),
+                            callbackUrl: "",
+                        };
+                    })
+                    .filter((channel) => channel !== null)
+            );
 
             for (const ytChannelData of ytChannelEntities) {
                 const saved = await prisma.youTubeChannel.upsert({
@@ -607,49 +604,53 @@ export const fetchHololiveMembersWorker = new Worker(
             });
 
             // 追加データ（グループタレント）
-            if (additionalData?.talents) {
-                talentEntities.push(
-                    ...additionalData.talents.map((t) => {
-                        const talent = t.talent;
-                        const groups = t.groups.map((g) => savedGroups.find((group) => group.name === g));
+            talentEntities.push(
+                ...additionalTalents.map((t) => {
+                    const talent = t.talent;
+                    const groups = t.groups.map((g) => savedGroups.find((group) => group.name === g));
 
-                        if (groups.some((g) => !g)) {
-                            job.log("[ERROR] 追加データのグループ情報を取得できませんでした。");
-                            throw new Error("追加データのグループ情報を取得できませんでした。");
-                        }
+                    if (groups.some((g) => !g)) {
+                        job.log("[ERROR] 追加データのグループ情報を取得できませんでした。");
+                        throw new Error("追加データのグループ情報を取得できませんでした。");
+                    }
 
-                        const channel = savedYTChannels.find((c) => c.channelId === t.channelId);
-                        return {
-                            ...talent,
-                            talentGroups: {
-                                connect: groups.map((group) => ({ id: group!.id })),
-                            },
-                            ytChannels: channel
-                                ? {
-                                      connect: { id: channel.id },
-                                  }
-                                : undefined,
-                        };
-                    })
-                );
-            }
+                    const channel = savedYTChannels.find((c) => c.channelId === t.channelId);
+                    return {
+                        ...talent,
+                        talentGroups: {
+                            connect: groups.map((group) => ({ id: group!.id })),
+                        },
+                        ytChannels: channel
+                            ? {
+                                  connect: { id: channel.id },
+                              }
+                            : undefined,
+                    };
+                })
+            );
 
             // タレントの順番を保持するためfor文を使用
             for (const talent of talentEntities) {
-                // タレントを作成
+                // タレントを作成。既にいるタレントは、管理画面で編集できる項目（名前・アイコン・誕生日・デビュー日など）を
+                // 上書きしない。公式サイトが正となる卒業状態と、グループ・チャンネルの紐付けの追加だけ反映する
                 const created = await prisma.talent.upsert({
                     where: { nameJp: talent.nameJp },
                     create: talent,
-                    update: talent,
+                    update: {
+                        isGraduated: talent.isGraduated,
+                        talentGroups: talent.talentGroups,
+                        ytChannels: talent.ytChannels,
+                    },
                 });
 
                 // トピックを作成
+                const topic = talentTopicName(created.id);
                 await prisma.webPushTopic.upsert({
                     where: {
-                        topic: `talent-${created.id}`,
+                        topic,
                     },
                     create: {
-                        topic: `talent-${created.id}`,
+                        topic,
                         talent: {
                             connect: {
                                 id: created.id,
@@ -661,7 +662,7 @@ export const fetchHololiveMembersWorker = new Worker(
             }
             job.log("[INFO] タレントデータを作成しました。");
 
-            syncTalentsInfoQueue.add("sync-talents-info", {});
+            await syncTalentsInfoQueue.add("sync-talents-info", {});
             job.log("[INFO] タレントデータの同期をキューイング。");
         } catch (error) {
             job.log("[ERROR] タレントデータを作成できませんでした。");

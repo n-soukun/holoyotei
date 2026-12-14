@@ -19,11 +19,11 @@ export const syncYouTubeProgramsQueue = new Queue("syncYouTubePrograms", {
 export const syncYouTubeProgramsWorker = new Worker(
     "syncYouTubePrograms",
     async (_) => {
-        const oneHourAgo = new Date(Date.now() + 60 * 60 * 1000);
+        const oneHourLater = new Date(Date.now() + 60 * 60 * 1000);
         // ライブ中もしくは1時間以内に開始する予定の番組
         const programs = await prisma.program.findMany({
             where: {
-                OR: [{ status: 1 }, { status: 0, scheduledStartTime: { lte: oneHourAgo } }],
+                OR: [{ status: 1 }, { status: 0, scheduledStartTime: { lte: oneHourLater } }],
                 platform: "YouTube",
             },
             orderBy: {
@@ -51,22 +51,27 @@ export const syncYouTubeProgramsWorker = new Worker(
         programs.push(...archives);
 
         // APIを効率よく使うため、50件に満たない場合は開始予定の番組を追加で取得
-        const addtionalSchedules = await prisma.program.findMany({
-            where: {
-                videoId: {
-                    notIn: programs.map((p) => p.videoId),
-                },
-                status: 0,
-                platform: "YouTube",
-            },
-            orderBy: {
-                scheduledStartTime: "asc",
-            },
-            select: {
-                videoId: true,
-            },
-            take: 50 - programs.length,
-        });
+        // （take に負の数を渡すと末尾から取得されるため、50件以上のときは取得しない）
+        const remaining = Math.max(0, 50 - programs.length);
+        const addtionalSchedules =
+            remaining === 0
+                ? []
+                : await prisma.program.findMany({
+                      where: {
+                          videoId: {
+                              notIn: programs.map((p) => p.videoId),
+                          },
+                          status: 0,
+                          platform: "YouTube",
+                      },
+                      orderBy: {
+                          scheduledStartTime: "asc",
+                      },
+                      select: {
+                          videoId: true,
+                      },
+                      take: remaining,
+                  });
         programs.push(...addtionalSchedules);
 
         // 動画情報取得ジョブをチャンクに分けて登録

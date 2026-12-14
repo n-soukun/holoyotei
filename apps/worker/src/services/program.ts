@@ -4,72 +4,60 @@ import { prisma } from "../lib/prisma.js";
 import { NoticeEventName, sendNoticeService } from "./sendNotice.js";
 import { mainYouTubeChannelArgs, type PageParams, ProgramStatus, programTopicName, toSkipTake } from "./shared.js";
 
+/**
+ * 番組を作成または更新し、通知トピックを用意して、必要なら通知を送る。
+ * 保存とトピックの作成は1つのトランザクションで行う（途中で失敗したら保存も取り消し、トピックのない番組を残さない）。
+ */
 export async function createProgram(
     createData: Prisma.ProgramCreateInput,
     updateData: Prisma.ProgramUpdateInput,
     log: (message: string) => void
 ) {
-    // 前のデータを取得してからDBに保存
-    const [oldProgram, newProgram] = await prisma.$transaction([
-        prisma.program.findUnique({
-            where: {
-                platform_videoId: {
-                    platform: createData.platform,
-                    videoId: createData.videoId,
-                },
-            },
-            select: {
-                status: true,
-            },
-        }),
-        prisma.program.upsert({
-            where: {
-                platform_videoId: {
-                    platform: createData.platform,
-                    videoId: createData.videoId,
-                },
-            },
+    const where = { platform_videoId: { platform: createData.platform, videoId: createData.videoId } };
+
+    const { oldStatus, program, talent } = await prisma.$transaction(async (tx) => {
+        const old = await tx.program.findUnique({ where, select: { status: true } });
+        const saved = await tx.program.upsert({
+            where,
             create: createData,
             update: updateData,
-            include: {
-                talent: true,
-            },
-        }),
-    ]);
-
-    if (newProgram.talent === null) {
-        throw new Error("タレント情報が見つかりませんでした。");
-    }
-
-    //-- トピックの作成 --//
-    if (!oldProgram) {
-        const topicName = programTopicName(newProgram);
-        await prisma.webPushTopic.create({
-            data: {
-                topic: topicName,
-                program: {
-                    connect: { id: newProgram.id },
-                },
-            },
+            include: { talent: true },
         });
-        log(`[INFO] トピックを作成しました: ${topicName}`);
-    }
+        if (saved.talent === null) {
+            throw new Error(`タレント情報が見つかりませんでした: ${saved.platform} ${saved.videoId}`);
+        }
+
+        // トピックがなければ作る（以前の失敗でトピックが欠けている番組もここで直る）
+        if (saved.topicId === null) {
+            const topic = programTopicName(saved);
+            const connectProgram = { program: { connect: { id: saved.id } } };
+            await tx.webPushTopic.upsert({
+                where: { topic },
+                create: { topic, ...connectProgram },
+                update: connectProgram,
+            });
+            log(`[INFO] トピックを作成しました: ${topic}`);
+        }
+
+        const { talent, ...program } = saved;
+        return { oldStatus: old?.status ?? null, program, talent };
+    });
 
     //-- 通知送信処理 --//
-    if (!oldProgram && newProgram.status === 0) {
-        log(`[INFO] 配信予約の通知を送信します: ${newProgram.title}`);
-        await sendNoticeService(NoticeEventName.ProgramCreate, newProgram, newProgram.talent);
-    } else if ((!oldProgram || oldProgram?.status === 0) && newProgram.status === 1) {
-        log(`[INFO] 配信開始の通知を送信します: ${newProgram.title}`);
+    if (oldStatus === null && program.status === ProgramStatus.Scheduled) {
+        log(`[INFO] 配信予約の通知を送信します: ${program.title}`);
+        await sendNoticeService(NoticeEventName.ProgramCreate, program, talent);
+    } else if ((oldStatus === null || oldStatus === ProgramStatus.Scheduled) && program.status === ProgramStatus.Live) {
+        log(`[INFO] 配信開始の通知を送信します: ${program.title}`);
 
         // 作成時刻と配信予定時刻の差が15分以内の場合はゲリラ配信として扱う
         const isGuerrilla =
-            Math.abs(newProgram.scheduledStartTime.getTime() - newProgram.createdAt.getTime()) <= 15 * 60 * 1000;
+            Math.abs(program.scheduledStartTime.getTime() - program.createdAt.getTime()) <= 15 * 60 * 1000;
         if (isGuerrilla) {
-            log(`[INFO] ゲリラ配信として扱います: ${newProgram.title}`);
-            await sendNoticeService(NoticeEventName.GuerrillaProgramStart, newProgram, newProgram.talent);
+            log(`[INFO] ゲリラ配信として扱います: ${program.title}`);
+            await sendNoticeService(NoticeEventName.GuerrillaProgramStart, program, talent);
         } else {
-            await sendNoticeService(NoticeEventName.ProgramStart, newProgram, newProgram.talent);
+            await sendNoticeService(NoticeEventName.ProgramStart, program, talent);
         }
     }
 }
@@ -90,13 +78,7 @@ export async function updateProgram(
             },
         },
         data,
-        include: {
-            talent: true,
-        },
     });
-    if (updatedProgram.talent === null) {
-        throw new Error("タレント情報が見つかりませんでした。");
-    }
     log(`[INFO] 番組情報を更新しました: ${updatedProgram.title}`);
 }
 
@@ -274,12 +256,26 @@ export async function getProgramDetail(programId: number): Promise<ProgramDetail
 
 /** 番組とその通知トピックを削除する。存在しなければ false */
 export async function deleteProgram(programId: number): Promise<boolean> {
-    return prisma.$transaction(async (tx) => {
-        const program = await tx.program.findUnique({ where: { id: programId }, select: { id: true, platform: true } });
-        if (!program) return false;
+    return (await deletePrograms({ id: programId })) > 0;
+}
 
-        await tx.program.delete({ where: { id: programId } });
-        await tx.webPushTopic.deleteMany({ where: { topic: programTopicName(program) } });
-        return true;
+/** 条件に合う番組と、それぞれの通知トピックを削除する。削除した件数を返す */
+export async function deletePrograms(where: Prisma.ProgramWhereInput): Promise<number> {
+    return prisma.$transaction(async (tx) => {
+        const programs = await tx.program.findMany({ where, select: { id: true, platform: true } });
+        if (programs.length === 0) return 0;
+
+        await tx.program.deleteMany({ where: { id: { in: programs.map((p) => p.id) } } });
+        await tx.webPushTopic.deleteMany({ where: { topic: { in: programs.map(programTopicName) } } });
+        return programs.length;
     });
+}
+
+/** チャンネル（配信プラットフォームとそのチャンネルID）に紐付くタレントのIDを返す。なければ null */
+export async function getTalentIdByChannel(platform: string, channelId: string): Promise<number | null> {
+    const channel = await prisma.youTubeChannel.findUnique({
+        where: { platform_channelId: { platform, channelId } },
+        select: { talentId: true },
+    });
+    return channel?.talentId ?? null;
 }

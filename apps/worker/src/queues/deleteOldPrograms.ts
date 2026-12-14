@@ -1,6 +1,6 @@
 import { Queue, Worker } from "bullmq";
 import { connection } from "../lib/ioredis.js";
-import { prisma } from "../lib/prisma.js";
+import { deletePrograms } from "../services/program.js";
 
 export const deleteOldProgramsQueue = new Queue("deleteOldPrograms", {
     connection,
@@ -21,40 +21,9 @@ export const deleteOldProgramsWorker = new Worker(
         // 1週間以上前の番組データを削除
         const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-        const deleteProgramIdList = await prisma.program.findMany({
-            where: {
-                actualEndTime: {
-                    lt: oneWeekAgo,
-                },
-            },
-            select: { id: true },
-        });
-
-        job.log(`Deleting ${deleteProgramIdList.length} old programs...`);
-
-        // 関連するWebPushTopicも削除
-        await prisma.webPushTopic.deleteMany({
-            where: {
-                program: {
-                    some: {
-                        id: {
-                            in: deleteProgramIdList.map((p) => p.id),
-                        },
-                    },
-                },
-            },
-        });
-
-        // 番組データを削除
-        await prisma.program.deleteMany({
-            where: {
-                id: {
-                    in: deleteProgramIdList.map((p) => p.id),
-                },
-            },
-        });
-
-        job.log(`Deleted ${deleteProgramIdList.length} old programs.`);
+        // 関連する通知トピックも削除する
+        const count = await deletePrograms({ actualEndTime: { lt: oneWeekAgo } });
+        job.log(`Deleted ${count} old programs.`);
     },
     {
         connection,
